@@ -1,0 +1,59 @@
+import { useState } from "react";
+import { Settings2, SlidersHorizontal, BarChart3, Megaphone, Upload } from "lucide-react";
+import AdminSetup from "@/components/admin/AdminSetup";
+import AdminSettingsTab from "@/components/admin/AdminSettingsTab";
+import AdminStats from "@/components/admin/AdminStats";
+import AdminBroadcast from "@/components/admin/AdminBroadcast";
+import AdminImport from "@/components/admin/AdminImport";
+
+const TABS = [
+  { id: "setup", label: "Setup", icon: Settings2 },
+  { id: "settings", label: "Settings", icon: SlidersHorizontal },
+  { id: "stats", label: "Stats", icon: BarChart3 },
+  { id: "broadcast", label: "Broadcast", icon: Megaphone },
+  { id: "import", label: "Bulk Import", icon: Upload },
+];
+
+export default function Admin() {
+  const [tab, setTab] = useState("setup");
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100">
+      <div className="fixed inset-0 pointer-events-none">
+        <div className="absolute -top-40 -left-40 w-[30rem] h-[30rem] bg-sky-500/10 rounded-full blur-[120px]" />
+        <div className="absolute top-1/2 -right-40 w-[26rem] h-[26rem] bg-indigo-600/10 rounded-full blur-[120px]" />
+      </div>
+
+      <div className="relative max-w-4xl mx-auto px-5 py-10">
+        <div className="flex items-center justify-between mb-9">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Admin Panel</h1>
+            <p className="text-sm text-slate-500 mt-1">Bot control center — setup, monetization, stats</p>
+          </div>
+        </div>
+
+        <div className="flex gap-2 mb-8 overflow-x-auto pb-1">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => setTab(t.id)}
+              className={`flex items-center gap-2 whitespace-nowrap text-sm rounded-full px-5 py-2.5 border transition-colors ${
+                tab === t.id
+                  ? "bg-sky-500/15 border-sky-500/50 text-sky-300"
+                  : "border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-600"
+              }`}
+            >
+              <t.icon className="w-4 h-4" /> {t.label}
+            </button>
+          ))}
+        </div>
+
+        {tab === "setup" && <AdminSetup />}
+        {tab === "settings" && <AdminSettingsTab />}
+        {tab === "stats" && <AdminStats />}
+        {tab === "broadcast" && <AdminBroadcast />}
+        {tab === "import" && <AdminImport />}
+      </div>
+    </div>
+  );
+}

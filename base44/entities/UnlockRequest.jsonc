@@ -1,0 +1,51 @@
+{
+  "title": "UnlockRequest",
+  "type": "object",
+  "properties": {
+    "token": {
+      "type": "string",
+      "title": "Token"
+    },
+    "telegram_user_id": {
+      "type": "string",
+      "title": "Telegram User ID"
+    },
+    "file_index_id": {
+      "type": "string",
+      "title": "File Index ID"
+    },
+    "chat_id": {
+      "type": "string",
+      "title": "Source Chat ID"
+    },
+    "message_id": {
+      "type": "integer",
+      "title": "Source Message ID"
+    },
+    "expires_at": {
+      "type": "string",
+      "title": "Expires At"
+    },
+    "unlocked": {
+      "type": "boolean",
+      "title": "Unlocked"
+    },
+    "delivered": {
+      "type": "boolean",
+      "title": "Delivered"
+    },
+    "delivered_at": {
+      "type": "string",
+      "title": "Delivered At"
+    }
+  },
+  "required": [
+    "token",
+    "telegram_user_id",
+    "file_index_id",
+    "chat_id",
+    "message_id",
+    "expires_at"
+  ],
+  "name": "UnlockRequest"
+}

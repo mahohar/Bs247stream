@@ -1,0 +1,55 @@
+import { useState } from "react";
+import { base44 } from "@/api/base44Client";
+import { Loader2, Megaphone, AlertTriangle, Send } from "lucide-react";
+
+export default function AdminBroadcast() {
+  const [text, setText] = useState("");
+  const [sending, setSending] = useState(false);
+  const [message, setMessage] = useState(null);
+
+  const send = async () => {
+    if (!text.trim()) return;
+    setSending(true);
+    setMessage(null);
+    try {
+      const res = await base44.functions.invoke("broadcastSend", { text: text.trim() });
+      setMessage({ ok: true, text: `Broadcast chal pada — ${res.data.sent_to} users ko bheja jayega (background me).` });
+      setText("");
+    } catch (e) {
+      const msg = e?.response?.data?.error;
+      setMessage({ ok: false, text: msg === "Forbidden" ? "Sirf admin broadcast kar sakta hai." : "Broadcast fail — dobara try karo." });
+    }
+    setSending(false);
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4">
+        <h2 className="font-semibold flex items-center gap-2"><Megaphone className="w-4 h-4 text-sky-400" /> Broadcast to all bot users</h2>
+        <p className="text-xs text-slate-500 -mt-2">Message bot ke har registered user ko jayega. HTML support hai (&lt;b&gt;, &lt;i&gt;).</p>
+        <textarea
+          rows={5}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="🎉 Aaj double upload! Nayi movies channel pe aa gayi — abhi search karo!"
+          className="w-full bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-3 text-sm resize-none focus:outline-none focus:border-sky-500/60"
+        />
+        <button
+          onClick={send}
+          disabled={sending || !text.trim()}
+          className="inline-flex items-center gap-2 bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-medium rounded-xl px-6 py-3 disabled:opacity-50 transition-all"
+        >
+          {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />} Send Broadcast
+        </button>
+        {message && <p className={`text-sm ${message.ok ? "text-emerald-400" : "text-rose-400"}`}>{message.text}</p>}
+      </div>
+
+      <div className="flex items-start gap-3 bg-amber-500/5 border border-amber-500/25 rounded-2xl p-5">
+        <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+        <p className="text-xs text-amber-200/80 leading-relaxed">
+          Telegram rate limits ki wajah se messages batches me jaate hain — bade user base par pura broadcast thoda time le sakta hai.
+        </p>
+      </div>
+    </div>
+  );
+}

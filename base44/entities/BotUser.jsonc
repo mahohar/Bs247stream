@@ -1,0 +1,26 @@
+{
+  "title": "BotUser",
+  "type": "object",
+  "properties": {
+    "telegram_id": {
+      "type": "string",
+      "title": "Telegram ID"
+    },
+    "first_name": {
+      "type": "string",
+      "title": "First Name"
+    },
+    "username": {
+      "type": "string",
+      "title": "Username"
+    },
+    "last_seen": {
+      "type": "string",
+      "title": "Last Seen"
+    }
+  },
+  "required": [
+    "telegram_id"
+  ],
+  "name": "BotUser"
+}

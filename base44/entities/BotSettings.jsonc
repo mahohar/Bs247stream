@@ -1,0 +1,63 @@
+{
+  "title": "BotSettings",
+  "type": "object",
+  "properties": {
+    "singleton": {
+      "type": "boolean",
+      "title": "Singleton"
+    },
+    "bot_token": {
+      "type": "string",
+      "title": "Bot Token"
+    },
+    "bot_username": {
+      "type": "string",
+      "title": "Bot Username"
+    },
+    "channel_id": {
+      "type": "string",
+      "title": "Channel ID"
+    },
+    "channel_username": {
+      "type": "string",
+      "title": "Channel Username"
+    },
+    "unlock_seconds": {
+      "type": "integer",
+      "title": "Unlock Seconds"
+    },
+    "ad_links": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "title": "Ad Links"
+    },
+    "join_check_required": {
+      "type": "boolean",
+      "title": "Join Check Required"
+    },
+    "auto_delete_minutes": {
+      "type": "integer",
+      "title": "Auto Delete Minutes"
+    },
+    "welcome_message": {
+      "type": "string",
+      "title": "Welcome Message"
+    },
+    "import_key": {
+      "type": "string",
+      "title": "Import Key"
+    },
+    "webhook_set": {
+      "type": "boolean",
+      "title": "Webhook Set"
+    }
+  },
+  "required": [
+    "singleton",
+    "unlock_seconds",
+    "auto_delete_minutes"
+  ],
+  "name": "BotSettings"
+}

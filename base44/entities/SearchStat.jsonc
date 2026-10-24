@@ -1,0 +1,22 @@
+{
+  "title": "SearchStat",
+  "type": "object",
+  "properties": {
+    "query": {
+      "type": "string",
+      "title": "Query"
+    },
+    "file_name": {
+      "type": "string",
+      "title": "Matched File"
+    },
+    "found": {
+      "type": "boolean",
+      "title": "Found"
+    }
+  },
+  "required": [
+    "query"
+  ],
+  "name": "SearchStat"
+}

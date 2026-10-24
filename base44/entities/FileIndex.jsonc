@@ -1,0 +1,45 @@
+{
+  "title": "FileIndex",
+  "type": "object",
+  "properties": {
+    "file_name": {
+      "type": "string",
+      "title": "File Name"
+    },
+    "normalized_name": {
+      "type": "string",
+      "title": "Normalized Name"
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "title": "Keywords"
+    },
+    "chat_id": {
+      "type": "string",
+      "title": "Chat ID"
+    },
+    "message_id": {
+      "type": "integer",
+      "title": "Message ID"
+    },
+    "media_type": {
+      "type": "string",
+      "title": "Media Type"
+    },
+    "source": {
+      "type": "string",
+      "title": "Source"
+    }
+  },
+  "required": [
+    "file_name",
+    "normalized_name",
+    "keywords",
+    "chat_id",
+    "message_id"
+  ],
+  "name": "FileIndex"
+}
