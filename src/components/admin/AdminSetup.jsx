@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { Loader2, Save, KeyRound, Globe, CheckCircle2, XCircle, Bot, Users, Trash2, Plus } from "lucide-react";
+import { Loader2, Save, KeyRound, Globe, CheckCircle2, XCircle, Bot, Users, Trash2, Plus, RefreshCw, Star } from "lucide-react";
 
 export default function AdminSetup() {
   const [info, setInfo] = useState(null);
+  const [bots, setBots] = useState([]);
   const [token, setToken] = useState("");
+  const [botBusy, setBotBusy] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [editToken, setEditToken] = useState("");
   const [channels, setChannels] = useState([]);
   const [newChannelId, setNewChannelId] = useState("");
   const [newChannelTitle, setNewChannelTitle] = useState("");
-  const [saving, setSaving] = useState(false);
   const [channelBusy, setChannelBusy] = useState(false);
   const [message, setMessage] = useState(null);
 
@@ -16,6 +19,7 @@ export default function AdminSetup() {
     try {
       const res = await base44.functions.invoke("setupBot", {});
       setInfo(res.data);
+      setBots(res.data.bots || []);
       setChannels(res.data.channels || []);
     } catch (e) {
       setMessage({ ok: false, text: "Setup data load nahi hua. Dobara try karo." });
@@ -23,6 +27,82 @@ export default function AdminSetup() {
   };
 
   useEffect(() => { load(); }, []);
+
+  const applyBotRes = (d) => {
+    setBots(d.bots || []);
+    setInfo((prev) => ({ ...(prev || {}), ...d }));
+    if (d.webhook_error) {
+      setMessage({ ok: false, text: `Webhook set nahi hua: ${d.webhook_error}. App publish hone ke baad dobara Activate dabao.` });
+    } else if (d.webhook_set) {
+      setMessage({ ok: true, text: `@${d.bot_username} active hai + webhook set ho gaya. Ab bot kaam karega!` });
+    } else if (!info?.app_url) {
+      setMessage({ ok: true, text: "Bot save ho gaya. Webhook app publish hone ke baad set hota hai — publish karke dobara Activate dabao." });
+    } else {
+      setMessage({ ok: true, text: "Done." });
+    }
+  };
+
+  const addBot = async () => {
+    if (!token.trim()) return;
+    setBotBusy(true);
+    setMessage(null);
+    try {
+      const res = await base44.functions.invoke("setupBot", { add_bot: { token: token.trim() } });
+      applyBotRes(res.data);
+      setToken("");
+      setEditingId(null);
+    } catch (e) {
+      const msg = e?.response?.data?.error;
+      setMessage({ ok: false, text: msg ? `Bot add fail: ${msg}` : "Bot add fail — token sahi hai? BotFather se copy karo." });
+    }
+    setBotBusy(false);
+  };
+
+  const activateBot = async (b) => {
+    setBotBusy(true);
+    setMessage(null);
+    try {
+      const res = await base44.functions.invoke("setupBot", { activate_bot: b.id });
+      applyBotRes(res.data);
+    } catch (e) {
+      setMessage({ ok: false, text: "Activate fail. Dobara try karo." });
+    }
+    setBotBusy(false);
+  };
+
+  const removeBot = async (b) => {
+    setBotBusy(true);
+    setMessage(null);
+    try {
+      const res = await base44.functions.invoke("setupBot", { remove_bot: b.id });
+      setBots(res.data.bots || []);
+      setInfo((prev) => ({ ...(prev || {}), ...res.data }));
+      setMessage(
+        res.data.removed_was_active
+          ? { ok: false, text: `@${b.username} delete ho gaya — ye active bot tha. Kisi doosre bot ko Activate karo ya naya token add karo.` }
+          : { ok: true, text: `@${b.username} delete ho gaya.` }
+      );
+    } catch (e) {
+      setMessage({ ok: false, text: "Delete fail. Dobara try karo." });
+    }
+    setBotBusy(false);
+  };
+
+  const saveBotUpdate = async (b) => {
+    if (!editToken.trim()) return;
+    setBotBusy(true);
+    setMessage(null);
+    try {
+      const res = await base44.functions.invoke("setupBot", { update_bot: { id: b.id, token: editToken.trim() } });
+      applyBotRes(res.data);
+      setEditingId(null);
+      setEditToken("");
+    } catch (e) {
+      const msg = e?.response?.data?.error;
+      setMessage({ ok: false, text: msg ? `Update fail: ${msg}` : "Update fail — naya token sahi hai?" });
+    }
+    setBotBusy(false);
+  };
 
   const addChannel = async () => {
     if (!newChannelId.trim()) return;
@@ -54,31 +134,6 @@ export default function AdminSetup() {
     setChannelBusy(false);
   };
 
-  const save = async () => {
-    if (!token.trim()) return;
-    setSaving(true);
-    setMessage(null);
-    try {
-      const payload = {};
-      if (token.trim()) payload.token = token.trim();
-      const res = await base44.functions.invoke("setupBot", payload);
-      const d = res.data;
-      setInfo((prev) => ({ ...(prev || {}), ...d }));
-      if (d.webhook_error) {
-        setMessage({ ok: false, text: `Webhook set nahi hua: ${d.webhook_error}. App publish hone ke baad phir se try karo.` });
-      } else if (d.webhook_set) {
-        setMessage({ ok: true, text: `Bot @${d.bot_username} connected + webhook set ho gaya. Ab bot kaam karega!` });
-      } else {
-        setMessage({ ok: true, text: "Token saved. Webhook app publish hone ke baad set hota hai — publish karke phir se Save dabao." });
-      }
-      setToken("");
-    } catch (e) {
-      const msg = e?.response?.data?.error;
-      setMessage({ ok: false, text: msg ? `Save fail: ${msg}` : "Save fail — token sahi hai? BotFather se copy karo." });
-    }
-    setSaving(false);
-  };
-
   return (
     <div className="space-y-5">
       {/* Status */}
@@ -88,7 +143,7 @@ export default function AdminSetup() {
           <StatusChip
             icon={info?.token_set ? CheckCircle2 : XCircle}
             ok={info?.token_set}
-            label="Bot Token"
+            label="Active Bot"
             value={info?.token_set ? "Set" : "Not set"}
           />
           <StatusChip
@@ -109,83 +164,168 @@ export default function AdminSetup() {
         )}
       </div>
 
-      {/* Token form */}
+      {/* Bots */}
       <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4">
-        <h2 className="font-semibold flex items-center gap-2"><KeyRound className="w-4 h-4 text-sky-400" /> Bot Connect</h2>
-        <div>
-          <label className="text-xs text-slate-500 mb-1.5 block">BotFather Bot Token</label>
-          <input
-            type="password"
-            value={token}
-            onChange={(e) => setToken(e.target.value)}
-            placeholder="123456:ABC-DEF..."
-            className="w-full bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-3 text-sm font-mono focus:outline-none focus:border-sky-500/60"
-          />
-        </div>
-        <div className="border-t border-slate-800 pt-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold flex items-center gap-2"><Users className="w-4 h-4 text-sky-400" /> Channels ({channels.length})</h3>
-            <p className="text-[11px] text-slate-500">Bot jaise hi kisi channel me admin hota hai, wo yahan auto add ho jata hai.</p>
-          </div>
-          {channels.map((c) => (
-            <div key={c.id} className="flex items-center justify-between bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-3">
-              <div className="min-w-0">
-                <div className="text-sm truncate">{c.title || "Untitled channel"}</div>
-                <div className="text-[11px] text-slate-500 font-mono truncate">{c.id}{c.username ? ` · @${c.username}` : ""}</div>
+        <h2 className="font-semibold flex items-center gap-2"><KeyRound className="w-4 h-4 text-sky-400" /> My Bots ({bots.length})</h2>
+        <p className="text-[11px] text-slate-500">Jitne bots chaho add karo — ek time pe ek active hota hai (webhook usi pe chalta hai). Baaki list me save rehte hain, kabhi bhi Activate, Update ya Delete kar sakte ho.</p>
+
+        {bots.map((b) => (
+          <div key={b.id} className="bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <Bot className={`w-5 h-5 shrink-0 ${b.active ? "text-emerald-400" : "text-slate-600"}`} />
+                <div className="min-w-0">
+                  <div className="text-sm truncate flex items-center gap-2">
+                    {b.username ? `@${b.username}` : "Unknown bot"}
+                    {b.active && (
+                      <span className="text-[10px] font-semibold uppercase tracking-wide text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-full px-2 py-0.5">Active</span>
+                    )}
+                  </div>
+                  <div className="text-[11px] text-slate-500 font-mono truncate">{b.token_masked}</div>
+                </div>
               </div>
-              <button
-                onClick={() => removeChannel(c)}
-                disabled={channelBusy}
-                className="text-slate-500 hover:text-rose-400 px-2 disabled:opacity-40"
-                title="Remove channel"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-1 shrink-0">
+                {editingId === b.id ? null : (
+                  <>
+                    {!b.active && (
+                      <button
+                        onClick={() => activateBot(b)}
+                        disabled={botBusy}
+                        className="inline-flex items-center gap-1 text-xs text-sky-300 border border-sky-500/30 rounded-lg px-2.5 py-1.5 hover:bg-sky-500/10 disabled:opacity-40"
+                      >
+                        <Star className="w-3.5 h-3.5" /> Activate
+                      </button>
+                    )}
+                    <button
+                      onClick={() => { setEditingId(b.id); setEditToken(""); }}
+                      disabled={botBusy}
+                      className="text-slate-500 hover:text-sky-300 px-2 disabled:opacity-40"
+                      title="Update token"
+                    >
+                      <RefreshCw className="w-4 h-4" />
+                    </button>
+                  </>
+                )}
+                <button
+                  onClick={() => removeBot(b)}
+                  disabled={botBusy}
+                  className="text-slate-500 hover:text-rose-400 px-2 disabled:opacity-40"
+                  title="Delete bot"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
             </div>
-          ))}
-          {!channels.length && (
-            <p className="text-xs text-slate-600 border border-dashed border-slate-800 rounded-xl px-4 py-3 text-center">
-              Abhi koi channel nahi — bot ko channels me admin banao, ya niche se manually add karo.
-            </p>
-          )}
+            {editingId === b.id && (
+              <div className="mt-3 flex gap-2">
+                <input
+                  type="password"
+                  value={editToken}
+                  onChange={(e) => setEditToken(e.target.value)}
+                  placeholder="Naya BotFather token paste karo"
+                  className="flex-1 bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:border-sky-500/60"
+                />
+                <button
+                  onClick={() => saveBotUpdate(b)}
+                  disabled={botBusy || !editToken.trim()}
+                  className="inline-flex items-center gap-1.5 text-xs text-sky-300 border border-sky-500/30 rounded-xl px-4 hover:bg-sky-500/10 disabled:opacity-40 whitespace-nowrap"
+                >
+                  {botBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />} Save
+                </button>
+                <button
+                  onClick={() => { setEditingId(null); setEditToken(""); }}
+                  className="text-xs text-slate-500 hover:text-slate-300 px-2"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
+          </div>
+        ))}
+        {!bots.length && (
+          <p className="text-xs text-slate-600 border border-dashed border-slate-800 rounded-xl px-4 py-3 text-center">
+            Abhi koi bot nahi — niche token paste karke pehla bot add karo.
+          </p>
+        )}
+
+        <div className="border-t border-slate-800 pt-4">
+          <label className="text-xs text-slate-500 mb-1.5 block">Naya Bot Add Karo (BotFather Token)</label>
           <div className="flex gap-2">
             <input
-              value={newChannelId}
-              onChange={(e) => setNewChannelId(e.target.value)}
-              placeholder="Channel ID (-100...)"
-              className="w-1/2 bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:border-sky-500/60"
-            />
-            <input
-              value={newChannelTitle}
-              onChange={(e) => setNewChannelTitle(e.target.value)}
-              placeholder="Channel ka naam (optional)"
-              className="flex-1 bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-sky-500/60"
+              type="password"
+              value={token}
+              onChange={(e) => setToken(e.target.value)}
+              placeholder="123456:ABC-DEF..."
+              className="flex-1 bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-3 text-sm font-mono focus:outline-none focus:border-sky-500/60"
             />
             <button
-              onClick={addChannel}
-              disabled={channelBusy || !newChannelId.trim()}
-              className="inline-flex items-center gap-1.5 text-xs text-sky-300 border border-sky-500/30 rounded-xl px-4 hover:bg-sky-500/10 disabled:opacity-40 whitespace-nowrap"
+              onClick={addBot}
+              disabled={botBusy || !token.trim()}
+              className="inline-flex items-center gap-2 bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-medium rounded-xl px-5 disabled:opacity-60 transition-all whitespace-nowrap"
             >
-              {channelBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />} Add
+              {botBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Add Bot
             </button>
           </div>
-          <p className="text-[11px] text-slate-600">Private channels me bot ko admin banane par bhi files us channel se aane lagengi — ID manually add karne ki zaroorat nahi, auto-detect ho jayega.</p>
         </div>
-        <button
-          onClick={save}
-          disabled={saving}
-          className="inline-flex items-center gap-2 bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-medium rounded-xl px-6 py-3 disabled:opacity-60 transition-all"
-        >
-          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-          Connect Bot &amp; Set Webhook
-        </button>
         {message && (
           <p className={`text-sm ${message.ok ? "text-emerald-400" : "text-rose-400"}`}>{message.text}</p>
         )}
-        <div className="text-xs text-slate-500 leading-relaxed border-t border-slate-800 pt-4">
-          <p className="font-medium text-slate-400 mb-1">Setup steps:</p>
-          <p>1. @BotFather pe naya bot banao → token copy karo. 2. Bot ko <b>saare channels (7/8 sabhi)</b> me admin banao (post messages + delete rights ke saath) — channels khud detect ho jayenge aur sabki files index hongi. 3. Token yahan paste karke save karo — webhook app publish hone ke baad hi set hota hai.</p>
+      </div>
+
+      {/* Channels */}
+      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-semibold flex items-center gap-2"><Users className="w-4 h-4 text-sky-400" /> Channels ({channels.length})</h3>
+          <p className="text-[11px] text-slate-500">Bot jaise hi kisi channel me admin hota hai, wo yahan auto add ho jata hai.</p>
         </div>
+        {channels.map((c) => (
+          <div key={c.id} className="flex items-center justify-between bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-3">
+            <div className="min-w-0">
+              <div className="text-sm truncate">{c.title || "Untitled channel"}</div>
+              <div className="text-[11px] text-slate-500 font-mono truncate">{c.id}{c.username ? ` · @${c.username}` : ""}</div>
+            </div>
+            <button
+              onClick={() => removeChannel(c)}
+              disabled={channelBusy}
+              className="text-slate-500 hover:text-rose-400 px-2 disabled:opacity-40"
+              title="Remove channel"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          </div>
+        ))}
+        {!channels.length && (
+          <p className="text-xs text-slate-600 border border-dashed border-slate-800 rounded-xl px-4 py-3 text-center">
+            Abhi koi channel nahi — bot ko channels me admin banao, ya niche se manually add karo.
+          </p>
+        )}
+        <div className="flex gap-2">
+          <input
+            value={newChannelId}
+            onChange={(e) => setNewChannelId(e.target.value)}
+            placeholder="Channel ID (-100...)"
+            className="w-1/2 bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:border-sky-500/60"
+          />
+          <input
+            value={newChannelTitle}
+            onChange={(e) => setNewChannelTitle(e.target.value)}
+            placeholder="Channel ka naam (optional)"
+            className="flex-1 bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-sky-500/60"
+          />
+          <button
+            onClick={addChannel}
+            disabled={channelBusy || !newChannelId.trim()}
+            className="inline-flex items-center gap-1.5 text-xs text-sky-300 border border-sky-500/30 rounded-xl px-4 hover:bg-sky-500/10 disabled:opacity-40 whitespace-nowrap"
+          >
+            {channelBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />} Add
+          </button>
+        </div>
+        <p className="text-[11px] text-slate-600">Private channels me bot ko admin banane par bhi files us channel se aane lagengi — ID manually add karne ki zaroorat nahi, auto-detect ho jayega.</p>
+      </div>
+
+      <div className="text-xs text-slate-500 leading-relaxed border border-slate-800 rounded-2xl p-5">
+        <p className="font-medium text-slate-400 mb-1">Setup steps:</p>
+        <p>1. @BotFather pe bot banao → token copy karo. 2. Token yahan <b>Add Bot</b> karo — jitne bots chaho add karo, phir jo sahi lage us par <b>Activate</b> dabao (ek time pe ek hi active chalta hai). Bot ka token kabhi badle to usi row ke <b>Update</b> button se naya token daal do. 3. Active bot ko <b>saare channels (7/8 sabhi)</b> me admin banao (post + delete rights ke saath) — channels khud detect honge aur sabki files index hongi. 4. App <b>publish</b> karo, phir Activate dobara dabao — webhook set ho jayega.</p>
       </div>
     </div>
   );

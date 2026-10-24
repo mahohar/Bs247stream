@@ -1,6 +1,29 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { ensureSettings, tgApi } from '../../shared/telegram.ts';
 
+function maskToken(t) {
+  if (!t) return '';
+  const idx = t.indexOf(':');
+  if (idx > 0 && t.length - idx > 6) {
+    return `${t.slice(0, idx)}:••••••••${t.slice(-4)}`;
+  }
+  return '••••••••';
+}
+
+async function setWebhookFor(token, appUrl) {
+  if (!appUrl) return { webhook_set: false, webhook_error: null };
+  try {
+    await tgApi(token, 'setWebhook', {
+      url: `${appUrl}/functions/telegramWebhook`,
+      allowed_updates: ['message', 'channel_post', 'edited_channel_post', 'my_chat_member'],
+      drop_pending_updates: true,
+    });
+    return { webhook_set: true, webhook_error: null };
+  } catch (e) {
+    return { webhook_set: false, webhook_error: e.message };
+  }
+}
+
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
@@ -10,6 +33,15 @@ export default async function(req) {
     const settings = await ensureSettings(base44);
     let body = {};
     try { body = await req.json(); } catch (e) {}
+
+    const appUrl = req.headers.get("X-Base44-App-Url") || "";
+    let bots = (settings.bots || []).filter((b) => b && b.id && b.token);
+    const viewBots = () => bots.map((b) => ({
+      id: b.id,
+      username: b.username,
+      token_masked: maskToken(b.token),
+      active: !!settings.bot_token && b.token === settings.bot_token,
+    }));
 
     const current = {
       bot_username: settings.bot_username,
@@ -24,7 +56,7 @@ export default async function(req) {
       join_check_required: settings.join_check_required,
       auto_delete_minutes: settings.auto_delete_minutes,
       welcome_message: settings.welcome_message,
-      app_url: req.headers.get("X-Base44-App-Url") || "",
+      app_url: appUrl,
     };
 
     if (body.add_channel) {
@@ -44,41 +76,118 @@ export default async function(req) {
       return Response.json({ ok: true, ...current, channels });
     }
 
-    if (!body.token) {
-      return Response.json({ ok: true, ...current });
+    const upsertBot = (token, me) => {
+      const id = String(me.id);
+      const existing = bots.find((b) => b.id === id);
+      if (existing) {
+        existing.token = token;
+        existing.username = me.username;
+      } else {
+        bots.push({ id, token, username: me.username });
+      }
+      return existing;
+    };
+
+    // Add a new bot to the list (activates automatically only if no active bot yet)
+    if (body.add_bot) {
+      const token = String(body.add_bot.token || '').trim();
+      if (!token) return Response.json({ error: 'Token khali hai' }, { status: 400 });
+      const me = await tgApi(token, 'getMe', {});
+      upsertBot(token, me);
+      const noActive = !settings.bot_token || !bots.some((b) => b.token === settings.bot_token);
+      let webhook = { webhook_set: false, webhook_error: null };
+      const updates = { bots };
+      if (noActive) {
+        webhook = await setWebhookFor(token, appUrl);
+        updates.bot_token = token;
+        updates.bot_username = me.username;
+        updates.webhook_set = webhook.webhook_set;
+      }
+      await base44.asServiceRole.entities.BotSettings.update(settings.id, updates);
+      return Response.json({
+        ok: true, bots: viewBots(), bot_username: me.username, token_set: true,
+        webhook_set: webhook.webhook_set, webhook_error: webhook.webhook_error, ...current, token_set: true,
+      });
     }
 
-    const me = await tgApi(body.token, 'getMe', {});
-    let webhookSet = false;
-    let webhookError = null;
-    if (current.app_url) {
-      try {
-        await tgApi(body.token, 'setWebhook', {
-          url: `${current.app_url}/functions/telegramWebhook`,
-          allowed_updates: ['message', 'channel_post', 'edited_channel_post', 'my_chat_member'],
-          drop_pending_updates: true,
-        });
-        webhookSet = true;
-      } catch (e) {
-        webhookError = e.message;
-      }
+    // Make an existing bot the active one (re-points webhook to it)
+    if (body.activate_bot) {
+      const bot = bots.find((b) => String(b.id) === String(body.activate_bot));
+      if (!bot) return Response.json({ error: 'Bot list me nahi mila' }, { status: 404 });
+      const webhook = await setWebhookFor(bot.token, appUrl);
+      await base44.asServiceRole.entities.BotSettings.update(settings.id, {
+        bot_token: bot.token,
+        bot_username: bot.username,
+        webhook_set: webhook.webhook_set,
+      });
+      return Response.json({
+        ok: true, bots: viewBots(), bot_username: bot.username, token_set: true,
+        webhook_set: webhook.webhook_set, webhook_error: webhook.webhook_error, ...current, token_set: true,
+      });
     }
-    await base44.asServiceRole.entities.BotSettings.update(settings.id, {
-      bot_token: body.token,
-      bot_username: me.username,
-      webhook_set: webhookSet,
-      ...(body.channel_username !== undefined ? { channel_username: body.channel_username } : {}),
-      ...(body.channel_id !== undefined ? { channel_id: body.channel_id } : {}),
-    });
-    return Response.json({
-      ok: true,
-      bot_username: me.username,
-      webhook_set: webhookSet,
-      webhook_error: webhookError,
-      app_url: current.app_url,
-      import_key: settings.import_key,
-      token_set: true,
-    });
+
+    // Update an existing bot's token
+    if (body.update_bot) {
+      const bot = bots.find((b) => String(b.id) === String(body.update_bot.id));
+      if (!bot) return Response.json({ error: 'Bot list me nahi mila' }, { status: 404 });
+      const token = String(body.update_bot.token || '').trim();
+      if (!token) return Response.json({ error: 'Token khali hai' }, { status: 400 });
+      const wasActive = !!settings.bot_token && bot.token === settings.bot_token;
+      const me = await tgApi(token, 'getMe', {});
+      bot.token = token;
+      bot.username = me.username;
+      let webhook = { webhook_set: false, webhook_error: null };
+      const updates = { bots };
+      if (wasActive) {
+        webhook = await setWebhookFor(token, appUrl);
+        updates.bot_token = token;
+        updates.bot_username = me.username;
+        updates.webhook_set = webhook.webhook_set;
+      }
+      await base44.asServiceRole.entities.BotSettings.update(settings.id, updates);
+      return Response.json({
+        ok: true, bots: viewBots(), bot_username: me.username, token_set: true,
+        webhook_set: webhook.webhook_set, webhook_error: webhook.webhook_error, ...current, token_set: true,
+      });
+    }
+
+    // Remove a bot from the list
+    if (body.remove_bot) {
+      const id = String(body.remove_bot);
+      const removed = bots.find((b) => b.id === id);
+      bots = bots.filter((b) => b.id !== id);
+      const wasActive = removed && !!settings.bot_token && removed.token === settings.bot_token;
+      const updates = { bots };
+      if (wasActive) {
+        updates.bot_token = '';
+        updates.bot_username = '';
+        updates.webhook_set = false;
+      }
+      await base44.asServiceRole.entities.BotSettings.update(settings.id, updates);
+      return Response.json({
+        ok: true, bots: viewBots(), ...current,
+        token_set: wasActive ? false : !!settings.bot_token,
+        bot_username: wasActive ? '' : settings.bot_username,
+        removed_was_active: !!wasActive,
+      });
+    }
+
+    // Legacy: token = connect & activate this bot
+    if (body.token) {
+      const token = String(body.token).trim();
+      const me = await tgApi(token, 'getMe', {});
+      upsertBot(token, me);
+      const webhook = await setWebhookFor(token, appUrl);
+      await base44.asServiceRole.entities.BotSettings.update(settings.id, {
+        bots, bot_token: token, bot_username: me.username, webhook_set: webhook.webhook_set,
+      });
+      return Response.json({
+        ok: true, bots: viewBots(), bot_username: me.username, token_set: true,
+        webhook_set: webhook.webhook_set, webhook_error: webhook.webhook_error, ...current, token_set: true,
+      });
+    }
+
+    return Response.json({ ok: true, bots: viewBots(), ...current });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

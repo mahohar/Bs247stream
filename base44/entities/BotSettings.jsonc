@@ -8,11 +8,29 @@
     },
     "bot_token": {
       "type": "string",
-      "title": "Bot Token"
+      "title": "Active Bot Token"
     },
     "bot_username": {
       "type": "string",
-      "title": "Bot Username"
+      "title": "Active Bot Username"
+    },
+    "bots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        }
+      },
+      "title": "Bots"
     },
     "channel_id": {
       "type": "string",
