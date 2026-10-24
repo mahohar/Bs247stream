@@ -12,6 +12,7 @@ export async function ensureSettings(base44) {
       bot_username: "",
       channel_id: "",
       channel_username: "",
+      channels: [],
       unlock_seconds: 60,
       ad_links: ["Sponsor 1 :: https://example.com/link1", "Sponsor 2 :: https://example.com/link2"],
       join_check_required: false,
@@ -22,6 +23,24 @@ export async function ensureSettings(base44) {
     });
   }
   return s;
+}
+
+export async function upsertChannel(base44, chat) {
+  const id = String(chat.id);
+  if (!id || id === "undefined") return;
+  const s = await getSettings(base44);
+  if (!s) return;
+  const channels = (s.channels || []).filter((c) => c && c.id);
+  if (channels.some((c) => String(c.id) === id)) return;
+  channels.push({ id, title: chat.title || "", username: chat.username || "" });
+  await base44.asServiceRole.entities.BotSettings.update(s.id, { channels });
+}
+
+export async function removeChannel(base44, chatId) {
+  const s = await getSettings(base44);
+  if (!s) return;
+  const channels = (s.channels || []).filter((c) => c && c.id && String(c.id) !== String(chatId));
+  await base44.asServiceRole.entities.BotSettings.update(s.id, { channels });
 }
 
 export async function tgApi(token, method, payload) {

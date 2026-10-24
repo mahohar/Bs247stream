@@ -25,7 +25,12 @@ from telethon import TelegramClient
 # ==== YAHAN APNI VALUES DALO ====
 API_ID = 123456                     # my.telegram.org se "api development tools"
 API_HASH = "your_api_hash"          # wahi se
-CHANNEL = "@yourchannel"            # aapka files channel (username ya -100... id)
+# Saare 7/8 channels yahan likho (username ya -100... id) — ek bhi chhoda to uski files nahi aayengi
+CHANNELS = [
+    "@channel1",
+    "@channel2",
+    "-1001234567890",
+]
 APP_URL = "${appUrl}"
 IMPORT_KEY = "${importKey}"
 BATCH_SIZE = 400
@@ -42,23 +47,27 @@ def send_batch(files):
 
 async def main():
     await client.start()
-    chat = await client.get_entity(CHANNEL)
-    batch, total = [], 0
-    print("History scan shuru...")
-    async for msg in client.iter_messages(chat):
-        media = (getattr(msg, "document", None) or getattr(msg, "video", None)
-                 or getattr(msg, "audio", None) or getattr(msg, "animation", None))
-        name = getattr(media, "file_name", None) if media else None
-        if name:
-            batch.append({"file_name": name, "chat_id": str(msg.chat_id),
-                          "message_id": msg.id, "media_type": getattr(media, "mime_type", "") or "video"})
-            if len(batch) >= BATCH_SIZE:
-                total += send_batch(batch)
-                batch = []
-                print("Total imported so far:", total)
-    if batch:
-        total += send_batch(batch)
-    print("DONE! Total imported:", total)
+    grand_total = 0
+    for ch in CHANNELS:
+        chat = await client.get_entity(ch)
+        batch, total = [], 0
+        print(f"=== {ch} history scan shuru... ===")
+        async for msg in client.iter_messages(chat):
+            media = (getattr(msg, "document", None) or getattr(msg, "video", None)
+                     or getattr(msg, "audio", None) or getattr(msg, "animation", None))
+            name = getattr(media, "file_name", None) if media else None
+            if name:
+                batch.append({"file_name": name, "chat_id": str(msg.chat_id),
+                              "message_id": msg.id, "media_type": getattr(media, "mime_type", "") or "video"})
+                if len(batch) >= BATCH_SIZE:
+                    total += send_batch(batch)
+                    batch = []
+                    print(f"{ch} — total so far: {total}")
+        if batch:
+            total += send_batch(batch)
+        print(f"=== {ch} DONE: {total} ===")
+        grand_total += total
+    print("ALL CHANNELS DONE! Total imported:", grand_total)
 
 asyncio.run(main())`;
 
@@ -101,7 +110,7 @@ asyncio.run(main())`;
           {script}
         </pre>
         <p className="text-[11px] text-slate-600 mt-3">
-          Script me APP_URL aur IMPORT_KEY already bhar diye gaye hain — sirf API_ID, API_HASH aur CHANNEL bharo.
+          Script me APP_URL aur IMPORT_KEY already bhar diye gaye hain — sirf API_ID, API_HASH aur CHANNELS (saare 7/8 channels) bharo.
         </p>
       </div>
     </div>

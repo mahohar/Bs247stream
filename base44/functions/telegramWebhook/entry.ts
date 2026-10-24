@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { waitUntil } from 'base44:runtime';
-import { getSettings, tgApi, normalizeFileName } from '../../shared/telegram.ts';
+import { getSettings, tgApi, normalizeFileName, upsertChannel, removeChannel } from '../../shared/telegram.ts';
 
 export default async function(req) {
   try {
@@ -14,6 +14,19 @@ export default async function(req) {
       return Response.json({ ok: true });
     }
     if (update.edited_channel_post) return Response.json({ ok: true });
+
+    if (update.my_chat_member) {
+      const mc = update.my_chat_member;
+      const status = mc.new_chat_member && mc.new_chat_member.status;
+      if (mc.chat && mc.chat.type === "channel") {
+        if (["member", "administrator", "creator"].includes(status)) {
+          await upsertChannel(base44, mc.chat);
+        } else if (["left", "kicked"].includes(status)) {
+          await removeChannel(base44, mc.chat.id);
+        }
+      }
+      return Response.json({ ok: true });
+    }
 
     const msg = update.message;
     if (!msg) return Response.json({ ok: true });
@@ -161,7 +174,8 @@ async function indexChannelPost(base44, settings, post) {
   const media = post.document || post.video || post.audio || post.animation || post.video_note;
   const name = media && media.file_name;
   if (!name) return;
-  if (settings.channel_id && String(post.chat.id) !== String(settings.channel_id)) return;
+  const known = (settings.channels || []).some((c) => c && String(c.id) === String(post.chat.id));
+  if (!known) await upsertChannel(base44, post.chat);
   const dup = await base44.asServiceRole.entities.FileIndex.filter(
     { chat_id: String(post.chat.id), message_id: post.message_id },
     { limit: 1 }

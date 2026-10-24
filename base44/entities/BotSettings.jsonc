@@ -16,11 +16,29 @@
     },
     "channel_id": {
       "type": "string",
-      "title": "Channel ID"
+      "title": "Primary Channel ID"
     },
     "channel_username": {
       "type": "string",
-      "title": "Channel Username"
+      "title": "Primary Channel Username"
+    },
+    "channels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        }
+      },
+      "title": "Channels"
     },
     "unlock_seconds": {
       "type": "integer",

@@ -18,6 +18,7 @@ export default async function(req) {
       token_set: !!settings.bot_token,
       channel_id: settings.channel_id,
       channel_username: settings.channel_username,
+      channels: settings.channels || [],
       unlock_seconds: settings.unlock_seconds,
       ad_links: settings.ad_links,
       join_check_required: settings.join_check_required,
@@ -25,6 +26,23 @@ export default async function(req) {
       welcome_message: settings.welcome_message,
       app_url: req.headers.get("X-Base44-App-Url") || "",
     };
+
+    if (body.add_channel) {
+      const id = String(body.add_channel.id || "").trim();
+      const title = String(body.add_channel.title || "").trim();
+      const username = String(body.add_channel.username || "").trim().replace(/^@/, "");
+      let channels = (settings.channels || []).filter((c) => c && c.id);
+      if (id && !channels.some((c) => String(c.id) === id)) {
+        channels.push({ id, title, username });
+        await base44.asServiceRole.entities.BotSettings.update(settings.id, { channels });
+      }
+      return Response.json({ ok: true, ...current, channels });
+    }
+    if (body.remove_channel) {
+      const channels = (settings.channels || []).filter((c) => c && c.id && String(c.id) !== String(body.remove_channel));
+      await base44.asServiceRole.entities.BotSettings.update(settings.id, { channels });
+      return Response.json({ ok: true, ...current, channels });
+    }
 
     if (!body.token) {
       return Response.json({ ok: true, ...current });
