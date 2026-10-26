@@ -88,6 +88,30 @@
     "webhook_set": {
       "type": "boolean",
       "title": "Webhook Set"
+    },
+    "forward_target": {
+      "type": "string",
+      "title": "Forward Target"
+    },
+    "forward_running": {
+      "type": "boolean",
+      "title": "Forward Running"
+    },
+    "forward_done": {
+      "type": "integer",
+      "title": "Forward Done"
+    },
+    "forward_failed": {
+      "type": "integer",
+      "title": "Forward Failed"
+    },
+    "forward_last_date": {
+      "type": "string",
+      "title": "Forward Last Date"
+    },
+    "forward_last_error": {
+      "type": "string",
+      "title": "Forward Last Error"
     }
   },
   "required": [
