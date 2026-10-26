@@ -22,7 +22,7 @@ export default async function(req) {
       return Response.json({ error: 'expired' }, { status: 400 });
     }
     const elapsed = Date.now() - new Date(ur.created_date).getTime();
-    const needed = (settings.unlock_seconds || 60) * 1000;
+    const needed = (settings.unlock_seconds != null ? settings.unlock_seconds : 60) * 1000;
     if (elapsed < needed) {
       return Response.json({
         error: 'wait',

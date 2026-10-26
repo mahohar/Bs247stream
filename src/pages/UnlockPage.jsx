@@ -31,7 +31,10 @@ export default function UnlockPage() {
         else {
           setData(d);
           setUnlocked(!!d.unlocked);
-          setSecondsLeft(d.unlocked ? 0 : d.unlock_seconds);
+          const vis = {};
+          (d.clicked_indexes || []).forEach((i) => { vis[i] = true; });
+          setVisited(vis);
+          setSecondsLeft(d.unlocked ? 0 : (d.remaining_seconds != null ? d.remaining_seconds : d.unlock_seconds));
         }
       } catch (e) {
         setError("Link check nahi ho paya. Dobara try karo.");
@@ -154,7 +157,10 @@ export default function UnlockPage() {
                       href={ad.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() => setVisited((v) => ({ ...v, [i]: true }))}
+                      onClick={() => {
+                        setVisited((v) => ({ ...v, [i]: true }));
+                        base44.functions.invoke("unlockVisit", { token, index: i }).catch(() => {});
+                      }}
                       className={`flex items-center justify-between w-full border rounded-xl px-4 py-3 transition-colors ${
                         visited[i]
                           ? "border-emerald-500/40 bg-emerald-500/5"
@@ -171,6 +177,12 @@ export default function UnlockPage() {
                     </a>
                   ))}
                 </div>
+
+                {/* Progress */}
+                <p className="text-xs text-center text-slate-400">
+                  {clickedCount}/{adLinks.length} sponsor links done ·{" "}
+                  {timerDone ? "timer complete ✓" : `timer me ${fmt(secondsLeft)} baaki`}
+                </p>
 
                 {/* Timer */}
                 <div className="flex items-center justify-center gap-3 bg-slate-950/60 border border-slate-800 rounded-xl py-3.5">

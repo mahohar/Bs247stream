@@ -17,11 +17,16 @@ export default async function(req) {
     if (!ur) return Response.json({ error: 'invalid_token' }, { status: 404 });
 
     const filePage = await base44.asServiceRole.entities.FileIndex.get(ur.file_index_id).catch(() => null);
+    const needed = (settings.unlock_seconds != null ? settings.unlock_seconds : 60) * 1000;
+    const elapsed = Date.now() - new Date(ur.created_date).getTime();
+    const remaining = Math.max(0, Math.ceil((needed - elapsed) / 1000));
     return Response.json({
       ok: true,
       file_name: filePage ? filePage.file_name : "File",
       ad_links: settings.ad_links || [],
-      unlock_seconds: settings.unlock_seconds || 60,
+      unlock_seconds: settings.unlock_seconds != null ? settings.unlock_seconds : 60,
+      remaining_seconds: remaining,
+      clicked_indexes: Array.isArray(ur.clicked_indexes) ? ur.clicked_indexes : [],
       unlocked: !!ur.unlocked,
       delivered: !!ur.delivered,
       expired: new Date(ur.expires_at) < new Date(),

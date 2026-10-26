@@ -22,6 +22,13 @@
       "type": "integer",
       "title": "Source Message ID"
     },
+    "clicked_indexes": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "title": "Clicked Ad Indexes"
+    },
     "expires_at": {
       "type": "string",
       "title": "Expires At"
