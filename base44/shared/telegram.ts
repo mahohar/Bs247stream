@@ -1,6 +1,19 @@
-export async function getSettings(base44) {
+export async function getSettings(base44, publicId) {
+  if (publicId) {
+    const page = await base44.asServiceRole.entities.BotSettings.filter({ public_id: String(publicId) }, { limit: 1 });
+    return page.items[0] || null;
+  }
   const page = await base44.asServiceRole.entities.BotSettings.filter({ singleton: true }, { limit: 1 });
   return page.items[0] || null;
+}
+
+export async function getSettingsById(base44, id) {
+  if (!id) return null;
+  try {
+    return await base44.asServiceRole.entities.BotSettings.get(id);
+  } catch (e) {
+    return null;
+  }
 }
 
 export async function ensureSettings(base44) {
@@ -8,6 +21,8 @@ export async function ensureSettings(base44) {
   if (!s) {
     s = await base44.asServiceRole.entities.BotSettings.create({
       singleton: true,
+      public_id: crypto.randomUUID().slice(0, 8),
+      owner_email: "",
       bot_token: "",
       bot_username: "",
       channel_id: "",
@@ -25,22 +40,19 @@ export async function ensureSettings(base44) {
   return s;
 }
 
-export async function upsertChannel(base44, chat) {
+export async function upsertChannel(base44, settings, chat) {
   const id = String(chat.id);
-  if (!id || id === "undefined") return;
-  const s = await getSettings(base44);
-  if (!s) return;
-  const channels = (s.channels || []).filter((c) => c && c.id);
+  if (!id || id === "undefined" || !settings) return;
+  const channels = (settings.channels || []).filter((c) => c && c.id);
   if (channels.some((c) => String(c.id) === id)) return;
   channels.push({ id, title: chat.title || "", username: chat.username || "" });
-  await base44.asServiceRole.entities.BotSettings.update(s.id, { channels });
+  await base44.asServiceRole.entities.BotSettings.update(settings.id, { channels });
 }
 
-export async function removeChannel(base44, chatId) {
-  const s = await getSettings(base44);
-  if (!s) return;
-  const channels = (s.channels || []).filter((c) => c && c.id && String(c.id) !== String(chatId));
-  await base44.asServiceRole.entities.BotSettings.update(s.id, { channels });
+export async function removeChannel(base44, settings, chatId) {
+  if (!settings) return;
+  const channels = (settings.channels || []).filter((c) => c && c.id && String(c.id) !== String(chatId));
+  await base44.asServiceRole.entities.BotSettings.update(settings.id, { channels });
 }
 
 export async function tgApi(token, method, payload) {
@@ -69,6 +81,27 @@ export function normalizeFileName(name) {
   ]);
   const tokens = n.split(" ").filter((t) => t.length >= 2 && !stop.has(t)).slice(0, 15);
   return { normalizedName: n, keywords: Array.from(new Set(tokens)) };
+}
+
+const LANG_WORDS = [
+  ["hindi", "Hindi"], ["english", "English"], ["tamil", "Tamil"], ["telugu", "Telugu"],
+  ["malayalam", "Malayalam"], ["kannada", "Kannada"], ["bengali", "Bengali"],
+  ["marathi", "Marathi"], ["punjabi", "Punjabi"], ["urdu", "Urdu"],
+  ["japanese", "Japanese"], ["korean", "Korean"], ["dual", "Dual Audio"], ["dubbed", "Dubbed"],
+];
+
+export function variantInfo(name) {
+  const n = String(name || "").toLowerCase();
+  const q = (n.match(/\b(2160p|1440p|4k|1080p|720p|480p|360p)\b/) || [])[1];
+  const langs = [];
+  for (const [k, label] of LANG_WORDS) if (n.includes(k)) langs.push(label);
+  const parts = [q ? q.toUpperCase() : null, ...Array.from(new Set(langs))].filter(Boolean);
+  return parts.length ? parts.join(" · ") : "File";
+}
+
+export function shortName(name) {
+  const base = String(name || "").replace(/\.[a-z0-9]{1,5}$/i, "").trim();
+  return base.length > 60 ? base.slice(0, 57) + "…" : base;
 }
 
 export function adLinkParts(link) {

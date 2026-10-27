@@ -1,0 +1,54 @@
+{
+  "title": "SearchSession",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "title": "Code"
+    },
+    "settings_id": {
+      "type": "string",
+      "title": "Bot Settings ID"
+    },
+    "telegram_user_id": {
+      "type": "string",
+      "title": "Telegram User ID"
+    },
+    "chat_id": {
+      "type": "string",
+      "title": "Chat ID"
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file_index_id": {
+            "type": "string"
+          },
+          "file_name": {
+            "type": "string"
+          },
+          "chat_id": {
+            "type": "string"
+          },
+          "message_id": {
+            "type": "integer"
+          }
+        }
+      },
+      "title": "Results"
+    },
+    "expires_at": {
+      "type": "string",
+      "title": "Expires At"
+    }
+  },
+  "required": [
+    "code",
+    "telegram_user_id",
+    "results",
+    "expires_at"
+  ],
+  "name": "SearchSession"
+}

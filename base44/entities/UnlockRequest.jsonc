@@ -6,6 +6,10 @@
       "type": "string",
       "title": "Token"
     },
+    "settings_id": {
+      "type": "string",
+      "title": "Bot Settings ID"
+    },
     "telegram_user_id": {
       "type": "string",
       "title": "Telegram User ID"

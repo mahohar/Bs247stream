@@ -2,6 +2,10 @@
   "title": "FileIndex",
   "type": "object",
   "properties": {
+    "settings_id": {
+      "type": "string",
+      "title": "Bot Settings ID"
+    },
     "file_name": {
       "type": "string",
       "title": "File Name"

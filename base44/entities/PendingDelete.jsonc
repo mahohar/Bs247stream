@@ -1,0 +1,32 @@
+{
+  "title": "PendingDelete",
+  "type": "object",
+  "properties": {
+    "chat_id": {
+      "type": "string",
+      "title": "Chat ID"
+    },
+    "message_id": {
+      "type": "integer",
+      "title": "Message ID"
+    },
+    "delete_at": {
+      "type": "string",
+      "title": "Delete At"
+    },
+    "settings_id": {
+      "type": "string",
+      "title": "Bot Settings ID"
+    },
+    "done": {
+      "type": "boolean",
+      "title": "Done"
+    }
+  },
+  "required": [
+    "chat_id",
+    "message_id",
+    "delete_at"
+  ],
+  "name": "PendingDelete"
+}

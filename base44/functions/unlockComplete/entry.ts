@@ -1,12 +1,9 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { getSettings } from '../../shared/telegram.ts';
+import { getSettings, getSettingsById } from '../../shared/telegram.ts';
 
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
-    const settings = await getSettings(base44);
-    if (!settings) return Response.json({ error: 'not_configured' }, { status: 400 });
-
     let body = {};
     try { body = await req.json(); } catch (e) {}
     const token = String(body.token || "").trim();
@@ -15,6 +12,10 @@ export default async function(req) {
     const page = await base44.asServiceRole.entities.UnlockRequest.filter({ token }, { limit: 1 });
     const ur = page.items[0];
     if (!ur) return Response.json({ error: 'invalid_token' }, { status: 404 });
+
+    const settings = ur.settings_id ? await getSettingsById(base44, ur.settings_id) : await getSettings(base44);
+    if (!settings) return Response.json({ error: 'not_configured' }, { status: 400 });
+
     if (ur.unlocked) {
       return Response.json({ ok: true, already: true, bot_username: settings.bot_username || "" });
     }

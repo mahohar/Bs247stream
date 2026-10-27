@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Settings2, SlidersHorizontal, BarChart3, Megaphone, Upload, Send } from "lucide-react";
+import { Settings2, SlidersHorizontal, BarChart3, Megaphone, Upload, Send, Copy } from "lucide-react";
 import AdminSetup from "@/components/admin/AdminSetup";
 import AdminSettingsTab from "@/components/admin/AdminSettingsTab";
 import AdminStats from "@/components/admin/AdminStats";
 import AdminBroadcast from "@/components/admin/AdminBroadcast";
 import AdminImport from "@/components/admin/AdminImport";
 import AdminForward from "@/components/admin/AdminForward";
+import AdminClones from "@/components/admin/AdminClones";
 
 const TABS = [
   { id: "setup", label: "Setup", icon: Settings2 },
@@ -14,6 +15,7 @@ const TABS = [
   { id: "broadcast", label: "Broadcast", icon: Megaphone },
   { id: "import", label: "Bulk Import", icon: Upload },
   { id: "forward", label: "Forward All", icon: Send },
+  { id: "clones", label: "Clones", icon: Copy },
 ];
 
 export default function Admin() {
@@ -56,6 +58,7 @@ export default function Admin() {
         {tab === "broadcast" && <AdminBroadcast />}
         {tab === "import" && <AdminImport />}
         {tab === "forward" && <AdminForward />}
+        {tab === "clones" && <AdminClones />}
       </div>
     </div>
   );

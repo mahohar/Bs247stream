@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { ensureSettings, normalizeFileName } from '../../shared/telegram.ts';
+import { normalizeFileName } from '../../shared/telegram.ts';
 
 export default async function(req) {
   try {
@@ -9,8 +9,9 @@ export default async function(req) {
     const key = String(body.key || "").trim();
     if (!key) return Response.json({ error: 'missing_key' }, { status: 401 });
 
-    const settings = await ensureSettings(base44);
-    if (key !== settings.import_key) return Response.json({ error: 'bad_key' }, { status: 403 });
+    const allSettings = await base44.asServiceRole.entities.BotSettings.list({ limit: 50 });
+    const settings = (allSettings.items || []).find((s) => s.import_key === key);
+    if (!settings) return Response.json({ error: 'bad_key' }, { status: 403 });
 
     const files = Array.isArray(body.files) ? body.files : [];
     if (!files.length) return Response.json({ error: 'no_files' }, { status: 400 });
@@ -27,7 +28,7 @@ export default async function(req) {
     for (const [chatId, ids] of idsByChat) {
       const unique = Array.from(new Set(ids)).slice(0, 500);
       const existing = await base44.asServiceRole.entities.FileIndex.filter(
-        { chat_id: chatId, message_id: { $in: unique } },
+        { settings_id: settings.id, chat_id: chatId, message_id: { $in: unique } },
         { limit: 500 }
       );
       for (const r of existing.items) existingIds.add(`${chatId}:${r.message_id}`);
@@ -45,6 +46,7 @@ export default async function(req) {
       seenInBatch.add(batchKey);
       const { normalizedName, keywords } = normalizeFileName(name);
       records.push({
+        settings_id: settings.id,
         file_name: name.slice(0, 300),
         normalized_name: normalizedName,
         keywords,

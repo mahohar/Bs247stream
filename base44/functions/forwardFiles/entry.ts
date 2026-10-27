@@ -51,7 +51,7 @@ export default async function(req) {
   if (action === 'tick') {
     if (!s.forward_running) return Response.json({ ...(await statusOf(base44, s)), tick_done: true });
     if (!s.forward_target || !s.bot_token) return Response.json(await statusOf(base44, s));
-    const q = {};
+    const q = s.id ? { settings_id: s.id } : {};
     if (s.forward_last_date) q.created_date = { $gt: s.forward_last_date };
     const page = await base44.asServiceRole.entities.FileIndex.filter(q, { sort: 'created_date', limit: 10 });
     let done = Number(s.forward_done || 0);

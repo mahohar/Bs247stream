@@ -1,0 +1,13 @@
+{
+  "name": "autoDelete",
+  "entry": "entry.ts",
+  "automations": [
+    {
+      "type": "scheduled",
+      "name": "auto_delete_sweep",
+      "schedule_mode": "recurring",
+      "schedule_type": "cron",
+      "cron_expression": "*/2 * * * *"
+    }
+  ]
+}
