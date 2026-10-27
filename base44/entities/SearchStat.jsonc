@@ -13,6 +13,18 @@
     "found": {
       "type": "boolean",
       "title": "Found"
+    },
+    "settings_id": {
+      "type": "string",
+      "title": "Bot Settings ID"
+    },
+    "result_count": {
+      "type": "integer",
+      "title": "Result Count"
+    },
+    "duration_ms": {
+      "type": "integer",
+      "title": "Search Duration (ms)"
     }
   },
   "required": [

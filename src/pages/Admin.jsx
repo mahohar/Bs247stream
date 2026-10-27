@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Settings2, SlidersHorizontal, BarChart3, Megaphone, Upload, Send, Copy } from "lucide-react";
+import { Settings2, SlidersHorizontal, BarChart3, Megaphone, Upload, Send, Copy, TrendingUp, Database, FileText } from "lucide-react";
 import AdminSetup from "@/components/admin/AdminSetup";
 import AdminSettingsTab from "@/components/admin/AdminSettingsTab";
 import AdminStats from "@/components/admin/AdminStats";
@@ -7,13 +7,19 @@ import AdminBroadcast from "@/components/admin/AdminBroadcast";
 import AdminImport from "@/components/admin/AdminImport";
 import AdminForward from "@/components/admin/AdminForward";
 import AdminClones from "@/components/admin/AdminClones";
+import AdminInsights from "@/components/admin/AdminInsights";
+import AdminIndexTools from "@/components/admin/AdminIndexTools";
+import AdminImportFiles from "@/components/admin/AdminImportFiles";
 
 const TABS = [
   { id: "setup", label: "Setup", icon: Settings2 },
   { id: "settings", label: "Settings", icon: SlidersHorizontal },
   { id: "stats", label: "Stats", icon: BarChart3 },
+  { id: "insights", label: "Insights", icon: TrendingUp },
+  { id: "index", label: "Index Tools", icon: Database },
+  { id: "importfiles", label: "Import Files", icon: FileText },
   { id: "broadcast", label: "Broadcast", icon: Megaphone },
-  { id: "import", label: "Bulk Import", icon: Upload },
+  { id: "import", label: "Telethon Script", icon: Upload },
   { id: "forward", label: "Forward All", icon: Send },
   { id: "clones", label: "Clones", icon: Copy },
 ];
@@ -55,6 +61,9 @@ export default function Admin() {
         {tab === "setup" && <AdminSetup />}
         {tab === "settings" && <AdminSettingsTab />}
         {tab === "stats" && <AdminStats />}
+        {tab === "insights" && <AdminInsights />}
+        {tab === "index" && <AdminIndexTools />}
+        {tab === "importfiles" && <AdminImportFiles />}
         {tab === "broadcast" && <AdminBroadcast />}
         {tab === "import" && <AdminImport />}
         {tab === "forward" && <AdminForward />}

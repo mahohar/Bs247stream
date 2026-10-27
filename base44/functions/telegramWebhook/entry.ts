@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { waitUntil } from 'base44:runtime';
 import { getSettings, tgApi, normalizeFileName, upsertChannel, removeChannel, variantInfo, shortName } from '../../shared/telegram.ts';
+import { searchIndex, closeMatches } from '../../shared/search.ts';
 
 const MAX_RESULTS = 8;
 
@@ -91,13 +92,6 @@ async function sendWelcome(base44, settings, msg) {
   });
 }
 
-function scoreOf(r, tokens) {
-  const set = new Set(r.keywords || String(r.file_name || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").split(" "));
-  let s = 0;
-  for (const t of tokens) if (set.has(t)) s++;
-  return s;
-}
-
 async function handleSearch(base44, settings, req, msg, query) {
   const token = settings.bot_token;
   const userId = String(msg.from.id);
@@ -121,51 +115,28 @@ async function handleSearch(base44, settings, req, msg, query) {
     }
   }
 
-  const { keywords } = normalizeFileName(query);
-  const tokens = keywords.length ? keywords : [query.toLowerCase().trim()];
-  const settingsFilter = settings.id ? { settings_id: settings.id } : {};
-
-  let raw = [];
-  try {
-    const page = await base44.asServiceRole.entities.FileIndex.filter(
-      { ...settingsFilter, keywords: { $in: tokens } },
-      { limit: 40 }
-    );
-    raw = page.items;
-  } catch (e) { raw = []; }
-
-  if (raw.length < 3) {
-    try {
-      const page = await base44.asServiceRole.entities.FileIndex.filter(
-        { ...settingsFilter, normalized_name: { $regex: tokens[0], $options: "i" } },
-        { limit: 40 }
-      );
-      raw = raw.concat(page.items);
-    } catch (e) {}
-  }
-
-  const seen = new Set();
-  const minScore = Math.max(1, Math.ceil(tokens.length * 0.6));
-  const results = raw
-    .filter((r) => {
-      if (seen.has(r.id)) return false;
-      seen.add(r.id);
-      return scoreOf(r, tokens) >= minScore;
-    })
-    .map((r) => ({ ...r, score: scoreOf(r, tokens) }))
-    .sort((a, b) => b.score - a.score || String(a.file_name).localeCompare(String(b.file_name)))
-    .slice(0, MAX_RESULTS);
+  const started = Date.now();
+  const results = (await searchIndex(base44, settings.id, query, 60)).slice(0, MAX_RESULTS);
+  const duration = Date.now() - started;
 
   await base44.asServiceRole.entities.SearchStat.create({
+    settings_id: settings.id,
     query: query.slice(0, 200),
     file_name: results[0] ? results[0].file_name : "",
     found: results.length > 0,
+    result_count: results.length,
+    duration_ms: duration,
   });
 
   if (!results.length) {
+    const safeQuery = query.slice(0, 60).replace(/[<>&]/g, "");
+    const hints = await closeMatches(base44, settings.id, query, 5);
+    const tail = hints.length
+      ? `\n\n🔍 Shayad yeh chahiye:\n${hints.map((n, i) => `${i + 1}. <b>${shortName(n)}</b>`).join("\n")}`
+      : "\n\nTip: extension hata ke sirf naam likho — jaise <i>pathaan</i> ya <i>pathaan 2023</i>.";
     await tgApi(token, "sendMessage", {
       chat_id: msg.chat.id,
-      text: "❌ File nahi mili.\n\nTip: extension hata ke sirf naam likho — jaise <i>pathaan</i> ya <i>pathaan 2023</i>.",
+      text: `❌ "<i>${safeQuery}</i>" nahi mili.${tail}`,
       parse_mode: "HTML",
     });
     return;
