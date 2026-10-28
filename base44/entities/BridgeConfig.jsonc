@@ -1,0 +1,60 @@
+{
+  "title": "BridgeConfig",
+  "type": "object",
+  "properties": {
+    "singleton": {
+      "type": "boolean",
+      "title": "Singleton"
+    },
+    "bridge_url": {
+      "type": "string",
+      "title": "Bridge Service URL"
+    },
+    "bridge_key": {
+      "type": "string",
+      "title": "Bridge Auth Key"
+    },
+    "enabled": {
+      "type": "boolean",
+      "title": "Enabled"
+    },
+    "last_status": {
+      "type": "string",
+      "title": "Last Status"
+    },
+    "last_checked_at": {
+      "type": "string",
+      "title": "Last Checked At"
+    },
+    "last_error": {
+      "type": "string",
+      "title": "Last Error"
+    }
+  },
+  "required": [
+    "singleton"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  },
+  "name": "BridgeConfig"
+}

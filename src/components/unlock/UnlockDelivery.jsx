@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Play, Send, Download, CheckCircle2, Copy, AlertTriangle, X } from "lucide-react";
 
-export default function UnlockDelivery({ playUrl, isVideo, botLink }) {
+export default function UnlockDelivery({ playUrl, playMode, isVideo, botLink }) {
   const [showPlayer, setShowPlayer] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -26,13 +26,23 @@ export default function UnlockDelivery({ playUrl, isVideo, botLink }) {
       {showPlayer && playUrl ? (
         <div className="space-y-2.5">
           <div className="relative w-full overflow-hidden rounded-xl border border-slate-800 bg-black">
-            <iframe
-              src={playUrl}
-              title="Player"
-              className="w-full aspect-video"
-              allowFullScreen
-              frameBorder="0"
-            />
+            {playMode === "stream" ? (
+              <video
+                src={playUrl}
+                controls
+                controlsList="nodownload"
+                playsInline
+                className="w-full aspect-video bg-black"
+              />
+            ) : (
+              <iframe
+                src={playUrl}
+                title="Player"
+                className="w-full aspect-video"
+                allowFullScreen
+                frameBorder="0"
+              />
+            )}
           </div>
           <button
             onClick={() => setShowPlayer(false)}
@@ -63,7 +73,7 @@ export default function UnlockDelivery({ playUrl, isVideo, botLink }) {
             <div className="flex items-start gap-2.5 border border-amber-500/25 bg-amber-500/5 rounded-xl px-4 py-3">
               <AlertTriangle className="w-4 h-4 text-amber-400 mt-0.5 shrink-0" />
               <p className="text-[11px] leading-relaxed text-amber-200/80">
-                Ye video private channel me hai, isliye site par stream nahi ho sakta.
+                Site player abhi is file ke liye available nahi hai.
                 Neeche se Telegram par file le lein — wahan Telegram ke player me play hogi.
               </p>
             </div>

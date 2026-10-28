@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { getSettings, getSettingsById } from '../../shared/telegram.ts';
+import { getBridgeConfig, bridgeReady, bridgeStreamUrl } from '../../shared/bridge.ts';
 
 // Video file ko site par play karne ka public embed link nikalta hai (public channel username zaroori hai)
 function buildPlayInfo(settings, filePage) {
@@ -45,6 +46,24 @@ export default async function(req) {
 
     const filePage = await base44.asServiceRole.entities.FileIndex.get(ur.file_index_id).catch(() => null);
     const fileInfo = buildPlayInfo(settings, filePage);
+
+    // Bridge configured ho to short-lived stream URL try karo (server-side, key browser ko nahi jati)
+    let playUrl = fileInfo.playUrl;
+    let playMode = playUrl ? 'embed' : '';
+    if (fileInfo.isVideo && filePage) {
+      try {
+        const bridge = await getBridgeConfig(base44);
+        if (bridgeReady(bridge) && bridge.last_status !== 'error') {
+          playUrl = await bridgeStreamUrl(bridge, {
+            chat_id: filePage.chat_id,
+            message_id: filePage.message_id,
+            file_name: filePage.file_name,
+          });
+          playMode = 'stream';
+        }
+      } catch (e) {}
+    }
+
     const needed = (settings.unlock_seconds != null ? settings.unlock_seconds : 60) * 1000;
     const elapsed = Date.now() - new Date(ur.created_date).getTime();
     const remaining = Math.max(0, Math.ceil((needed - elapsed) / 1000));
@@ -60,7 +79,8 @@ export default async function(req) {
       expired: new Date(ur.expires_at) < new Date(),
       bot_username: settings.bot_username || "",
       is_video: fileInfo.isVideo,
-      play_url: fileInfo.playUrl,
+      play_url: playUrl,
+      play_mode: playMode,
     });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

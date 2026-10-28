@@ -134,6 +134,7 @@ export default function UnlockPage() {
               <div className="py-2">
                 <UnlockDelivery
                   playUrl={data.play_url}
+                  playMode={data.play_mode}
                   isVideo={data.is_video}
                   botLink={getBotLink}
                 />
