@@ -2,9 +2,10 @@ import { useEffect, useState, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import {
-  Lock, Clock, MousePointerClick, Download, CheckCircle2, XCircle,
+  Lock, Clock, MousePointerClick, CheckCircle2, XCircle,
   Loader2, Send, FileVideo, ShieldCheck,
 } from "lucide-react";
+import UnlockDelivery from "@/components/unlock/UnlockDelivery";
 
 export default function UnlockPage() {
   const [params] = useSearchParams();
@@ -130,22 +131,12 @@ export default function UnlockPage() {
             </div>
 
             {unlocked ? (
-              <div className="text-center py-4 space-y-5">
-                <div className="flex items-center justify-center gap-2 text-emerald-400">
-                  <CheckCircle2 className="w-6 h-6" />
-                  <span className="font-semibold">File unlock ho gayi!</span>
-                </div>
-                {getBotLink ? (
-                  <a
-                    href={getBotLink}
-                    className="flex items-center justify-center gap-2 w-full bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-semibold rounded-xl py-3.5 shadow-lg shadow-sky-500/25 transition-all"
-                  >
-                    <Download className="w-5 h-5" /> Get File — Bot me kholo
-                  </a>
-                ) : (
-                  <p className="text-sm text-slate-400">Bot ka username set nahi hai — admin se setup karwao.</p>
-                )}
-                <p className="text-xs text-slate-500">Button dabate hi bot chat khulega — wahan file receive karo.</p>
+              <div className="py-2">
+                <UnlockDelivery
+                  playUrl={data.play_url}
+                  isVideo={data.is_video}
+                  botLink={getBotLink}
+                />
               </div>
             ) : (
               <div className="space-y-5">
