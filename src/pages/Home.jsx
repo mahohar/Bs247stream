@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Send, Search, LockOpen, ShieldCheck, Zap, Database, BarChart3, Settings2, ArrowRight, Bot } from "lucide-react";
+import { Send, Search, LockOpen, ShieldCheck, Zap, Database, BarChart3, Settings2, ArrowRight, Bot, Film } from "lucide-react";
 
 const SAMPLE_STATS = [
   { label: "Indexed Files", value: "10,00,000+", icon: Database },
@@ -44,12 +44,20 @@ export default function Home() {
             </div>
             <span className="font-semibold tracking-tight">AutoFilter Bot</span>
           </div>
-          <Link
-            to="/admin"
-            className="inline-flex items-center gap-2 text-sm text-slate-300 hover:text-white border border-slate-700 hover:border-slate-500 rounded-full px-4 py-2 transition-colors"
-          >
-            <Settings2 className="w-4 h-4" /> Admin Panel
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/stream"
+              className="inline-flex items-center gap-2 text-sm text-sky-300 hover:text-white border border-sky-500/40 hover:border-sky-400 bg-sky-500/10 rounded-full px-4 py-2 transition-colors"
+            >
+              <Film className="w-4 h-4" /> Movies &amp; Shows
+            </Link>
+            <Link
+              to="/admin"
+              className="inline-flex items-center gap-2 text-sm text-slate-300 hover:text-white border border-slate-700 hover:border-slate-500 rounded-full px-4 py-2 transition-colors"
+            >
+              <Settings2 className="w-4 h-4" /> Admin Panel
+            </Link>
+          </div>
         </nav>
 
         {/* Hero */}

@@ -9,6 +9,8 @@ import ScrollToTop from './components/ScrollToTop';
 import { Navigate } from 'react-router-dom';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import Home from '@/pages/Home';
+import Stream from '@/pages/Stream';
+import StreamWatch from '@/pages/StreamWatch';
 import UnlockPage from '@/pages/UnlockPage';
 import Admin from '@/pages/Admin';
 import Login from '@/pages/Login';
@@ -43,6 +45,8 @@ const AuthenticatedApp = () => {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
+      <Route path="/stream" element={<Stream />} />
+      <Route path="/stream/:type/:id" element={<StreamWatch />} />
       <Route path="/unlock" element={<UnlockPage />} />
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
         <Route path="/admin" element={<Admin />} />

@@ -1,0 +1,157 @@
+import { secrets } from 'base44:runtime';
+
+// TMDB key sirf server par rehti hai — browser ko kabhi nahi jati.
+const BASE = 'https://api.themoviedb.org/3';
+const TTL = 10 * 60 * 1000;
+const cache = new Map();
+
+function isV4(key) {
+  return key.startsWith('ey') && key.length > 60;
+}
+
+async function tmdbFetch(key, path, params = {}) {
+  const url = new URL(`${BASE}${path}`);
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
+  });
+  if (!isV4(key)) url.searchParams.set('api_key', key);
+
+  const cacheKey = url.toString();
+  const hit = cache.get(cacheKey);
+  if (hit && hit.expires > Date.now()) return hit.data;
+
+  const res = await fetch(cacheKey, {
+    headers: isV4(key) ? { Authorization: `Bearer ${key}`, accept: 'application/json' } : { accept: 'application/json' },
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(`TMDB ${res.status}: ${text.slice(0, 160)}`);
+  }
+  const data = await res.json();
+  if (cache.size > 300) cache.clear();
+  cache.set(cacheKey, { data, expires: Date.now() + TTL });
+  return data;
+}
+
+function trimCard(r) {
+  return {
+    id: r.id,
+    media_type: r.media_type || (r.first_air_date ? 'tv' : 'movie'),
+    title: r.title || r.name || '',
+    poster_path: r.poster_path || null,
+    backdrop_path: r.backdrop_path || null,
+    vote_average: r.vote_average ?? 0,
+    release_date: r.release_date || r.first_air_date || '',
+    overview: r.overview || '',
+  };
+}
+
+function trimCards(list) {
+  return (list || [])
+    .filter((r) => r && r.media_type !== 'person' && (r.poster_path || r.backdrop_path))
+    .map(trimCard);
+}
+
+export default async function (req) {
+  try {
+    const key = secrets.get('TMDB_API_KEY');
+    if (!key) {
+      return Response.json({ error: 'TMDB API key set nahi hai', code: 'not_configured' }, { status: 503 });
+    }
+
+    const body = await req.json().catch(() => ({}));
+    const action = String(body.action || 'home');
+    const get = (path, params) => tmdbFetch(key, path, params);
+
+    if (action === 'home') {
+      const [trending, movies, tv, topRated, upcoming] = await Promise.all([
+        get('/trending/all/week'),
+        get('/movie/popular'),
+        get('/tv/popular'),
+        get('/movie/top_rated'),
+        get('/movie/upcoming'),
+      ]);
+      return Response.json({
+        trending: trimCards(trending.results).slice(0, 20),
+        movies: trimCards(movies.results).slice(0, 20),
+        tv: trimCards(tv.results).slice(0, 20),
+        top_rated: trimCards(topRated.results).slice(0, 20),
+        upcoming: trimCards(upcoming.results).slice(0, 20),
+      });
+    }
+
+    if (action === 'search') {
+      const query = String(body.query || '').trim().slice(0, 100);
+      if (!query) return Response.json({ error: 'query required' }, { status: 400 });
+      const page = Math.min(Math.max(Number(body.page) || 1, 1), 10);
+      const data = await get('/search/multi', { query, page, include_adult: 'false' });
+      return Response.json({
+        page: data.page,
+        total_pages: data.total_pages,
+        results: trimCards(data.results),
+      });
+    }
+
+    if (action === 'details') {
+      const type = body.type === 'tv' ? 'tv' : 'movie';
+      const id = String(body.id || '').replace(/\D/g, '');
+      if (!id) return Response.json({ error: 'id required' }, { status: 400 });
+      const d = await get(`/${type}/${id}`, {
+        append_to_response: 'credits,videos,external_ids,recommendations',
+      });
+      const trailer = (d.videos?.results || []).find((v) => v.site === 'YouTube' && v.type === 'Trailer')
+        || (d.videos?.results || []).find((v) => v.site === 'YouTube');
+      return Response.json({
+        id: d.id,
+        media_type: type,
+        title: d.title || d.name || '',
+        tagline: d.tagline || '',
+        overview: d.overview || '',
+        poster_path: d.poster_path || null,
+        backdrop_path: d.backdrop_path || null,
+        vote_average: d.vote_average ?? 0,
+        vote_count: d.vote_count ?? 0,
+        release_date: d.release_date || d.first_air_date || '',
+        runtime: d.runtime || d.episode_run_time?.[0] || 0,
+        status: d.status || '',
+        genres: (d.genres || []).map((g) => g.name),
+        imdb_id: d.imdb_id || d.external_ids?.imdb_id || '',
+        trailer_key: trailer?.key || '',
+        number_of_seasons: d.number_of_seasons || 0,
+        seasons: (d.seasons || [])
+          .filter((s) => s.season_number > 0)
+          .map((s) => ({ season_number: s.season_number, name: s.name, episode_count: s.episode_count })),
+        cast: (d.credits?.cast || []).slice(0, 12).map((c) => ({
+          id: c.id,
+          name: c.name,
+          character: c.character || '',
+          profile_path: c.profile_path || null,
+        })),
+        recommendations: trimCards(d.recommendations?.results).slice(0, 12),
+      });
+    }
+
+    if (action === 'season') {
+      const id = String(body.id || '').replace(/\D/g, '');
+      const season = Math.max(Number(body.season) || 1, 1);
+      if (!id) return Response.json({ error: 'id required' }, { status: 400 });
+      const d = await get(`/tv/${id}/season/${season}`);
+      return Response.json({
+        season_number: d.season_number,
+        episodes: (d.episodes || []).map((e) => ({
+          episode_number: e.episode_number,
+          name: e.name || '',
+          overview: e.overview || '',
+          still_path: e.still_path || null,
+          air_date: e.air_date || '',
+          runtime: e.runtime || 0,
+        })),
+      });
+    }
+
+    return Response.json({ error: 'unknown_action' }, { status: 400 });
+  } catch (error) {
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+}
