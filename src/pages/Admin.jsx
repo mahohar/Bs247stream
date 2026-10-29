@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Settings2, SlidersHorizontal, BarChart3, Megaphone, Upload, Send, Copy, TrendingUp, Database, FileText, Radio } from "lucide-react";
+import { Settings2, SlidersHorizontal, BarChart3, Megaphone, Upload, Send, Copy, TrendingUp, Database, FileText, Radio, FileJson } from "lucide-react";
 import AdminSetup from "@/components/admin/AdminSetup";
 import AdminSettingsTab from "@/components/admin/AdminSettingsTab";
 import AdminStats from "@/components/admin/AdminStats";
@@ -10,6 +10,7 @@ import AdminClones from "@/components/admin/AdminClones";
 import AdminInsights from "@/components/admin/AdminInsights";
 import AdminIndexTools from "@/components/admin/AdminIndexTools";
 import AdminImportFiles from "@/components/admin/AdminImportFiles";
+import AdminChatExport from "@/components/admin/AdminChatExport";
 import AdminBridge from "@/components/admin/AdminBridge";
 
 const TABS = [
@@ -20,6 +21,7 @@ const TABS = [
   { id: "bridge", label: "Bridge", icon: Radio },
   { id: "index", label: "Index Tools", icon: Database },
   { id: "importfiles", label: "Import Files", icon: FileText },
+  { id: "chatexport", label: "Chat Export", icon: FileJson },
   { id: "broadcast", label: "Broadcast", icon: Megaphone },
   { id: "import", label: "Telethon Script", icon: Upload },
   { id: "forward", label: "Forward All", icon: Send },
@@ -67,6 +69,7 @@ export default function Admin() {
         {tab === "bridge" && <AdminBridge />}
         {tab === "index" && <AdminIndexTools />}
         {tab === "importfiles" && <AdminImportFiles />}
+        {tab === "chatexport" && <AdminChatExport />}
         {tab === "broadcast" && <AdminBroadcast />}
         {tab === "import" && <AdminImport />}
         {tab === "forward" && <AdminForward />}

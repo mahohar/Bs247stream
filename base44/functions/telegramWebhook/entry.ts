@@ -162,7 +162,7 @@ async function handleCommand(base44, settings, req, msg, raw) {
   }
 
   if (cmd === "imdb" || cmd === "movie") {
-    await handleImdb(settings, msg, args);
+    await handleImdb(req, settings, msg, args);
     return;
   }
 
@@ -311,9 +311,10 @@ async function sendWelcome(base44, settings, msg) {
   });
 }
 
-async function handleImdb(settings, msg, query) {
+async function handleImdb(req, settings, msg, query) {
   const token = settings.bot_token;
   const chatId = msg.chat.id;
+  const baseAppUrl = (req.headers.get("X-Base44-App-Url") || "https://telefilter.base44.app").replace(/\/$/, "");
   if (!query) {
     await tgApi(token, "sendMessage", { chat_id: chatId, text: "Use: <code>/imdb movie name</code>", parse_mode: "HTML" });
     return;
@@ -335,15 +336,25 @@ async function handleImdb(settings, msg, query) {
   const rating = item.vote_average ? `⭐ ${Number(item.vote_average).toFixed(1)}/10` : "";
   const kind = item.media_type === "tv" ? "📺 Series" : "🎬 Movie";
   const overview = (item.overview || "Koi description nahi.").slice(0, 600);
-  const caption = `<b>${title}</b>${year ? ` (${year})` : ""}\n${kind}${rating ? " · " + rating : ""}\n\n${overview}`;
+
+  const type = item.media_type === "tv" ? "tv" : "movie";
+  const streamUrl = `${baseAppUrl}/stream/${type}/${item.id}`;
+  const directUrl = type === "tv"
+    ? `https://vaplayer.ru/embed/tv?tmdb=${item.id}&season=1&episode=1`
+    : `https://vaplayer.ru/embed/movie?tmdb=${item.id}`;
+  const keyboard = { inline_keyboard: [[{ text: "▶️ Stream Now", url: streamUrl }], [{ text: "⚡ Direct Player", url: directUrl }]] };
+
+  const caption = `<b>${title}</b>${year ? ` (${year})` : ""}\n${kind}${rating ? " · " + rating : ""}\n\n${overview}\n\n▶️ Stream ke liye niche button dabao`;
   const poster = item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : "";
   try {
     if (poster) {
-      await tgApi(token, "sendPhoto", { chat_id: chatId, photo: poster, caption, parse_mode: "HTML" });
+      await tgApi(token, "sendPhoto", { chat_id: chatId, photo: poster, caption, parse_mode: "HTML", reply_markup: keyboard });
       return;
     }
   } catch (e) {}
-  await tgApi(token, "sendMessage", { chat_id: chatId, text: caption, parse_mode: "HTML", disable_web_page_preview: true });
+  await tgApi(token, "sendMessage", {
+    chat_id: chatId, text: caption, parse_mode: "HTML", disable_web_page_preview: true, reply_markup: keyboard,
+  });
 }
 
 async function handleSearch(base44, settings, req, msg, query) {
