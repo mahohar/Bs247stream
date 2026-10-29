@@ -1,5 +1,12 @@
 // Unlock ke do stage ki links + timers (admin panel se configure hoti hain)
 
+// Background timer ka minimum — ad khulne ke baad itne second tak unlock nahi hoga
+export const UNLOCK_MIN_SECONDS = 40;
+// Front (screen par dikhne wala) timer — pura hone par "verify nahi hua" message
+export const FRONT_VERIFY_SECONDS = 15;
+// Ad link kholne ke baad itne second tak ad page par rukna hai
+export const AD_PROMPT_SECONDS = 20;
+
 export function parseLinks(raw) {
   const list = Array.isArray(raw) ? raw : [];
   return list
@@ -44,11 +51,15 @@ export async function getShortlinkConfig(base44, settings) {
   const baseSeconds = settings && settings.unlock_seconds != null ? Number(settings.unlock_seconds) : 60;
   const num = (v, fallback) => (v == null || isNaN(Number(v)) ? fallback : Math.max(0, Math.min(600, Number(v))));
 
+  const s1 = cfg && cfg.stage1_seconds != null ? num(cfg.stage1_seconds, baseSeconds) : num(baseSeconds, 60);
+  const s2 = cfg && cfg.stage2_seconds != null ? num(cfg.stage2_seconds, baseSeconds) : num(baseSeconds, 60);
+
   return {
     stage1_links: stage1,
     stage2_links: stage2,
-    stage1_seconds: cfg && cfg.stage1_seconds != null ? num(cfg.stage1_seconds, baseSeconds) : num(baseSeconds, 60),
-    stage2_seconds: cfg && cfg.stage2_seconds != null ? num(cfg.stage2_seconds, baseSeconds) : num(baseSeconds, 60),
+    // Background verify timer — isse pehle unlock kabhi nahi hota
+    stage1_seconds: Math.max(UNLOCK_MIN_SECONDS, s1),
+    stage2_seconds: Math.max(UNLOCK_MIN_SECONDS, s2),
   };
 }
 

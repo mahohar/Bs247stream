@@ -354,20 +354,17 @@ async function handleImdb(req, base44, settings, msg, query) {
   const overview = (item.overview || "Koi description nahi.").slice(0, 600);
 
   const type = item.media_type === "tv" ? "tv" : "movie";
-  const directUrl = type === "tv"
-    ? `https://vaplayer.ru/embed/tv?tmdb=${item.id}&season=1&episode=1`
-    : `https://vaplayer.ru/embed/movie?tmdb=${item.id}`;
 
-  // Movie bhi do-stage unlock se hi khulti hai
-  let watchUrl = `${baseAppUrl}/stream/${type}/${item.id}`;
-  try {
-    const movieToken = crypto.randomUUID();
+  // Movie aur Direct Player — dono do-stage unlock se hi khulte hain
+  const makeUnlock = async (directPlay) => {
+    const token = crypto.randomUUID();
     await base44.asServiceRole.entities.UnlockRequest.create({
-      token: movieToken,
+      token,
       target_type: "movie",
       target_label: title.slice(0, 120),
       movie_type: type,
       movie_id: String(item.id),
+      direct_play: directPlay,
       settings_id: settings.id,
       telegram_user_id: String(msg.from.id),
       expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
@@ -375,13 +372,20 @@ async function handleImdb(req, base44, settings, msg, query) {
       unlocked: false,
       delivered: false,
     });
-    watchUrl = await shortenUrl(settings, `${baseAppUrl}/unlock?token=${movieToken}`);
+    return await shortenUrl(settings, `${baseAppUrl}/unlock?token=${token}`);
+  };
+
+  let watchUrl = `${baseAppUrl}/stream/${type}/${item.id}`;
+  let directPlayUrl = watchUrl;
+  try {
+    watchUrl = await makeUnlock(false);
+    directPlayUrl = await makeUnlock(true);
   } catch (e) {}
 
   const keyboard = {
     inline_keyboard: [
       [{ text: "🔓 Watch (2-step unlock)", url: watchUrl }],
-      [{ text: "⚡ Direct Player", url: directUrl }],
+      [{ text: "⚡ Direct Player (unlock)", url: directPlayUrl }],
     ],
   };
 

@@ -78,6 +78,13 @@ export default async function(req) {
     const label = ur.target_label
       || (filePage ? filePage.file_name : (targetType === 'movie' ? 'Movie' : 'File'));
 
+    // Direct play wala link — sirf unlock ke baad dikhta hai
+    const directPlayUrl = targetType === 'movie' && ur.movie_id
+      ? (ur.movie_type === 'tv'
+        ? `https://vaplayer.ru/embed/tv?tmdb=${ur.movie_id}&season=1&episode=1`
+        : `https://vaplayer.ru/embed/movie?tmdb=${ur.movie_id}`)
+      : "";
+
     return Response.json({
       ok: true,
       target_type: targetType,
@@ -87,6 +94,8 @@ export default async function(req) {
       stream_path: targetType === 'movie' && ur.movie_id
         ? `/stream/${ur.movie_type === 'tv' ? 'tv' : 'movie'}/${ur.movie_id}`
         : "",
+      direct_play: !!ur.direct_play,
+      direct_play_url: directPlayUrl,
       stage,
       unlocked: !!ur.unlocked,
       delivered: !!ur.delivered,

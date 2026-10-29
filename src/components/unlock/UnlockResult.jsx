@@ -4,6 +4,7 @@ import { Play, Send, Download, CheckCircle2, Copy, X, Film } from "lucide-react"
 
 export default function UnlockResult({ data, token }) {
   const [showPlayer, setShowPlayer] = useState(false);
+  const [showDirect, setShowDirect] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const botLink = data.bot_username && token
@@ -31,16 +32,62 @@ export default function UnlockResult({ data, token }) {
       </div>
 
       {isMovie ? (
-        data.stream_path ? (
-          <Link
-            to={data.stream_path}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-stone-900 py-3.5 text-sm font-semibold text-stone-50 hover:bg-stone-800 transition-colors"
-          >
-            <Film className="w-4 h-4" /> Movie player kholo
-          </Link>
-        ) : (
-          <p className="text-center text-sm text-stone-500">Movie link available nahi hai — bot se dobara try karo.</p>
-        )
+        <div className="space-y-2.5">
+          {data.direct_play && data.direct_play_url && (
+            showDirect ? (
+              <div className="space-y-2.5">
+                <div className="relative w-full overflow-hidden rounded-xl border border-stone-300 bg-black">
+                  <iframe
+                    src={data.direct_play_url}
+                    title="Direct player"
+                    className="w-full aspect-video"
+                    allowFullScreen
+                    frameBorder="0"
+                    allow="autoplay; fullscreen; encrypted-media"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    onClick={() => setShowDirect(false)}
+                    className="flex items-center justify-center gap-1.5 rounded-lg border border-stone-300 py-2.5 text-xs text-stone-600 hover:text-stone-900 hover:border-stone-400 transition-colors"
+                  >
+                    <X className="w-3.5 h-3.5" /> Player band karo
+                  </button>
+                  <a
+                    href={data.direct_play_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-1.5 rounded-lg bg-stone-900 py-2.5 text-xs font-medium text-stone-50 hover:bg-stone-800 transition-colors"
+                  >
+                    <Play className="w-3.5 h-3.5" /> Direct URL kholo
+                  </a>
+                </div>
+              </div>
+            ) : (
+              <button
+                onClick={() => setShowDirect(true)}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-stone-900 py-3.5 text-sm font-semibold text-stone-50 hover:bg-stone-800 transition-colors"
+              >
+                <Play className="w-4 h-4" /> Direct Play — player kholo
+              </button>
+            )
+          )}
+
+          {data.stream_path ? (
+            <Link
+              to={data.stream_path}
+              className={`flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-semibold transition-colors ${
+                data.direct_play
+                  ? "border border-stone-300 text-stone-900 hover:border-stone-900"
+                  : "bg-stone-900 text-stone-50 hover:bg-stone-800"
+              }`}
+            >
+              <Film className="w-4 h-4" /> Movie player kholo
+            </Link>
+          ) : !data.direct_play_url ? (
+            <p className="text-center text-sm text-stone-500">Movie link available nahi hai — bot se dobara try karo.</p>
+          ) : null}
+        </div>
       ) : showPlayer && data.play_url ? (
         <div className="space-y-2.5">
           <div className="relative w-full overflow-hidden rounded-xl border border-stone-300 bg-black">

@@ -1,4 +1,5 @@
 import { MousePointerClick, CheckCircle2, Clock, Lock, Loader2, ArrowRight } from "lucide-react";
+import AdVerifyPanel from "@/components/unlock/AdVerifyPanel";
 
 const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
@@ -72,8 +73,15 @@ export default function StageCard({
       )}
 
       {links.length > 0 && !started && (
-        <p className="mt-3 text-xs text-stone-500">Timer pehla ad kholne par shuru hoga.</p>
+        <div className="mt-3 space-y-1">
+          <p className="text-xs text-stone-500">Timer pehla ad kholne par shuru hoga.</p>
+          <p className="text-xs text-stone-600">
+            Link kholne ke baad <b>20 second</b> ad page par ruko aur ad par click karo — tabhi verify hota hai.
+          </p>
+        </div>
       )}
+
+      <AdVerifyPanel seconds={seconds} remaining={remaining} started={started} />
 
       {children}
 

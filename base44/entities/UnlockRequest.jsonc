@@ -27,6 +27,11 @@
       "type": "string",
       "title": "TMDB ID"
     },
+    "direct_play": {
+      "type": "boolean",
+      "title": "Direct Play Request",
+      "default": false
+    },
     "settings_id": {
       "type": "string",
       "title": "Bot Settings ID"
