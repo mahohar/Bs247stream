@@ -1,0 +1,50 @@
+import { useState } from "react";
+import { Link2, Image as ImageIcon, FileText, Lock } from "lucide-react";
+import AdminUnlockStages from "@/components/admin/AdminUnlockStages";
+import AdminBanners from "@/components/admin/AdminBanners";
+import AdminBlogPosts from "@/components/admin/AdminBlogPosts";
+
+const SUB_TABS = [
+  { id: "stages", label: "Unlock stages", icon: Lock },
+  { id: "banners", label: "Banner ads", icon: ImageIcon },
+  { id: "posts", label: "Blog posts", icon: FileText },
+];
+
+export default function AdminShortener() {
+  const [sub, setSub] = useState("stages");
+
+  return (
+    <div className="space-y-4">
+      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5">
+        <div className="flex items-center gap-2">
+          <Link2 className="w-4 h-4 text-sky-400" />
+          <h2 className="font-semibold">Shortener home</h2>
+        </div>
+        <p className="text-xs text-slate-500 mt-1">
+          Home page ek link-shortener gateway hai — yahan se unlock stages, banner ads aur blog posts control karo.
+          Movies home par nahi dikhti, sirf bot ke /imdb aur search se unlock hoti hain.
+        </p>
+      </div>
+
+      <div className="flex gap-2 overflow-x-auto pb-1">
+        {SUB_TABS.map((t) => (
+          <button
+            key={t.id}
+            onClick={() => setSub(t.id)}
+            className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs rounded-full px-3.5 py-2 border transition-colors ${
+              sub === t.id
+                ? "bg-sky-500/15 border-sky-500/50 text-sky-300"
+                : "border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-600"
+            }`}
+          >
+            <t.icon className="w-3.5 h-3.5" /> {t.label}
+          </button>
+        ))}
+      </div>
+
+      {sub === "stages" && <AdminUnlockStages />}
+      {sub === "banners" && <AdminBanners />}
+      {sub === "posts" && <AdminBlogPosts />}
+    </div>
+  );
+}

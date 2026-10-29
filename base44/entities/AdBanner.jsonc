@@ -1,0 +1,57 @@
+{
+  "title": "AdBanner",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Banner Name"
+    },
+    "image_url": {
+      "type": "string",
+      "title": "Image URL"
+    },
+    "target_url": {
+      "type": "string",
+      "title": "Target URL"
+    },
+    "placement": {
+      "type": "string",
+      "title": "Placement",
+      "enum": [
+        "home_top",
+        "home_inline",
+        "post_top",
+        "post_bottom",
+        "unlock_stage1",
+        "unlock_stage2"
+      ]
+    },
+    "enabled": {
+      "type": "boolean",
+      "title": "Enabled"
+    }
+  },
+  "required": [
+    "name",
+    "image_url"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  },
+  "name": "AdBanner"
+}

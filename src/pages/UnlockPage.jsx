@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import {
-  Lock, Clock, MousePointerClick, CheckCircle2, XCircle,
-  Loader2, Send, FileVideo, ShieldCheck,
-} from "lucide-react";
-import UnlockDelivery from "@/components/unlock/UnlockDelivery";
+import { Loader2, XCircle, FileVideo, Film, Lock, ShieldCheck } from "lucide-react";
+import StageCard from "@/components/unlock/StageCard";
+import UnlockResult from "@/components/unlock/UnlockResult";
+import BannerSlot from "@/components/home/BannerSlot";
 
 export default function UnlockPage() {
   const [params] = useSearchParams();
@@ -14,27 +13,36 @@ export default function UnlockPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [data, setData] = useState(null);
-  const [visited, setVisited] = useState({});
-  const [secondsLeft, setSecondsLeft] = useState(null);
-  const [unlocking, setUnlocking] = useState(false);
-  const [unlocked, setUnlocked] = useState(false);
-  const [unlockError, setUnlockError] = useState(null);
+
+  const [started1, setStarted1] = useState(false);
+  const [started2, setStarted2] = useState(false);
+  const [remaining1, setRemaining1] = useState(0);
+  const [remaining2, setRemaining2] = useState(0);
+  const [clicks1, setClicks1] = useState([]);
+  const [clicks2, setClicks2] = useState([]);
+
+  const [completing, setCompleting] = useState(false);
+  const [stageError, setStageError] = useState("");
+
+  const [banners, setBanners] = useState({});
 
   useEffect(() => {
     if (!token) { setError("Unlock link missing hai."); setLoading(false); return; }
     (async () => {
       try {
         const res = await base44.functions.invoke("unlockCheck", { token });
-        const d = res.data;
-        if (d.error === "invalid_token") { setError("Ye unlock link galat hai."); }
-        else if (d.expired) { setError("Ye link expire ho gaya hai. Bot me dobara file search karo."); }
+        const d = res.data || {};
+        if (d.error === "invalid_token") setError("Ye unlock link galat hai.");
+        else if (d.expired) setError("Ye link expire ho gaya hai. Bot me dobara search karo.");
+        else if (d.error) setError("Link check nahi ho paya. Dobara try karo.");
         else {
           setData(d);
-          setUnlocked(!!d.unlocked);
-          const vis = {};
-          (d.clicked_indexes || []).forEach((i) => { vis[i] = true; });
-          setVisited(vis);
-          setSecondsLeft(d.unlocked ? 0 : (d.remaining_seconds != null ? d.remaining_seconds : d.unlock_seconds));
+          setStarted1(!!d.stage1_started);
+          setStarted2(!!d.stage2_started);
+          setRemaining1(d.stage1_started ? d.stage1_remaining || 0 : d.stage1_seconds || 0);
+          setRemaining2(d.stage2_started ? d.stage2_remaining || 0 : d.stage2_seconds || 0);
+          setClicks1(d.stage1_clicks || []);
+          setClicks2(d.stage2_clicks || []);
         }
       } catch (e) {
         setError("Link check nahi ho paya. Dobara try karo.");
@@ -44,176 +52,178 @@ export default function UnlockPage() {
   }, [token]);
 
   useEffect(() => {
-    if (!data || data.unlocked || unlocked || !secondsLeft) return;
-    const id = setInterval(() => {
-      setSecondsLeft((s) => (s > 0 ? s - 1 : 0));
-    }, 1000);
-    return () => clearInterval(id);
-  }, [data, unlocked, secondsLeft === 0]);
-
-  const adLinks = (data?.ad_links || []).map((l, i) => {
-    const idx = l.indexOf("::");
-    const label = idx === -1 ? `Sponsor Link ${i + 1}` : l.slice(0, idx).trim();
-    const url = idx === -1 ? l : l.slice(idx + 2).trim();
-    return { label: label || `Sponsor Link ${i + 1}`, url };
-  }).filter((a) => a.url);
-
-  const clickedCount = Object.values(visited).filter(Boolean).length;
-  const timerDone = secondsLeft === 0;
-  const canUnlock = !unlocked && timerDone && clickedCount >= adLinks.length && adLinks.length >= 0;
-
-  const handleUnlock = async () => {
-    setUnlocking(true);
-    setUnlockError(null);
-    try {
-      const res = await base44.functions.invoke("unlockComplete", { token });
-      if (res.data.error === "wait") {
-        setSecondsLeft(res.data.remaining_seconds);
-        setUnlockError("Timer abhi baaki hai — thoda ruk kar phir try karo.");
-      } else if (res.data.error === "expired") {
-        setError("Ye link expire ho gaya hai. Bot me dobara search karo.");
-      } else {
-        setUnlocked(true);
-      }
-    } catch (e) {
-      setUnlockError("Unlock nahi ho paya. Dobara try karo.");
+    if (!data || data.unlocked) return;
+    const stage = Number(data.stage) || 0;
+    if (stage === 0 && started1 && remaining1 > 0) {
+      const id = setInterval(() => setRemaining1((s) => Math.max(0, s - 1)), 1000);
+      return () => clearInterval(id);
     }
-    setUnlocking(false);
+    if (stage === 1 && started2 && remaining2 > 0) {
+      const id = setInterval(() => setRemaining2((s) => Math.max(0, s - 1)), 1000);
+      return () => clearInterval(id);
+    }
+  }, [data, started1, started2, remaining1 > 0, remaining2 > 0]);
+
+  useEffect(() => {
+    base44.entities.AdBanner
+      .filter({ enabled: true, placement: { $in: ["unlock_stage1", "unlock_stage2"] } }, { limit: 20 })
+      .then((page) => {
+        const map = {};
+        (page.items || []).forEach((b) => { if (!map[b.placement]) map[b.placement] = b; });
+        setBanners(map);
+      })
+      .catch(() => {});
+  }, []);
+
+  const openAd = async (stage, index, url) => {
+    setStageError("");
+    window.open(url, "_blank", "noopener,noreferrer");
+    if (stage === 1) {
+      setClicks1((c) => (c.includes(index) ? c : [...c, index]));
+      if (!started1) { setStarted1(true); setRemaining1(data.stage1_seconds || 0); }
+    } else {
+      setClicks2((c) => (c.includes(index) ? c : [...c, index]));
+      if (!started2) { setStarted2(true); setRemaining2(data.stage2_seconds || 0); }
+    }
+    try {
+      await base44.functions.invoke("unlockVisit", { token, stage, index });
+    } catch (e) {}
   };
 
-  const getBotLink = data?.bot_username
-    ? `https://t.me/${data.bot_username}?start=getfile_${token}`
-    : null;
+  const complete = async (stage) => {
+    setCompleting(true);
+    setStageError("");
+    try {
+      const res = await base44.functions.invoke("unlockComplete", { token, stage });
+      const d = res.data || {};
+      if (d.error === "wait") {
+        if (stage === 1) setRemaining1(d.remaining_seconds || 0);
+        else setRemaining2(d.remaining_seconds || 0);
+        setStageError("Timer abhi baaki hai — thoda ruk kar phir try karo.");
+      } else if (d.error === "links_pending") {
+        setStageError("Pehle saare sponsor links kholo.");
+      } else if (d.error === "open_ad") {
+        setStageError("Pehle sponsor link kholo — timer usi se shuru hota hai.");
+      } else if (d.error === "expired") {
+        setError("Ye link expire ho gaya hai. Bot me dobara search karo.");
+      } else if (d.error) {
+        setStageError("Unlock nahi ho paya. Dobara try karo.");
+      } else if (stage === 1) {
+        setData((prev) => ({ ...prev, stage: 1 }));
+      } else {
+        setData((prev) => ({ ...prev, stage: 2, unlocked: true }));
+      }
+    } catch (e) {
+      setStageError("Unlock nahi ho paya. Dobara try karo.");
+    }
+    setCompleting(false);
+  };
 
-  const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  const stage = data ? (data.unlocked ? 2 : Number(data.stage) || 0) : 0;
+  const isMovie = data?.target_type === "movie";
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-4">
-      <div className="fixed inset-0 pointer-events-none">
-        <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[30rem] h-[30rem] bg-sky-500/15 rounded-full blur-[120px]" />
-      </div>
-
-      <div className="relative w-full max-w-md">
-        <div className="text-center mb-7">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center shadow-lg shadow-sky-500/30 mb-4">
-            <Send className="w-7 h-7 text-white" />
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight">File Unlock</h1>
-          <p className="text-sm text-slate-500 mt-1">AutoFilter Bot</p>
+    <div className="min-h-screen bg-stone-50 text-stone-900">
+      <div className="mx-auto w-full max-w-xl px-4 sm:px-6 py-8 sm:py-12">
+        <div className="flex items-center justify-between mb-7">
+          <Link to="/" className="text-sm font-semibold tracking-tight text-stone-900">TeleFilter</Link>
+          <span className="inline-flex items-center gap-1.5 text-[11px] text-stone-500">
+            <ShieldCheck className="w-3.5 h-3.5" /> Secure unlock
+          </span>
         </div>
 
         {loading && (
-          <div className="flex flex-col items-center py-14 text-slate-400">
-            <Loader2 className="w-8 h-8 animate-spin text-sky-400" />
-            <p className="mt-4 text-sm">Link check ho raha hai...</p>
+          <div className="flex flex-col items-center py-20 text-stone-500">
+            <Loader2 className="w-7 h-7 animate-spin text-stone-900" />
+            <p className="mt-4 text-sm">Link check ho raha hai…</p>
           </div>
         )}
 
-        {error && !loading && (
-          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-8 text-center">
-            <XCircle className="w-10 h-10 text-rose-400 mx-auto mb-4" />
-            <p className="text-slate-300">{error}</p>
+        {!loading && error && (
+          <div className="rounded-2xl border border-stone-300 bg-white p-8 text-center">
+            <XCircle className="w-9 h-9 text-rose-600 mx-auto mb-3" />
+            <p className="text-sm text-stone-700">{error}</p>
+            <Link to="/" className="mt-5 inline-block text-sm font-medium text-stone-900 underline underline-offset-2">
+              Home par wapas jao
+            </Link>
           </div>
         )}
 
-        {data && !error && !loading && (
-          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-6 backdrop-blur space-y-4 sm:space-y-5">
-            {/* File card */}
-            <div className="flex items-center gap-4 bg-slate-950/60 border border-slate-800 rounded-xl p-4">
-              <div className="w-11 h-11 rounded-xl bg-sky-500/10 border border-sky-500/25 flex items-center justify-center shrink-0">
-                <FileVideo className="w-5 h-5 text-sky-400" />
+        {!loading && data && !error && (
+          <div className="space-y-4">
+            {/* Target card */}
+            <div className="flex items-center gap-3.5 rounded-2xl border border-stone-300 bg-white p-4">
+              <div className="w-11 h-11 shrink-0 rounded-xl bg-stone-900 flex items-center justify-center">
+                {isMovie ? <Film className="w-5 h-5 text-stone-50" /> : <FileVideo className="w-5 h-5 text-stone-50" />}
               </div>
-              <div className="min-w-0 flex-1">
-                <div className="text-[10px] uppercase tracking-widest text-slate-500">Aapki file</div>
-                <div className="font-semibold text-sm sm:text-base truncate">{data.file_name}</div>
+              <div className="min-w-0">
+                <div className="text-[10px] uppercase tracking-[0.18em] text-stone-500">
+                  {isMovie ? (data.movie_type === "tv" ? "Series" : "Movie") : "Aapki file"}
+                </div>
+                <div className="truncate text-sm sm:text-base font-semibold text-stone-900">{data.file_name}</div>
               </div>
             </div>
 
-            {unlocked ? (
-              <div className="py-2">
-                <UnlockDelivery
-                  playUrl={data.play_url}
-                  playMode={data.play_mode}
-                  isVideo={data.is_video}
-                  botLink={getBotLink}
-                />
-              </div>
-            ) : (
-              <div className="space-y-5">
-                {/* Steps */}
-                <div className="space-y-2.5">
-                  {adLinks.map((ad, i) => (
-                    <a
-                      key={i}
-                      href={ad.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => {
-                        setVisited((v) => ({ ...v, [i]: true }));
-                        base44.functions.invoke("unlockVisit", { token, index: i }).catch(() => {});
-                      }}
-                      className={`flex items-center justify-between w-full border rounded-xl px-4 py-3 transition-colors ${
-                        visited[i]
-                          ? "border-emerald-500/40 bg-emerald-500/5"
-                          : "border-slate-700 bg-slate-950/60 hover:border-sky-500/50"
-                      }`}
-                    >
-                      <span className="flex min-w-0 items-center gap-2.5 sm:gap-3 text-sm">
-                        <MousePointerClick className={`w-4 h-4 shrink-0 ${visited[i] ? "text-emerald-400" : "text-sky-400"}`} />
-                        <span className="truncate">{ad.label}</span>
-                      </span>
-                      {visited[i]
-                        ? <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                        : <span className="shrink-0 text-xs text-slate-500">Click karo</span>}
-                    </a>
-                  ))}
-                </div>
+            {/* Progress */}
+            <div className="flex items-center gap-2">
+              {[1, 2].map((n) => {
+                const done = stage >= n;
+                const active = stage === n - 1;
+                return (
+                  <div key={n} className="flex-1">
+                    <div className={`h-1.5 rounded-full ${done ? "bg-emerald-500" : active ? "bg-stone-900" : "bg-stone-200"}`} />
+                    <div className={`mt-1.5 text-[11px] ${done || active ? "text-stone-700" : "text-stone-400"}`}>
+                      Stage {n}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
 
-                {/* Progress */}
-                <p className="text-xs text-center text-slate-400">
-                  {clickedCount}/{adLinks.length} sponsor links done ·{" "}
-                  {timerDone ? "timer complete ✓" : `timer me ${fmt(secondsLeft)} baaki`}
-                </p>
-
-                {/* Timer */}
-                <div className="flex items-center justify-center gap-3 bg-slate-950/60 border border-slate-800 rounded-xl py-3.5">
-                  <Clock className={`w-5 h-5 ${timerDone ? "text-emerald-400" : "text-sky-400"}`} />
-                  {timerDone ? (
-                    <span className="text-sm text-emerald-400 font-medium">Timer complete ✓</span>
-                  ) : (
-                    <span className="font-mono text-xl font-semibold tabular-nums">{fmt(secondsLeft)}</span>
-                  )}
-                </div>
-
-                {/* Unlock button */}
-                <button
-                  onClick={handleUnlock}
-                  disabled={!canUnlock || unlocking}
-                  className={`flex items-center justify-center gap-2 w-full font-semibold rounded-xl py-3.5 transition-all ${
-                    canUnlock
-                      ? "bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white shadow-lg shadow-sky-500/25"
-                      : "bg-slate-800 text-slate-500 cursor-not-allowed"
-                  }`}
-                >
-                  {unlocking ? (
-                    <><Loader2 className="w-5 h-5 animate-spin" /> Unlock ho raha hai...</>
-                  ) : unlocked ? (
-                    <><CheckCircle2 className="w-5 h-5" /> Unlocked</>
-                  ) : (
-                    <><Lock className="w-5 h-5" /> {canUnlock ? "Unlock File" : "Locked — steps complete karo"}</>
-                  )}
-                </button>
-
-                {unlockError && (
-                  <p className="text-xs text-rose-400 text-center">{unlockError}</p>
+            {data.unlocked ? (
+              <UnlockResult data={data} token={token} />
+            ) : stage === 0 ? (
+              <StageCard
+                step={1}
+                title="Pehla sponsor link kholo"
+                links={data.stage1_links || []}
+                seconds={data.stage1_seconds || 0}
+                remaining={remaining1}
+                started={started1}
+                clicks={clicks1}
+                onOpen={(i, url) => openAd(1, i, url)}
+                onComplete={() => complete(1)}
+                completing={completing}
+                error={stageError}
+              >
+                {banners.unlock_stage1 && (
+                  <div className="mt-4"><BannerSlot banner={banners.unlock_stage1} /></div>
                 )}
-
-                <div className="flex items-center gap-2 text-[11px] text-slate-600 justify-center">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  Saare sponsor links click karo + timer complete karo, phir unlock button active hoga.
-                </div>
-              </div>
+              </StageCard>
+            ) : (
+              <StageCard
+                step={2}
+                title="Dusra sponsor link kholo"
+                links={data.stage2_links || []}
+                seconds={data.stage2_seconds || 0}
+                remaining={remaining2}
+                started={started2}
+                clicks={clicks2}
+                onOpen={(i, url) => openAd(2, i, url)}
+                onComplete={() => complete(2)}
+                completing={completing}
+                error={stageError}
+              >
+                {banners.unlock_stage2 && (
+                  <div className="mt-4"><BannerSlot banner={banners.unlock_stage2} /></div>
+                )}
+              </StageCard>
             )}
+
+            <div className="flex items-start gap-2 rounded-xl bg-stone-100 px-4 py-3 text-[11px] leading-relaxed text-stone-600">
+              <Lock className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+              Timer complete hona ad click ka proof nahi hai — unlock sirf server par verify hota hai.
+            </div>
           </div>
         )}
       </div>

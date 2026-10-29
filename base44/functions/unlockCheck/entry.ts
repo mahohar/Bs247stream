@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { getSettings, getSettingsById } from '../../shared/telegram.ts';
 import { getBridgeConfig, bridgeReady, bridgeStreamUrl } from '../../shared/bridge.ts';
+import { getShortlinkConfig, stageTimer, clicksOf } from '../../shared/shortlink.ts';
 
 // Video file ko site par play karne ka public embed link nikalta hai (public channel username zaroori hai)
 function buildPlayInfo(settings, filePage) {
@@ -32,8 +33,7 @@ function buildPlayInfo(settings, filePage) {
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
-    let body = {};
-    try { body = await req.json(); } catch (e) {}
+    const body = await req.json().catch(() => ({}));
     const token = String(body.token || "").trim();
     if (!token) return Response.json({ error: 'missing_token' }, { status: 400 });
 
@@ -44,39 +44,63 @@ export default async function(req) {
     const settings = ur.settings_id ? await getSettingsById(base44, ur.settings_id) : await getSettings(base44);
     if (!settings) return Response.json({ error: 'not_configured' }, { status: 400 });
 
-    const filePage = await base44.asServiceRole.entities.FileIndex.get(ur.file_index_id).catch(() => null);
-    const fileInfo = buildPlayInfo(settings, filePage);
+    const cfg = await getShortlinkConfig(base44, settings);
+    const targetType = ur.target_type === 'movie' ? 'movie' : 'file';
 
-    // Bridge configured ho to short-lived stream URL try karo (server-side, key browser ko nahi jati)
-    let playUrl = fileInfo.playUrl;
-    let playMode = playUrl ? 'embed' : '';
-    if (fileInfo.isVideo && filePage) {
-      try {
-        const bridge = await getBridgeConfig(base44);
-        if (bridgeReady(bridge) && bridge.last_status !== 'error') {
-          playUrl = await bridgeStreamUrl(bridge, {
-            chat_id: filePage.chat_id,
-            message_id: filePage.message_id,
-            file_name: filePage.file_name,
-          });
-          playMode = 'stream';
-        }
-      } catch (e) {}
+    let filePage = null;
+    let fileInfo = { isVideo: false, playUrl: "" };
+    let playUrl = "";
+    let playMode = "";
+
+    if (targetType === 'file' && ur.file_index_id) {
+      filePage = await base44.asServiceRole.entities.FileIndex.get(ur.file_index_id).catch(() => null);
+      fileInfo = buildPlayInfo(settings, filePage);
+      playUrl = fileInfo.playUrl;
+      playMode = playUrl ? 'embed' : '';
+      if (fileInfo.isVideo && filePage) {
+        try {
+          const bridge = await getBridgeConfig(base44);
+          if (bridgeReady(bridge) && bridge.last_status !== 'error') {
+            playUrl = await bridgeStreamUrl(bridge, {
+              chat_id: filePage.chat_id,
+              message_id: filePage.message_id,
+              file_name: filePage.file_name,
+            });
+            playMode = 'stream';
+          }
+        } catch (e) {}
+      }
     }
 
-    const needed = (settings.unlock_seconds != null ? settings.unlock_seconds : 60) * 1000;
-    const elapsed = Date.now() - new Date(ur.created_date).getTime();
-    const remaining = Math.max(0, Math.ceil((needed - elapsed) / 1000));
+    const stage = ur.unlocked ? 2 : Math.min(2, Math.max(0, Number(ur.stage) || 0));
+    const s1 = stageTimer(ur.stage1_at, cfg.stage1_seconds, ur.created_date);
+    const s2 = stageTimer(ur.stage2_at, cfg.stage2_seconds, ur.created_date);
+    const label = ur.target_label
+      || (filePage ? filePage.file_name : (targetType === 'movie' ? 'Movie' : 'File'));
+
     return Response.json({
       ok: true,
-      file_name: filePage ? filePage.file_name : "File",
-      ad_links: settings.ad_links || [],
-      unlock_seconds: settings.unlock_seconds != null ? settings.unlock_seconds : 60,
-      remaining_seconds: remaining,
-      clicked_indexes: Array.isArray(ur.clicked_indexes) ? ur.clicked_indexes : [],
+      target_type: targetType,
+      file_name: label,
+      movie_type: ur.movie_type || "",
+      movie_id: ur.movie_id || "",
+      stream_path: targetType === 'movie' && ur.movie_id
+        ? `/stream/${ur.movie_type === 'tv' ? 'tv' : 'movie'}/${ur.movie_id}`
+        : "",
+      stage,
       unlocked: !!ur.unlocked,
       delivered: !!ur.delivered,
       expired: new Date(ur.expires_at) < new Date(),
+      stage1_links: cfg.stage1_links,
+      stage2_links: cfg.stage2_links,
+      stage1_seconds: cfg.stage1_seconds,
+      stage2_seconds: cfg.stage2_seconds,
+      stage1_started: s1.started,
+      stage2_started: s2.started,
+      stage1_remaining: stage === 0 ? s1.remaining : 0,
+      stage2_remaining: stage === 1 ? s2.remaining : 0,
+      stage1_clicks: clicksOf(ur.stage1_clicks),
+      stage2_clicks: clicksOf(ur.stage2_clicks),
       bot_username: settings.bot_username || "",
       is_video: fileInfo.isVideo,
       play_url: playUrl,

@@ -6,6 +6,27 @@
       "type": "string",
       "title": "Token"
     },
+    "target_type": {
+      "type": "string",
+      "title": "Target Type",
+      "enum": [
+        "file",
+        "movie"
+      ],
+      "default": "file"
+    },
+    "target_label": {
+      "type": "string",
+      "title": "Target Label"
+    },
+    "movie_type": {
+      "type": "string",
+      "title": "Movie Type (movie/tv)"
+    },
+    "movie_id": {
+      "type": "string",
+      "title": "TMDB ID"
+    },
     "settings_id": {
       "type": "string",
       "title": "Bot Settings ID"
@@ -33,6 +54,33 @@
       },
       "title": "Clicked Ad Indexes"
     },
+    "stage": {
+      "type": "integer",
+      "title": "Completed Stages",
+      "default": 0
+    },
+    "stage1_at": {
+      "type": "string",
+      "title": "Stage 1 Started At"
+    },
+    "stage2_at": {
+      "type": "string",
+      "title": "Stage 2 Started At"
+    },
+    "stage1_clicks": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "title": "Stage 1 Clicked Links"
+    },
+    "stage2_clicks": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "title": "Stage 2 Clicked Links"
+    },
     "expires_at": {
       "type": "string",
       "title": "Expires At"
@@ -53,9 +101,6 @@
   "required": [
     "token",
     "telegram_user_id",
-    "file_index_id",
-    "chat_id",
-    "message_id",
     "expires_at"
   ],
   "name": "UnlockRequest"

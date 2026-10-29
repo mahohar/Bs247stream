@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Settings2, SlidersHorizontal, BarChart3, Megaphone, Upload, Send, Copy, TrendingUp, Database, FileText, Radio, FileJson } from "lucide-react";
+import { Settings2, SlidersHorizontal, BarChart3, Megaphone, Upload, Send, Copy, TrendingUp, Database, FileText, Radio, FileJson, Link2 } from "lucide-react";
 import AdminSetup from "@/components/admin/AdminSetup";
 import AdminSettingsTab from "@/components/admin/AdminSettingsTab";
 import AdminStats from "@/components/admin/AdminStats";
@@ -12,9 +12,11 @@ import AdminIndexTools from "@/components/admin/AdminIndexTools";
 import AdminImportFiles from "@/components/admin/AdminImportFiles";
 import AdminChatExport from "@/components/admin/AdminChatExport";
 import AdminBridge from "@/components/admin/AdminBridge";
+import AdminShortener from "@/components/admin/AdminShortener";
 
 const TABS = [
   { id: "setup", label: "Setup", icon: Settings2 },
+  { id: "shortener", label: "Shortener", icon: Link2 },
   { id: "settings", label: "Settings", icon: SlidersHorizontal },
   { id: "stats", label: "Stats", icon: BarChart3 },
   { id: "insights", label: "Insights", icon: TrendingUp },
@@ -63,6 +65,7 @@ export default function Admin() {
         </div>
 
         {tab === "setup" && <AdminSetup />}
+        {tab === "shortener" && <AdminShortener />}
         {tab === "settings" && <AdminSettingsTab />}
         {tab === "stats" && <AdminStats />}
         {tab === "insights" && <AdminInsights />}

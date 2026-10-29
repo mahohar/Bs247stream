@@ -1,0 +1,78 @@
+{
+  "title": "ShortlinkConfig",
+  "type": "object",
+  "properties": {
+    "singleton": {
+      "type": "boolean",
+      "title": "Singleton"
+    },
+    "stage1_links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "title": "Stage 1 Direct Links"
+    },
+    "stage2_links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "title": "Stage 2 Direct Links"
+    },
+    "stage1_seconds": {
+      "type": "integer",
+      "title": "Stage 1 Timer Seconds"
+    },
+    "stage2_seconds": {
+      "type": "integer",
+      "title": "Stage 2 Timer Seconds"
+    },
+    "unlock_enabled": {
+      "type": "boolean",
+      "title": "Unlock Enabled"
+    }
+  },
+  "required": [
+    "singleton"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  },
+  "name": "ShortlinkConfig"
+}

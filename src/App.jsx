@@ -11,6 +11,8 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import Home from '@/pages/Home';
 import Stream from '@/pages/Stream';
 import StreamWatch from '@/pages/StreamWatch';
+import Blog from '@/pages/Blog';
+import BlogPost from '@/pages/BlogPost';
 import UnlockPage from '@/pages/UnlockPage';
 import Admin from '@/pages/Admin';
 import Login from '@/pages/Login';
@@ -45,6 +47,8 @@ const AuthenticatedApp = () => {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
+      <Route path="/blog" element={<Blog />} />
+      <Route path="/blog/:slug" element={<BlogPost />} />
       <Route path="/stream" element={<Stream />} />
       <Route path="/stream/:type/:id" element={<StreamWatch />} />
       <Route path="/unlock" element={<UnlockPage />} />

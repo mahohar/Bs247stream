@@ -177,7 +177,7 @@ async function handleCommand(base44, settings, req, msg, raw) {
   }
 
   if (cmd === "imdb" || cmd === "movie") {
-    await handleImdb(req, settings, msg, args);
+    await handleImdb(req, base44, settings, msg, args);
     return;
   }
 
@@ -327,7 +327,7 @@ async function sendWelcome(base44, settings, msg) {
   });
 }
 
-async function handleImdb(req, settings, msg, query) {
+async function handleImdb(req, base44, settings, msg, query) {
   const token = settings.bot_token;
   const chatId = msg.chat.id;
   const baseAppUrl = (req.headers.get("X-Base44-App-Url") || "https://telefilter.base44.app").replace(/\/$/, "");
@@ -354,11 +354,36 @@ async function handleImdb(req, settings, msg, query) {
   const overview = (item.overview || "Koi description nahi.").slice(0, 600);
 
   const type = item.media_type === "tv" ? "tv" : "movie";
-  const streamUrl = `${baseAppUrl}/stream/${type}/${item.id}`;
   const directUrl = type === "tv"
     ? `https://vaplayer.ru/embed/tv?tmdb=${item.id}&season=1&episode=1`
     : `https://vaplayer.ru/embed/movie?tmdb=${item.id}`;
-  const keyboard = { inline_keyboard: [[{ text: "▶️ Stream Now", url: streamUrl }], [{ text: "⚡ Direct Player", url: directUrl }]] };
+
+  // Movie bhi do-stage unlock se hi khulti hai
+  let watchUrl = `${baseAppUrl}/stream/${type}/${item.id}`;
+  try {
+    const movieToken = crypto.randomUUID();
+    await base44.asServiceRole.entities.UnlockRequest.create({
+      token: movieToken,
+      target_type: "movie",
+      target_label: title.slice(0, 120),
+      movie_type: type,
+      movie_id: String(item.id),
+      settings_id: settings.id,
+      telegram_user_id: String(msg.from.id),
+      expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+      stage: 0,
+      unlocked: false,
+      delivered: false,
+    });
+    watchUrl = await shortenUrl(settings, `${baseAppUrl}/unlock?token=${movieToken}`);
+  } catch (e) {}
+
+  const keyboard = {
+    inline_keyboard: [
+      [{ text: "🔓 Watch (2-step unlock)", url: watchUrl }],
+      [{ text: "⚡ Direct Player", url: directUrl }],
+    ],
+  };
 
   const caption = `<b>${title}</b>${year ? ` (${year})` : ""}\n${kind}${rating ? " · " + rating : ""}\n\n${overview}\n\n▶️ Stream ke liye niche button dabao`;
   const poster = item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : "";
