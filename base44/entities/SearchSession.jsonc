@@ -6,6 +6,10 @@
       "type": "string",
       "title": "Code"
     },
+    "query": {
+      "type": "string",
+      "title": "Query"
+    },
     "settings_id": {
       "type": "string",
       "title": "Bot Settings ID"

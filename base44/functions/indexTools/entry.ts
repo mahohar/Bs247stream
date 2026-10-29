@@ -59,6 +59,14 @@ export default async function(req) {
       });
     }
 
+    if (action === 'delete_ids') {
+      const ids = Array.isArray(body.ids) ? body.ids.map((i) => String(i)).filter(Boolean) : [];
+      if (!ids.length) return Response.json({ error: 'no_ids' }, { status: 400 });
+      const chunk = Array.from(new Set(ids)).slice(0, 500);
+      await Ent.FileIndex.deleteMany({ id: { $in: chunk } });
+      return Response.json({ ok: true, removed: chunk.length });
+    }
+
     if (action === 'clean_duplicates') {
       const { scanned, dupIds } = await scan(base44, scope);
       let removed = 0;

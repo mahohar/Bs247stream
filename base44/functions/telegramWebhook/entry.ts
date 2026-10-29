@@ -2,11 +2,12 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { waitUntil } from 'base44:runtime';
 import {
   getSettings, tgApi, normalizeFileName, upsertChannel, removeChannel,
-  variantInfo, shortName, isBotAdmin, sendLog, shortenUrl,
+  shortName, isBotAdmin, sendLog, shortenUrl,
 } from '../../shared/telegram.ts';
 import { searchIndex, closeMatches } from '../../shared/search.ts';
+import { orderResults, buildListing, byLanguage } from '../../shared/botSearch.ts';
 
-const MAX_RESULTS = 8;
+const MAX_STORE = 300;
 
 export default async function(req) {
   try {
@@ -93,6 +94,7 @@ function helpText(isAdmin) {
     "/start — bot alive + welcome",
     "/info — bot info",
     "/connect — group/channel me add karne ke links",
+    "/refer — invite link + free unlock",
     "/imdb &lt;naam&gt; — movie info",
     "/id — aapki Telegram ID",
   ];
@@ -125,6 +127,7 @@ async function handleCommand(base44, settings, req, msg, raw) {
 
   if (cmd === "start") {
     if (args.startsWith("getfile_")) await handleGetFile(base44, settings, msg, args.slice(8));
+    else if (args.startsWith("ref_")) await handleReferral(base44, settings, msg, args.slice(4));
     else await sendWelcome(base44, settings, msg);
     return;
   }
@@ -142,6 +145,11 @@ async function handleCommand(base44, settings, req, msg, raw) {
     if (botLink) keyboard.push([{ text: "➕ Add to group", url: botLink }]);
     if (channelLink) keyboard.push([{ text: "📢 Join channel", url: channelLink }]);
     await reply(lines.join("\n"), keyboard.length ? { reply_markup: { inline_keyboard: keyboard } } : {});
+    return;
+  }
+
+  if (cmd === "refer" || cmd === "invite") {
+    await sendReferralInfo(base44, settings, msg);
     return;
   }
 
@@ -304,9 +312,12 @@ async function sendWelcome(base44, settings, msg) {
   const text = settings.welcome_message
     ? settings.welcome_message.replace(/{{name}}/g, msg.from.first_name || "dost")
     : `👋 Welcome, ${msg.from.first_name}!\n\n🔍 Kisi bhi file ka naam yahan likho — main channel se dhundh ke aapko unlock link bhej dunga.\n\nExample: <i>Avengers Endgame</i>\n\n/help se saare commands dekho.`;
+  const refHint = settings.bot_username
+    ? "\n\n🎁 Doston ko bulao — har successful referral par 1 free unlock. /refer"
+    : "";
   await tgApi(settings.bot_token, "sendMessage", {
     chat_id: msg.chat.id,
-    text,
+    text: text + refHint,
     parse_mode: "HTML",
   });
 }
@@ -389,7 +400,8 @@ async function handleSearch(base44, settings, req, msg, query) {
   }
 
   const started = Date.now();
-  const results = (await searchIndex(base44, settings.id, query, 60)).slice(0, MAX_RESULTS);
+  const ranked = await searchIndex(base44, settings.id, query, 500);
+  const results = orderResults(ranked).slice(0, MAX_STORE);
   const duration = Date.now() - started;
 
   await base44.asServiceRole.entities.SearchStat.create({
@@ -417,33 +429,30 @@ async function handleSearch(base44, settings, req, msg, query) {
 
   const code = Array.from(crypto.getRandomValues(new Uint8Array(4)))
     .map((b) => b.toString(16).padStart(2, "0")).join("");
+  const stored = results.map((f) => ({
+    file_index_id: f.id,
+    file_name: f.file_name,
+    chat_id: String(f.chat_id),
+    message_id: f.message_id,
+  }));
   await base44.asServiceRole.entities.SearchSession.create({
     code,
+    query: query.slice(0, 120),
     settings_id: settings.id,
     telegram_user_id: userId,
     chat_id: String(msg.chat.id),
-    results: results.map((f) => ({
-      file_index_id: f.id,
-      file_name: f.file_name,
-      chat_id: String(f.chat_id),
-      message_id: f.message_id,
-    })),
+    results: stored,
     expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
   });
 
-  const list = results
-    .map((f, i) => `${i + 1}. <b>${shortName(f.file_name)}</b>\n     ${variantInfo(f.file_name)}`)
-    .join("\n\n");
-  const keyboard = results.map((f, i) => [{
-    text: `${i + 1} · ${variantInfo(f.file_name)}`,
-    callback_data: `p:${code}:${i}`,
-  }]);
+  const view = buildListing({ code, query: query.slice(0, 80), results: stored, lang: "all", page: 0 });
 
   await tgApi(token, "sendMessage", {
     chat_id: msg.chat.id,
-    text: `✅ ${results.length} file${results.length > 1 ? "s" : ""} mili — niche se apni quality/language choose karo:\n\n${list}`,
+    text: view.text,
     parse_mode: "HTML",
-    reply_markup: { inline_keyboard: keyboard },
+    disable_web_page_preview: true,
+    reply_markup: { inline_keyboard: view.keyboard },
   });
 }
 
@@ -451,6 +460,10 @@ async function handleCallback(base44, settings, req, cq) {
   const parts = String(cq.data || "").split(":");
   if (parts[0] === "d") {
     await handleDeleteCallback(base44, settings, cq, Number(parts[1]));
+    return;
+  }
+  if (parts[0] === "v" || parts[0] === "f") {
+    await handleView(base44, settings, cq, parts);
     return;
   }
   await handlePick(base44, settings, req, cq);
@@ -487,9 +500,10 @@ async function handlePick(base44, settings, req, cq) {
   try { await tgApi(token, "answerCallbackQuery", { callback_query_id: cq.id }); } catch (e) {}
 
   const parts = String(cq.data || "").split(":");
-  if (parts[0] !== "p" || parts.length < 3) return;
+  if (parts[0] !== "p" || parts.length < 4) return;
   const code = parts[1];
-  const idx = Number(parts[2]);
+  const lang = parts[2] || "all";
+  const idx = Number(parts[3]);
 
   const page = await base44.asServiceRole.entities.SearchSession.filter({ code }, { limit: 1 });
   const session = page.items[0];
@@ -501,9 +515,36 @@ async function handlePick(base44, settings, req, cq) {
     await tgApi(token, "sendMessage", { chat_id: chatId, text: "⚠️ Ye search kisi aur user ka hai — aap apna search karo." });
     return;
   }
-  const item = (session.results || [])[idx];
+  const item = byLanguage(session.results || [], lang)[idx];
   if (!item) {
     await tgApi(token, "sendMessage", { chat_id: chatId, text: "⚠️ Result nahi mila — dobara search karo." });
+    return;
+  }
+
+  const reward = await consumeReward(base44, String(cq.from.id));
+  if (reward) {
+    const freeToken = crypto.randomUUID();
+    await base44.asServiceRole.entities.UnlockRequest.create({
+      token: freeToken,
+      settings_id: settings.id,
+      telegram_user_id: String(cq.from.id),
+      file_index_id: item.file_index_id,
+      chat_id: String(item.chat_id),
+      message_id: Number(item.message_id),
+      expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+      unlocked: true,
+      delivered: false,
+      clicked_indexes: [],
+    });
+    const freeLink = settings.bot_username
+      ? `https://t.me/${settings.bot_username}?start=getfile_${freeToken}`
+      : "";
+    await tgApi(token, "sendMessage", {
+      chat_id: chatId,
+      text: `🎁 <b>Referral reward use hua</b> — is file ke liye koi ad ya timer nahi.\n\n🎬 <b>${item.file_name}</b>`,
+      parse_mode: "HTML",
+      ...(freeLink ? { reply_markup: { inline_keyboard: [[{ text: "📥 File lo (Free)", url: freeLink }]] } } : {}),
+    });
     return;
   }
 
@@ -529,6 +570,146 @@ async function handlePick(base44, settings, req, cq) {
     parse_mode: "HTML",
     reply_markup: { inline_keyboard: [[{ text: "🔓 Unlock File", url: unlockUrl }]] },
   });
+}
+
+async function handleView(base44, settings, cq, parts) {
+  const token = settings.bot_token;
+  const chatId = cq.message && cq.message.chat ? cq.message.chat.id : cq.from.id;
+  const messageId = cq.message ? cq.message.message_id : null;
+  try { await tgApi(token, "answerCallbackQuery", { callback_query_id: cq.id }); } catch (e) {}
+
+  const code = parts[1];
+  const lang = parts[2] || "all";
+  const page = parts[0] === "v" ? Number(parts[3]) || 0 : 0;
+
+  const pageRec = await base44.asServiceRole.entities.SearchSession.filter({ code }, { limit: 1 });
+  const session = pageRec.items[0];
+  if (!session || new Date(session.expires_at) < new Date()) {
+    await tgApi(token, "sendMessage", { chat_id: chatId, text: "⌛ Ye list purani ho gayi — dobara search karo." });
+    return;
+  }
+  if (String(cq.from.id) !== String(session.telegram_user_id)) {
+    await tgApi(token, "sendMessage", { chat_id: chatId, text: "⚠️ Ye search kisi aur user ka hai — aap apna search karo." });
+    return;
+  }
+
+  const view = buildListing({
+    code,
+    query: session.query || "Search results",
+    results: session.results || [],
+    lang,
+    page,
+  });
+  const payload = {
+    chat_id: chatId,
+    text: view.text,
+    parse_mode: "HTML",
+    disable_web_page_preview: true,
+    reply_markup: { inline_keyboard: view.keyboard },
+  };
+  if (!messageId) {
+    await tgApi(token, "sendMessage", payload);
+    return;
+  }
+  try {
+    await tgApi(token, "editMessageText", { ...payload, message_id: messageId });
+  } catch (e) {}
+}
+
+async function consumeReward(base44, telegramId) {
+  const page = await base44.asServiceRole.entities.BotUser.filter({ telegram_id: String(telegramId) }, { limit: 1 });
+  const user = page.items[0];
+  const credits = Number(user && user.reward_credits) || 0;
+  if (!user || credits <= 0) return false;
+  await base44.asServiceRole.entities.BotUser.update(user.id, { reward_credits: credits - 1 });
+  return true;
+}
+
+async function sendReferralInfo(base44, settings, msg) {
+  const userId = String(msg.from.id);
+  const page = await base44.asServiceRole.entities.BotUser.filter({ telegram_id: userId }, { limit: 1 });
+  const me = page.items[0];
+  const credits = Number(me && me.reward_credits) || 0;
+  const count = Number(me && me.referrals_count) || 0;
+  const link = settings.bot_username ? `https://t.me/${settings.bot_username}?start=ref_${userId}` : "";
+
+  const lines = [
+    "🎁 <b>Refer & Earn</b>",
+    `Aapke successful referrals: <b>${count}</b>`,
+    `Available free unlocks: <b>${credits}</b>`,
+    "",
+    "Har naya user jo aapke link se bot join karega, uske badle aapko 1 free unlock milega — koi ad ya 24 ghante ka wait nahi, file seedha milegi.",
+  ];
+  if (link) {
+    lines.push("", "🔗 Aapka invite link:", `<code>${link}</code>`);
+  } else {
+    lines.push("", "⚠️ Bot username set nahi hai — admin se setup karwao.");
+  }
+
+  const keyboard = link
+    ? [[{ text: "📤 Share karo", url: `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent("Yahan se movies aur files milti hain")}` }]]
+    : [];
+
+  await tgApi(settings.bot_token, "sendMessage", {
+    chat_id: msg.chat.id,
+    text: lines.join("\n"),
+    parse_mode: "HTML",
+    disable_web_page_preview: true,
+    ...(keyboard.length ? { reply_markup: { inline_keyboard: keyboard } } : {}),
+  });
+}
+
+async function handleReferral(base44, settings, msg, referrerId) {
+  const userId = String(msg.from.id);
+  const ref = String(referrerId || "").replace(/[^0-9]/g, "");
+  if (!ref || ref === userId) {
+    await sendWelcome(base44, settings, msg);
+    return;
+  }
+
+  const Ent = base44.asServiceRole.entities;
+  const mePage = await Ent.BotUser.filter({ telegram_id: userId }, { limit: 1 });
+  const me = mePage.items[0];
+  if (!me || me.referred_by) {
+    await sendWelcome(base44, settings, msg);
+    return;
+  }
+
+  const dup = await Ent.Referral.filter({ settings_id: settings.id, referred_id: userId }, { limit: 1 });
+  const refPage = await Ent.BotUser.filter({ telegram_id: ref }, { limit: 1 });
+  const referrer = refPage.items[0];
+  if (dup.items.length || !referrer || referrer.banned) {
+    await sendWelcome(base44, settings, msg);
+    return;
+  }
+
+  await Ent.Referral.create({
+    settings_id: settings.id,
+    referrer_id: ref,
+    referred_id: userId,
+    status: "completed",
+    reward_used: false,
+    completed_at: new Date().toISOString(),
+    reward_file: "",
+  });
+  await Ent.BotUser.update(me.id, { referred_by: ref });
+  await Ent.BotUser.update(referrer.id, {
+    reward_credits: (Number(referrer.reward_credits) || 0) + 1,
+    referrals_count: (Number(referrer.referrals_count) || 0) + 1,
+  });
+
+  try {
+    await tgApi(settings.bot_token, "sendMessage", {
+      chat_id: referrer.telegram_id,
+      text: "🎁 <b>Naya referral complete!</b>\n\nAapko 1 free unlock mila — koi bhi file search karo, ads/timer ke bina seedha milegi.",
+      parse_mode: "HTML",
+      ...(settings.bot_username
+        ? { reply_markup: { inline_keyboard: [[{ text: "🔍 Bot kholo", url: `https://t.me/${settings.bot_username}` }]] } }
+        : {}),
+    });
+  } catch (e) {}
+
+  await sendWelcome(base44, settings, msg);
 }
 
 async function indexChannelPost(base44, settings, post) {

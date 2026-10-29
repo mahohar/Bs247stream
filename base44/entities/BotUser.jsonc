@@ -25,6 +25,18 @@
     "banned_at": {
       "type": "string",
       "title": "Banned At"
+    },
+    "referred_by": {
+      "type": "string",
+      "title": "Referred By"
+    },
+    "reward_credits": {
+      "type": "integer",
+      "title": "Free Unlock Credits"
+    },
+    "referrals_count": {
+      "type": "integer",
+      "title": "Completed Referrals"
     }
   },
   "required": [

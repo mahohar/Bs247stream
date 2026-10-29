@@ -1,0 +1,39 @@
+{
+  "title": "Referral",
+  "type": "object",
+  "properties": {
+    "settings_id": {
+      "type": "string",
+      "title": "Bot Settings ID"
+    },
+    "referrer_id": {
+      "type": "string",
+      "title": "Referrer Telegram ID"
+    },
+    "referred_id": {
+      "type": "string",
+      "title": "Referred Telegram ID"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status"
+    },
+    "reward_used": {
+      "type": "boolean",
+      "title": "Reward Used"
+    },
+    "reward_file": {
+      "type": "string",
+      "title": "Reward File"
+    },
+    "completed_at": {
+      "type": "string",
+      "title": "Completed At"
+    }
+  },
+  "required": [
+    "referrer_id",
+    "referred_id"
+  ],
+  "name": "Referral"
+}

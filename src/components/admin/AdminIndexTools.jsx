@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { Loader2, RefreshCw, Database, Search, Wrench, Trash2, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { Loader2, RefreshCw, Database, Search, Wrench, AlertTriangle, CheckCircle2 } from "lucide-react";
+import AdminDedupe from "@/components/admin/AdminDedupe";
 
 export default function AdminIndexTools() {
   const [overview, setOverview] = useState(null);
@@ -77,11 +78,10 @@ export default function AdminIndexTools() {
         <p className="text-sm text-slate-500">Index data load nahi hua — dobara try karo.</p>
       ) : (
         <>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-3 gap-3">
             {[
               { label: "Indexed files", value: overview.total },
               { label: "Channels", value: (overview.channels || []).length },
-              { label: "Duplicates", value: overview.duplicates },
               { label: "Missing keywords", value: overview.missing_keywords },
             ].map((c) => (
               <div key={c.label} className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
@@ -94,14 +94,6 @@ export default function AdminIndexTools() {
           <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
             <h3 className="text-sm font-semibold flex items-center gap-2"><Wrench className="w-3.5 h-3.5 text-sky-400" /> Index repair</h3>
             <div className="flex flex-wrap gap-2">
-              <button
-                onClick={() => run("clean_duplicates")}
-                disabled={!!busy || !overview.duplicates}
-                className="inline-flex items-center gap-1.5 text-xs border border-slate-700 rounded-lg px-3 py-2 text-slate-300 hover:border-slate-500 disabled:opacity-40"
-              >
-                {busy === "clean_duplicates" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
-                Duplicates hatao ({overview.duplicates})
-              </button>
               <button
                 onClick={() => run("fix_keywords")}
                 disabled={!!busy || !overview.missing_keywords}
@@ -120,6 +112,8 @@ export default function AdminIndexTools() {
               {Number(overview.scanned || 0).toLocaleString("en-IN")} records scan hue ({overview.total > overview.scanned ? "pehle " + overview.scanned.toLocaleString("en-IN") + " tak" : "poora index"}).
             </p>
           </div>
+
+          <AdminDedupe />
 
           <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
             <h3 className="text-sm font-semibold flex items-center gap-2"><Search className="w-3.5 h-3.5 text-sky-400" /> Search test</h3>
