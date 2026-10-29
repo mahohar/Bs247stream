@@ -55,6 +55,8 @@ export async function removeChannel(base44, settings, chatId) {
   await base44.asServiceRole.entities.BotSettings.update(settings.id, { channels });
 }
 
+let cleanTracker = null;
+
 export async function tgApi(token, method, payload) {
   const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
     method: "POST",
@@ -66,7 +68,50 @@ export async function tgApi(token, method, payload) {
   if (!data.ok) {
     throw new Error(`Telegram ${method}: ${data.description || "error"}`);
   }
-  return data.result;
+  const result = data.result;
+  const logChat = cleanTracker ? cleanTracker.logChat : "";
+  const isLog = logChat && result && result.chat && String(result.chat.id) === logChat;
+  if (cleanTracker && !isLog && method === "sendMessage" && result && result.message_id && result.chat && cleanTracker.rows.length < 60) {
+    cleanTracker.rows.push({
+      settings_id: cleanTracker.settingsId,
+      chat_id: String(result.chat.id),
+      message_id: Number(result.message_id),
+      delete_at: new Date(Date.now() + cleanTracker.minutes * 60 * 1000).toISOString(),
+      done: false,
+      status: "pending",
+      attempts: 0,
+      last_error: "",
+    });
+  }
+  return result;
+}
+
+export function startCleanTracking(settings) {
+  const on = !!(settings && settings.clean_chat);
+  cleanTracker = on
+    ? {
+        settingsId: settings.id,
+        minutes: Math.max(1, Number(settings.clean_chat_minutes || 60)),
+        logChat: String(settings.log_channel || ""),
+        rows: [],
+      }
+    : null;
+}
+
+export async function flushCleanTracking(base44) {
+  const t = cleanTracker;
+  cleanTracker = null;
+  if (!t || !t.rows.length) return;
+  const seen = new Set();
+  const rows = t.rows.filter((r) => {
+    const k = `${r.chat_id}:${r.message_id}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  try {
+    await base44.asServiceRole.entities.PendingDelete.bulkCreate(rows);
+  } catch (e) {}
 }
 
 export function normalizeFileName(name) {
@@ -107,6 +152,64 @@ export function shortName(name) {
 export function isBotAdmin(settings, userId) {
   const admins = (settings && settings.admins) || [];
   return admins.map(String).includes(String(userId));
+}
+
+function channelTarget(ch) {
+  const id = String(ch.chat_id || "").trim();
+  if (id) return id;
+  const link = String(ch.link || "");
+  const m = link.match(/t\.me\/([A-Za-z0-9_]+)/);
+  if (m && !["joinchat", "addstickers", "share"].includes(m[1])) return "@" + m[1];
+  return "";
+}
+
+export function forceChannelList(settings) {
+  const list = ((settings && settings.force_channels) || []).filter((c) => c && (c.chat_id || c.link));
+  if (list.length) return list;
+  if (settings && settings.join_check_required && settings.channel_id) {
+    return [{
+      title: "Channel",
+      chat_id: settings.channel_id,
+      link: settings.channel_username ? `https://t.me/${settings.channel_username}` : "",
+    }];
+  }
+  return [];
+}
+
+export async function forceJoinCheck(settings, userId) {
+  const list = forceChannelList(settings);
+  if (!list.length) return { enabled: false, ok: true, missing: [] };
+  const missing = [];
+  for (const ch of list) {
+    const target = channelTarget(ch);
+    if (!target) continue;
+    let joined = true;
+    try {
+      const m = await tgApi(settings.bot_token, "getChatMember", {
+        chat_id: target,
+        user_id: Number(userId),
+      });
+      joined = ["member", "administrator", "creator", "restricted"].includes(m.status);
+    } catch (e) {
+      joined = true;
+    }
+    if (!joined) {
+      const link = ch.link || (target.startsWith("@") ? `https://t.me/${target.slice(1)}` : "");
+      missing.push({ title: String(ch.title || target).slice(0, 30), link });
+    }
+  }
+  return { enabled: true, ok: missing.length === 0, missing };
+}
+
+export function forceJoinPrompt(missing) {
+  const rows = missing
+    .filter((m) => m.link)
+    .map((m) => [{ text: `📢 Join ${m.title}`, url: m.link }]);
+  rows.push([{ text: "✅ Join ho gaya — check karo", callback_data: "jn" }]);
+  return {
+    text: "🔒 File lene ke liye pehle ye channel join karo, phir niche wala button dabao.",
+    keyboard: rows,
+  };
 }
 
 export async function sendLog(settings, text) {

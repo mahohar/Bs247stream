@@ -3,6 +3,7 @@ import { waitUntil } from 'base44:runtime';
 import {
   getSettings, tgApi, normalizeFileName, upsertChannel, removeChannel,
   shortName, isBotAdmin, sendLog, shortenUrl,
+  forceJoinCheck, forceJoinPrompt, startCleanTracking, flushCleanTracking,
 } from '../../shared/telegram.ts';
 import { searchIndex, closeMatches } from '../../shared/search.ts';
 import { orderResults, buildListing, byLanguage } from '../../shared/botSearch.ts';
@@ -10,13 +11,15 @@ import { orderResults, buildListing, byLanguage } from '../../shared/botSearch.t
 const MAX_STORE = 300;
 
 export default async function(req) {
+  let base44 = null;
   try {
-    const base44 = createClientFromRequest(req);
+    base44 = createClientFromRequest(req);
     const update = await req.json();
     let publicId = "";
     try { publicId = new URL(req.url).searchParams.get("bot") || ""; } catch (e) {}
     const settings = await getSettings(base44, publicId);
     if (!settings || !settings.bot_token) return Response.json({ ok: true });
+    startCleanTracking(settings);
 
     if (update.callback_query) {
       await handleCallback(base44, settings, req, update.callback_query);
@@ -69,6 +72,10 @@ export default async function(req) {
   } catch (error) {
     console.error("webhook error:", error);
     return Response.json({ error: error.message }, { status: 500 });
+  } finally {
+    if (base44) {
+      try { await flushCleanTracking(base44); } catch (e) {}
+    }
   }
 }
 
@@ -378,23 +385,15 @@ async function handleSearch(base44, settings, req, msg, query) {
     return;
   }
 
-  if (settings.join_check_required && settings.channel_id) {
-    let isMember = true;
-    try {
-      const m = await tgApi(token, "getChatMember", { chat_id: settings.channel_id, user_id: Number(userId) });
-      isMember = ["member", "administrator", "creator", "restricted"].includes(m.status);
-    } catch (e) {
-      isMember = true;
-    }
-    if (!isMember) {
-      const joinUrl = settings.channel_username ? `https://t.me/${settings.channel_username}` : null;
-      await tgApi(token, "sendMessage", {
-        chat_id: msg.chat.id,
-        text: "🔒 File lene ke liye pehle humara channel join karo, phir wapas search karo!",
-        ...(joinUrl ? { reply_markup: { inline_keyboard: [[{ text: "📢 Join Channel", url: joinUrl }]] } } : {}),
-      });
-      return;
-    }
+  const join = await forceJoinCheck(settings, userId);
+  if (join.enabled && !join.ok) {
+    const prompt = forceJoinPrompt(join.missing);
+    await tgApi(token, "sendMessage", {
+      chat_id: msg.chat.id,
+      text: prompt.text,
+      reply_markup: { inline_keyboard: prompt.keyboard },
+    });
+    return;
   }
 
   const started = Date.now();
@@ -464,7 +463,43 @@ async function handleCallback(base44, settings, req, cq) {
     await handleView(base44, settings, cq, parts);
     return;
   }
+  if (parts[0] === "jn") {
+    await handleJoinCheck(base44, settings, cq);
+    return;
+  }
   await handlePick(base44, settings, req, cq);
+}
+
+async function handleJoinCheck(base44, settings, cq) {
+  const token = settings.bot_token;
+  const chatId = cq.message && cq.message.chat ? cq.message.chat.id : cq.from.id;
+  const res = await forceJoinCheck(settings, String(cq.from.id));
+  if (res.ok) {
+    try {
+      await tgApi(token, "answerCallbackQuery", {
+        callback_query_id: cq.id,
+        text: "✅ Verified! Ab file par dobara click karo.",
+      });
+    } catch (e) {}
+    try {
+      if (cq.message) {
+        await tgApi(token, "editMessageText", {
+          chat_id: chatId,
+          message_id: cq.message.message_id,
+          text: "✅ Join verify ho gaya — ab file par dobara click karo.",
+        });
+      }
+    } catch (e) {}
+    return;
+  }
+  const names = res.missing.map((m) => m.title).join(", ");
+  try {
+    await tgApi(token, "answerCallbackQuery", {
+      callback_query_id: cq.id,
+      text: `❌ Abhi join nahi hua: ${names}`,
+      show_alert: true,
+    });
+  } catch (e) {}
 }
 
 async function handleDeleteCallback(base44, settings, cq, messageId) {
@@ -516,6 +551,17 @@ async function handlePick(base44, settings, req, cq) {
   const item = byLanguage(session.results || [], lang)[idx];
   if (!item) {
     await tgApi(token, "sendMessage", { chat_id: chatId, text: "⚠️ Result nahi mila — dobara search karo." });
+    return;
+  }
+
+  const join = await forceJoinCheck(settings, String(cq.from.id));
+  if (join.enabled && !join.ok) {
+    const prompt = forceJoinPrompt(join.missing);
+    await tgApi(token, "sendMessage", {
+      chat_id: chatId,
+      text: prompt.text,
+      reply_markup: { inline_keyboard: prompt.keyboard },
+    });
     return;
   }
 
@@ -794,6 +840,17 @@ async function handleGetFile(base44, settings, msg, unlockToken) {
   }
   if (!ur.unlocked) {
     await tgApi(token, "sendMessage", { chat_id: msg.chat.id, text: "🔒 File abhi unlocked nahi hai. Pehle unlock page complete karo." });
+    return;
+  }
+
+  const join = await forceJoinCheck(settings, userId);
+  if (join.enabled && !join.ok) {
+    const prompt = forceJoinPrompt(join.missing);
+    await tgApi(token, "sendMessage", {
+      chat_id: msg.chat.id,
+      text: prompt.text,
+      reply_markup: { inline_keyboard: prompt.keyboard },
+    });
     return;
   }
 

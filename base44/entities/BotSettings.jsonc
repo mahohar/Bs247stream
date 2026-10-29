@@ -81,6 +81,32 @@
       "type": "boolean",
       "title": "Join Check Required"
     },
+    "force_channels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "chat_id": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string"
+          }
+        }
+      },
+      "title": "Force Join Channels"
+    },
+    "clean_chat": {
+      "type": "boolean",
+      "title": "Auto Clean Chat"
+    },
+    "clean_chat_minutes": {
+      "type": "integer",
+      "title": "Clean Chat After Minutes"
+    },
     "auto_delete_minutes": {
       "type": "integer",
       "title": "Auto Delete Minutes"

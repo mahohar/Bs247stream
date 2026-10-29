@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { Loader2, Save, SlidersHorizontal, Link2, Trash2, Plus } from "lucide-react";
+import { Loader2, Save, SlidersHorizontal, Link2, Trash2, Plus, Lock } from "lucide-react";
 import AdminBotControls from "@/components/admin/AdminBotControls";
 
 const inputCls = "w-full bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-sky-500/60";
@@ -17,6 +17,9 @@ export default function AdminSettingsTab() {
         unlock_seconds: res.data.unlock_seconds || 60,
         ad_links: res.data.ad_links && res.data.ad_links.length ? res.data.ad_links : [""],
         join_check_required: !!res.data.join_check_required,
+        force_channels: res.data.force_channels || [],
+        clean_chat: !!res.data.clean_chat,
+        clean_chat_minutes: res.data.clean_chat_minutes || 60,
         auto_delete_minutes: res.data.auto_delete_minutes || 30,
         welcome_message: res.data.welcome_message || "",
       });
@@ -41,6 +44,11 @@ export default function AdminSettingsTab() {
       setMessage({ ok: false, text: "Save fail — dobara try karo." });
     }
     setSaving(false);
+  };
+
+  const setForceChannel = (i, field, val) => {
+    const next = form.force_channels.map((ch, j) => (j === i ? { ...ch, [field]: val } : ch));
+    setForm({ ...form, force_channels: next });
   };
 
   const setAdLink = (i, val) => {
@@ -90,11 +98,14 @@ export default function AdminSettingsTab() {
           </div>
         </div>
 
-        <label className="flex items-center justify-between bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-3.5 cursor-pointer">
-          <span className="text-sm">
-            Join-check (channel join zaroori)
-            <span className="block text-[11px] text-slate-500">On karne se bina channel join kiye file nahi milegi.</span>
-          </span>
+      </div>
+
+      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-semibold flex items-center gap-2"><Lock className="w-4 h-4 text-sky-400" /> Force Join</h2>
+            <p className="text-[11px] text-slate-500 mt-1">Bina join kiye user ko file nahi milegi — search aur delivery dono par check hota hai.</p>
+          </div>
           <button
             type="button"
             onClick={() => setForm({ ...form, join_check_required: !form.join_check_required })}
@@ -102,7 +113,74 @@ export default function AdminSettingsTab() {
           >
             <span className="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform" style={{ transform: form.join_check_required ? "translateX(20px)" : "translateX(0)" }} />
           </button>
+        </div>
+
+        {form.force_channels.map((ch, i) => (
+          <div key={i} className="flex flex-col sm:flex-row gap-2 sm:items-center">
+            <input
+              value={ch.title || ""}
+              onChange={(e) => setForceChannel(i, "title", e.target.value)}
+              placeholder="Channel naam (button par)"
+              className={`${inputCls} sm:w-1/4`}
+            />
+            <input
+              value={ch.link || ""}
+              onChange={(e) => setForceChannel(i, "link", e.target.value)}
+              placeholder="https://t.me/+xxxx ya https://t.me/username"
+              className={`${inputCls} sm:flex-1`}
+            />
+            <input
+              value={ch.chat_id || ""}
+              onChange={(e) => setForceChannel(i, "chat_id", e.target.value)}
+              placeholder="-100... (optional)"
+              className={`${inputCls} sm:w-1/4`}
+            />
+            <button
+              onClick={() => setForm({ ...form, force_channels: form.force_channels.filter((_, j) => j !== i) })}
+              className="self-end sm:self-auto text-slate-500 hover:text-rose-400 p-2"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          </div>
+        ))}
+        <button
+          onClick={() => setForm({ ...form, force_channels: [...form.force_channels, { title: "", link: "", chat_id: "" }] })}
+          disabled={form.force_channels.length >= 5}
+          className="inline-flex items-center gap-1.5 text-xs text-sky-300 border border-sky-500/30 rounded-full px-3 py-1.5 hover:bg-sky-500/10 disabled:opacity-40"
+        >
+          <Plus className="w-3.5 h-3.5" /> Add force-join channel
+        </button>
+        <p className="text-[11px] text-slate-600">Private channel ke liye invite link aur chat ID dono do. Bot us channel me admin hona chahiye.</p>
+      </div>
+
+      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
+        <label className="flex items-center justify-between cursor-pointer">
+          <span className="text-sm">
+            Chat auto-clean
+            <span className="block text-[11px] text-slate-500">On karne par bot ke saare messages diye gaye time baad khud delete ho jayenge — chat clear rehti hai.</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => setForm({ ...form, clean_chat: !form.clean_chat })}
+            className={`relative w-11 h-6 rounded-full transition-colors shrink-0 ${form.clean_chat ? "bg-sky-500" : "bg-slate-700"}`}
+          >
+            <span className="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform" style={{ transform: form.clean_chat ? "translateX(20px)" : "translateX(0)" }} />
+          </button>
         </label>
+        {form.clean_chat && (
+          <div>
+            <label className="text-xs text-slate-500 mb-1.5 block">Messages delete karo (minutes baad)</label>
+            <input
+              type="number"
+              min="1"
+              max="1440"
+              value={form.clean_chat_minutes}
+              onChange={(e) => setForm({ ...form, clean_chat_minutes: Number(e.target.value) })}
+              className={`${inputCls} sm:w-48`}
+            />
+            <p className="text-[11px] text-slate-600 mt-1">Bot ke apne messages itne minute baad delete honge. User ke bheje messages bot delete nahi kar sakta — wo user khud delete kare.</p>
+          </div>
+        )}
       </div>
 
       <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">

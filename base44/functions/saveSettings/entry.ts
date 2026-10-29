@@ -24,6 +24,21 @@ export default async function(req) {
     if (body.channel_id !== undefined) update.channel_id = String(body.channel_id || "");
     if (body.channel_username !== undefined) update.channel_username = String(body.channel_username || "").replace(/^@/, "");
     if (body.welcome_message !== undefined) update.welcome_message = String(body.welcome_message || "").slice(0, 1000);
+    if (body.force_channels !== undefined) {
+      update.force_channels = (Array.isArray(body.force_channels) ? body.force_channels : [])
+        .map((c) => ({
+          title: String((c && c.title) || "").trim().slice(0, 60),
+          chat_id: String((c && c.chat_id) || "").trim().slice(0, 80),
+          link: String((c && c.link) || "").trim().slice(0, 300),
+        }))
+        .filter((c) => c.link || c.chat_id)
+        .slice(0, 5);
+      if (update.force_channels.length) update.join_check_required = true;
+    }
+    if (body.clean_chat !== undefined) update.clean_chat = !!body.clean_chat;
+    if (body.clean_chat_minutes !== undefined) {
+      update.clean_chat_minutes = Math.max(1, Math.min(1440, Number(body.clean_chat_minutes) || 60));
+    }
 
     if (body.filter_enabled !== undefined) update.filter_enabled = !!body.filter_enabled;
     if (body.admins !== undefined) {
