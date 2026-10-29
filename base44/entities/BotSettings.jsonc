@@ -177,6 +177,10 @@
     "forward_paused_until": {
       "type": "string",
       "title": "Forward Paused Until (flood cooldown)"
+    },
+    "forward_lock_until": {
+      "type": "string",
+      "title": "Forward Lock Until (batch in progress)"
     }
   },
   "required": [

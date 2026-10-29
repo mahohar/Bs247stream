@@ -23,6 +23,24 @@ export default function AdminForward() {
     return () => clearInterval(timerRef.current);
   }, []);
 
+  // Start/Resume dabate hi turant batches chalao — schedule ka intezaar nahi
+  useEffect(() => {
+    if (!st?.running || st?.paused) return;
+    let stop = false;
+    (async () => {
+      while (!stop) {
+        try {
+          const r = await base44.functions.invoke("forwardFiles", { action: "auto" });
+          if (r.data && !stop) setSt(r.data);
+        } catch (e) {}
+        if (stop) break;
+        // Batches ke beech gap — total speed flood-safe (~12-14 files/min) rehti hai
+        await new Promise((res) => setTimeout(res, 30000));
+      }
+    })();
+    return () => { stop = true; };
+  }, [st?.running, st?.paused]);
+
   const run = async (action, extra = {}) => {
     setBusy(true);
     setMessage(null);
@@ -85,7 +103,8 @@ export default function AdminForward() {
           )}
           {st?.running && !st?.paused && (
             <span className="inline-flex items-center gap-2 text-sm text-emerald-400">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" /> Forwarding chal raha hai…
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              {st?.busy ? "Files copy ho rahi hain…" : "Forwarding chal raha hai…"}
             </span>
           )}
           {st?.running && st?.paused && (
