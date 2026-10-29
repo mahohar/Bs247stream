@@ -173,6 +173,10 @@
     "forward_last_error": {
       "type": "string",
       "title": "Forward Last Error"
+    },
+    "forward_paused_until": {
+      "type": "string",
+      "title": "Forward Paused Until (flood cooldown)"
     }
   },
   "required": [

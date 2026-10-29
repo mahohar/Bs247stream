@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { base44 } from "@/api/base44Client";
-import { Loader2, Send, AlertTriangle, Play, Square, RotateCcw } from "lucide-react";
+import { Loader2, Send, AlertTriangle, Play, Square, RotateCcw, Timer } from "lucide-react";
 
 export default function AdminForward() {
   const [target, setTarget] = useState("");
@@ -14,35 +14,14 @@ export default function AdminForward() {
       const r = await base44.functions.invoke("forwardFiles", { action: "status" });
       setSt(r.data);
       setTarget((t) => t || r.data.target);
-      if (r.data.running) startLoop();
     } catch (e) {}
   };
 
   useEffect(() => {
     load();
+    timerRef.current = setInterval(load, 5000);
     return () => clearInterval(timerRef.current);
   }, []);
-
-  const tick = async () => {
-    try {
-      const r = await base44.functions.invoke("forwardFiles", { action: "tick" });
-      setSt(r.data);
-      if (!r.data.running) {
-        clearInterval(timerRef.current);
-        timerRef.current = null;
-        load();
-      }
-    } catch (e) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-  };
-
-  const startLoop = () => {
-    if (timerRef.current) return;
-    timerRef.current = setInterval(tick, 3000);
-    tick();
-  };
 
   const run = async (action, extra = {}) => {
     setBusy(true);
@@ -62,18 +41,12 @@ export default function AdminForward() {
 
   const start = () => {
     if (!target.trim()) { setMessage({ ok: false, text: "Pehle target channel ID daalo." }); return; }
-    run("start", { target: target.trim() }).then(() => startLoop());
+    run("start", { target: target.trim() });
   };
 
-  const resume = () => {
-    run("start", { target: (st?.target || target).trim(), reset: false }).then(() => startLoop());
-  };
+  const resume = () => run("start", { target: (st?.target || target).trim(), reset: false });
 
-  const stop = () => {
-    clearInterval(timerRef.current);
-    timerRef.current = null;
-    run("stop");
-  };
+  const stop = () => run("stop");
 
   const total = st?.total || 0;
   const processed = (st?.done || 0) + (st?.failed || 0);
@@ -110,9 +83,14 @@ export default function AdminForward() {
               <Square className="w-4 h-4" /> Stop
             </button>
           )}
-          {st?.running && (
+          {st?.running && !st?.paused && (
             <span className="inline-flex items-center gap-2 text-sm text-emerald-400">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" /> Forwarding chal raha hai…
+            </span>
+          )}
+          {st?.running && st?.paused && (
+            <span className="inline-flex items-center gap-2 text-sm text-amber-400">
+              <Timer className="w-4 h-4" /> Flood cooldown — {st.paused_seconds}s baad khud resume
             </span>
           )}
         </div>
@@ -131,15 +109,15 @@ export default function AdminForward() {
         )}
 
         {st?.last_error && (
-          <p className="text-sm text-amber-400 flex items-center gap-2"><AlertTriangle className="w-4 h-4" /> {st.last_error}</p>
+          <p className="text-sm text-amber-400 flex items-center gap-2"><AlertTriangle className="w-4 h-4 shrink-0" /> {st.last_error}</p>
         )}
         {message && <p className={`text-sm ${message.ok ? "text-emerald-400" : "text-rose-400"}`}>{message.text}</p>}
       </div>
 
-      <div className="flex items-start gap-3 bg-amber-500/5 border border-amber-500/25 rounded-2xl p-5">
-        <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-        <p className="text-xs text-amber-200/80 leading-relaxed">
-          Telegram flood limits ki wajah se files ~25-30 per minute ki speed se jaati hain — 1 lakh files me lagbhag 2-3 din. Tab band karke (Stop) kabhi bhi Resume kar sakte ho, wahi se shuru hoga jahan chhoda tha. Tab browser band bhi kar sakte ho — progress save rehta hai, bas wapas aa kar Resume dabao.
+      <div className="flex items-start gap-3 bg-emerald-500/5 border border-emerald-500/25 rounded-2xl p-5">
+        <Timer className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+        <p className="text-xs text-emerald-200/80 leading-relaxed">
+          Forwarding ab server par chalta hai — browser ya laptop band hone par bhi files jaati rahengi. Speed flood-safe hai (~12-14 files per minute, Telegram limit ke andar). Agar kabhi flood limit aa jaye to system khud ruk kar cooldown ke baad apne aap resume ho jata hai — tumhe kuch dabana nahi padega. Jahan chhoda tha wahin se aage badhega.
         </p>
       </div>
     </div>

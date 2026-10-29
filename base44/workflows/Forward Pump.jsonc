@@ -1,0 +1,127 @@
+{
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "forward_pump",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "batch_1": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "forwardFiles",
+            "args": {
+              "action": "auto"
+            }
+          },
+          "then": "batch_2",
+          "x-base44": {
+            "title": "Forward batch 1",
+            "description": "Flood-safe batch (max 12 files)"
+          }
+        }
+      },
+      {
+        "batch_2": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "forwardFiles",
+            "args": {
+              "action": "auto"
+            }
+          },
+          "then": "batch_3",
+          "x-base44": {
+            "title": "Forward batch 2",
+            "description": "Flood-safe batch (max 12 files)"
+          }
+        }
+      },
+      {
+        "batch_3": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "forwardFiles",
+            "args": {
+              "action": "auto"
+            }
+          },
+          "then": "batch_4",
+          "x-base44": {
+            "title": "Forward batch 3",
+            "description": "Flood-safe batch (max 12 files)"
+          }
+        }
+      },
+      {
+        "batch_4": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "forwardFiles",
+            "args": {
+              "action": "auto"
+            }
+          },
+          "then": "batch_5",
+          "x-base44": {
+            "title": "Forward batch 4",
+            "description": "Flood-safe batch (max 12 files)"
+          }
+        }
+      },
+      {
+        "batch_5": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "forwardFiles",
+            "args": {
+              "action": "auto"
+            }
+          },
+          "then": "batch_6",
+          "x-base44": {
+            "title": "Forward batch 5",
+            "description": "Flood-safe batch (max 12 files)"
+          }
+        }
+      },
+      {
+        "batch_6": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "forwardFiles",
+            "args": {
+              "action": "auto"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Forward batch 6",
+            "description": "Flood-safe batch (max 12 files)"
+          }
+        }
+      }
+    ]
+  },
+  "description": "Forward All flood-safe pump \u2014 har 5 minute me ~72 files, flood limit aane par khud pause ho kar auto resume, browser band hone par bhi chalta rehta hai",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/5 * * * *",
+      "one_time_date": null,
+      "timezone": "Asia/Calcutta",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "Forward Pump"
+}
