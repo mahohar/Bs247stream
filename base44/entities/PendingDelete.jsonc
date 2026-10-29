@@ -21,6 +21,18 @@
     "done": {
       "type": "boolean",
       "title": "Done"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status"
+    },
+    "attempts": {
+      "type": "integer",
+      "title": "Attempts"
+    },
+    "last_error": {
+      "type": "string",
+      "title": "Last Error"
     }
   },
   "required": [

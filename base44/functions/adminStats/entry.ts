@@ -22,6 +22,7 @@ export default async function(req) {
     const [
       fileCount, userCount, searchCount, unlockCount, deliveredCount,
       rangeSearches, deliveryFailed, rangePage, searchesToday, searchesWeek, usersToday,
+      deleteQueue, deleteFailed, deleteDone, bannedUsers,
     ] = await Promise.all([
       Ent.FileIndex.count({}),
       Ent.BotUser.count({}),
@@ -34,6 +35,10 @@ export default async function(req) {
       Ent.SearchStat.count({ created_date: { $gte: todayIso } }),
       Ent.SearchStat.count({ created_date: { $gte: weekIso } }),
       Ent.BotUser.count({ last_seen: { $gte: todayIso } }),
+      Ent.PendingDelete.count({ done: false }),
+      Ent.PendingDelete.count({ status: 'failed' }),
+      Ent.PendingDelete.count({ status: 'deleted' }),
+      Ent.BotUser.count({ banned: true }),
     ]);
 
     const items = rangePage.items || [];
@@ -93,6 +98,10 @@ export default async function(req) {
       slowest_search_ms: slowest || null,
       delivery_failed: deliveryFailed,
       top_misses: misses,
+      delete_queue: deleteQueue,
+      delete_failed: deleteFailed,
+      delete_done: deleteDone,
+      banned_users: bannedUsers,
     });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Loader2, Save, SlidersHorizontal, Link2, Trash2, Plus } from "lucide-react";
+import AdminBotControls from "@/components/admin/AdminBotControls";
 
 const inputCls = "w-full bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-sky-500/60";
 
@@ -159,6 +160,8 @@ export default function AdminSettingsTab() {
         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save Settings
       </button>
       {message && <p className={`text-sm ${message.ok ? "text-emerald-400" : "text-rose-400"}`}>{message.text}</p>}
+
+      <AdminBotControls />
     </div>
   );
 }

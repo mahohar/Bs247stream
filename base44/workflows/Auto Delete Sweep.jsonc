@@ -1,0 +1,45 @@
+{
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "auto_delete_sweep",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "sweep_pending_deletes": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "autoDelete",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Pending deletes process karo",
+            "description": "Due messages delete"
+          }
+        }
+      }
+    ]
+  },
+  "description": "Delivered files ko timer ke baad user ke chat se delete karta hai \u2014 har minute pending queue check karta hai",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/5 * * * *",
+      "one_time_date": null,
+      "timezone": "Asia/Calcutta",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "Auto Delete Sweep"
+}

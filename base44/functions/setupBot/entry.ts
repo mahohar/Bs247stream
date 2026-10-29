@@ -56,6 +56,12 @@ export default async function(req) {
       join_check_required: settings.join_check_required,
       auto_delete_minutes: settings.auto_delete_minutes,
       welcome_message: settings.welcome_message,
+      filter_enabled: settings.filter_enabled !== false,
+      admins: settings.admins || [],
+      log_channel: settings.log_channel || "",
+      shortener_enabled: !!settings.shortener_enabled,
+      shortener_site: settings.shortener_site || "",
+      shortener_api_set: !!settings.shortener_api,
       app_url: appUrl,
     };
 

@@ -17,6 +17,14 @@
     "last_seen": {
       "type": "string",
       "title": "Last Seen"
+    },
+    "banned": {
+      "type": "boolean",
+      "title": "Banned"
+    },
+    "banned_at": {
+      "type": "string",
+      "title": "Banned At"
     }
   },
   "required": [

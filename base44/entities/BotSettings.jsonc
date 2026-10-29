@@ -97,6 +97,33 @@
       "type": "boolean",
       "title": "Webhook Set"
     },
+    "filter_enabled": {
+      "type": "boolean",
+      "title": "Auto Filter Enabled"
+    },
+    "admins": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "title": "Admin Telegram IDs"
+    },
+    "log_channel": {
+      "type": "string",
+      "title": "Log Channel"
+    },
+    "shortener_enabled": {
+      "type": "boolean",
+      "title": "Shortener Enabled"
+    },
+    "shortener_site": {
+      "type": "string",
+      "title": "Shortener Site"
+    },
+    "shortener_api": {
+      "type": "string",
+      "title": "Shortener API Key"
+    },
     "forward_target": {
       "type": "string",
       "title": "Forward Target"

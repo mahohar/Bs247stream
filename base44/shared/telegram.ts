@@ -104,6 +104,40 @@ export function shortName(name) {
   return base.length > 60 ? base.slice(0, 57) + "…" : base;
 }
 
+export function isBotAdmin(settings, userId) {
+  const admins = (settings && settings.admins) || [];
+  return admins.map(String).includes(String(userId));
+}
+
+export async function sendLog(settings, text) {
+  if (!settings || !settings.bot_token || !settings.log_channel) return;
+  try {
+    await tgApi(settings.bot_token, "sendMessage", {
+      chat_id: settings.log_channel,
+      text,
+      parse_mode: "HTML",
+      disable_web_page_preview: true,
+    });
+  } catch (e) {}
+}
+
+// Shortener: site ke /api?api=KEY&url=... endpoint par call karta hai
+export async function shortenUrl(settings, url) {
+  if (!settings || !settings.shortener_enabled || !settings.shortener_site || !settings.shortener_api) return url;
+  try {
+    const base = String(settings.shortener_site).trim().replace(/\/+$/, "");
+    const endpoint = /\/api$/i.test(base) ? base : `${base}/api`;
+    const target = `${endpoint}?api=${encodeURIComponent(String(settings.shortener_api))}&url=${encodeURIComponent(url)}`;
+    const res = await fetch(target, { signal: AbortSignal.timeout(12000) });
+    const data = await res.json().catch(() => null);
+    const out = data && (data.shortenedUrl || data.shortened_url || data.short_link || data.result
+      || (data.data && (data.data.shortenedUrl || data.data.shortened_url)));
+    return typeof out === "string" && /^https?:\/\//i.test(out) ? out : url;
+  } catch (e) {
+    return url;
+  }
+}
+
 export function adLinkParts(link) {
   const idx = link.indexOf("::");
   if (idx === -1) return { label: "Sponsor Link", url: link };
