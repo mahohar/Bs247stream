@@ -59,7 +59,7 @@ export default function AdminSettingsTab() {
 
   return (
     <div className="space-y-5">
-      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-5">
+      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-5">
         <h2 className="font-semibold flex items-center gap-2"><SlidersHorizontal className="w-4 h-4 text-sky-400" /> Unlock &amp; Delivery</h2>
 
         <div className="grid sm:grid-cols-2 gap-4">
@@ -99,13 +99,13 @@ export default function AdminSettingsTab() {
             onClick={() => setForm({ ...form, join_check_required: !form.join_check_required })}
             className={`relative w-11 h-6 rounded-full transition-colors shrink-0 ${form.join_check_required ? "bg-sky-500" : "bg-slate-700"}`}
           >
-            <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full transition-transform ${form.join_check_required ? "translate-x-5.5 left-0.5" : "left-0.5"}`} style={{ transform: form.join_check_required ? "translateX(20px)" : "translateX(0)" }} />
+            <span className="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform" style={{ transform: form.join_check_required ? "translateX(20px)" : "translateX(0)" }} />
           </button>
         </label>
       </div>
 
-      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4">
-        <div className="flex items-center justify-between">
+      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold flex items-center gap-2"><Link2 className="w-4 h-4 text-sky-400" /> Adsterra Ad Links</h2>
           <button
             onClick={() => setForm({ ...form, ad_links: [...form.ad_links, ""] })}
@@ -117,12 +117,12 @@ export default function AdminSettingsTab() {
         </div>
         <p className="text-[11px] text-slate-500 -mt-2">Format: <span className="font-mono text-slate-400">Label :: https://adsterra-link.com/xyz</span> — ye links unlock page par buttons banenge.</p>
         {form.ad_links.map((l, i) => (
-          <div key={i} className="flex gap-2">
+          <div key={i} className="flex flex-col sm:flex-row gap-2 sm:items-center">
             <input
               value={linkLabel(l)}
               onChange={(e) => setAdLink(i, `${e.target.value} :: ${linkUrl(l)}`)}
               placeholder={`Sponsor ${i + 1}`}
-              className={`${inputCls} w-1/3`}
+              className={`${inputCls} sm:w-1/3`}
             />
             <input
               value={linkUrl(l)}
@@ -132,7 +132,7 @@ export default function AdminSettingsTab() {
             />
             <button
               onClick={() => setForm({ ...form, ad_links: form.ad_links.filter((_, j) => j !== i) })}
-              className="text-slate-500 hover:text-rose-400 px-2"
+              className="self-end sm:self-auto text-slate-500 hover:text-rose-400 p-2"
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -140,7 +140,7 @@ export default function AdminSettingsTab() {
         ))}
       </div>
 
-      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-3">
+      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-3">
         <h2 className="font-semibold">Welcome Message</h2>
         <textarea
           rows={3}
@@ -154,7 +154,7 @@ export default function AdminSettingsTab() {
       <button
         onClick={save}
         disabled={saving}
-        className="inline-flex items-center gap-2 bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-medium rounded-xl px-6 py-3 disabled:opacity-60 transition-all"
+        className="inline-flex w-full sm:w-auto items-center justify-center gap-2 bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-medium rounded-xl px-6 py-3 disabled:opacity-60 transition-all"
       >
         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save Settings
       </button>

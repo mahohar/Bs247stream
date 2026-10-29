@@ -68,7 +68,7 @@ export default function AdminInsights() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {cards.map((c) => (
               <div key={c.label} className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
-                <div className="text-2xl font-bold tracking-tight">
+                <div className="text-xl sm:text-2xl font-bold tracking-tight">
                   {typeof c.value === "number" ? c.value.toLocaleString("en-IN") : c.value}
                 </div>
                 <div className="text-[11px] text-slate-500 mt-1">{c.label}</div>
@@ -84,13 +84,13 @@ export default function AdminInsights() {
           ) : null}
 
           <div className="grid md:grid-cols-2 gap-4">
-            <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6">
+            <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6">
               <h3 className="text-sm font-semibold mb-4 flex items-center gap-2"><Search className="w-3.5 h-3.5 text-sky-400" /> Top queries</h3>
-              {data.top_searches.length === 0 ? (
+              {(data.top_searches || []).length === 0 ? (
                 <p className="text-sm text-slate-500">Is period me koi successful search nahi.</p>
               ) : (
                 <div className="space-y-2">
-                  {data.top_searches.map((t, i) => (
+                  {(data.top_searches || []).map((t, i) => (
                     <div key={i} className="flex items-center justify-between text-sm bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-2.5">
                       <span className="truncate text-slate-300">{t.query}</span>
                       <span className="text-sky-400 font-medium shrink-0 ml-3">{t.count}</span>
@@ -100,13 +100,13 @@ export default function AdminInsights() {
               )}
             </div>
 
-            <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6">
+            <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6">
               <h3 className="text-sm font-semibold mb-4 flex items-center gap-2"><AlertTriangle className="w-3.5 h-3.5 text-amber-400" /> Failed searches</h3>
-              {data.top_misses.length === 0 ? (
+              {(data.top_misses || []).length === 0 ? (
                 <p className="text-sm text-slate-500">Sab searches me result mila — badhiya.</p>
               ) : (
                 <div className="space-y-2">
-                  {data.top_misses.map((t, i) => (
+                  {(data.top_misses || []).map((t, i) => (
                     <div key={i} className="flex items-center justify-between text-sm bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-2.5">
                       <span className="truncate text-slate-300">{t.query}</span>
                       <span className="text-amber-400 font-medium shrink-0 ml-3">{t.count}</span>

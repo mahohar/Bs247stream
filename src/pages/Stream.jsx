@@ -33,12 +33,20 @@ export default function Stream() {
       setResults(null);
       return;
     }
+    let cancelled = false;
     setSearching(true);
     setError("");
     searchMedia(query.trim())
-      .then((d) => setResults(d.results || []))
-      .catch((e) => setError(e.code === "not_configured" ? "TMDB key set nahi hai — admin se add karwao." : e.message))
-      .finally(() => setSearching(false));
+      .then((d) => {
+        if (cancelled) return;
+        setResults((d.results || []).filter((r) => r.media_type === "movie" || r.media_type === "tv"));
+      })
+      .catch((e) => {
+        if (cancelled) return;
+        setError(e.code === "not_configured" ? "TMDB key set nahi hai — admin se add karwao." : e.message);
+      })
+      .finally(() => { if (!cancelled) setSearching(false); });
+    return () => { cancelled = true; };
   }, [query]);
 
   const submit = (e) => {
@@ -128,7 +136,7 @@ export default function Stream() {
                   <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-sky-300 bg-sky-500/15 border border-sky-500/30 rounded-full px-2.5 py-1 mb-3">
                     <Star className="w-2.5 h-2.5 fill-sky-300" /> Trending now
                   </span>
-                  <h1 className="text-2xl sm:text-4xl font-bold tracking-tight leading-tight">{hero.title}</h1>
+                  <h1 className="text-xl sm:text-4xl font-bold tracking-tight leading-tight">{hero.title || hero.name}</h1>
                   <p className="mt-2 text-sm text-slate-400 line-clamp-3">{hero.overview}</p>
                   <Link
                     to={`/stream/${hero.media_type === "tv" ? "tv" : "movie"}/${hero.id}`}

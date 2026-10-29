@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import {
@@ -19,7 +19,6 @@ export default function UnlockPage() {
   const [unlocking, setUnlocking] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
   const [unlockError, setUnlockError] = useState(null);
-  const timerRef = useRef(null);
 
   useEffect(() => {
     if (!token) { setError("Unlock link missing hai."); setLoading(false); return; }
@@ -45,12 +44,12 @@ export default function UnlockPage() {
   }, [token]);
 
   useEffect(() => {
-    if (!data || data.unlocked) return;
-    timerRef.current = setInterval(() => {
-      setSecondsLeft((s) => (s <= 1 ? (clearInterval(timerRef.current), 0) : s - 1));
+    if (!data || data.unlocked || unlocked || !secondsLeft) return;
+    const id = setInterval(() => {
+      setSecondsLeft((s) => (s > 0 ? s - 1 : 0));
     }, 1000);
-    return () => clearInterval(timerRef.current);
-  }, [data]);
+    return () => clearInterval(id);
+  }, [data, unlocked, secondsLeft === 0]);
 
   const adLinks = (data?.ad_links || []).map((l, i) => {
     const idx = l.indexOf("::");
@@ -118,15 +117,15 @@ export default function UnlockPage() {
         )}
 
         {data && !error && !loading && (
-          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 backdrop-blur space-y-5">
+          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-6 backdrop-blur space-y-4 sm:space-y-5">
             {/* File card */}
             <div className="flex items-center gap-4 bg-slate-950/60 border border-slate-800 rounded-xl p-4">
               <div className="w-11 h-11 rounded-xl bg-sky-500/10 border border-sky-500/25 flex items-center justify-center shrink-0">
                 <FileVideo className="w-5 h-5 text-sky-400" />
               </div>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="text-[10px] uppercase tracking-widest text-slate-500">Aapki file</div>
-                <div className="font-semibold truncate">{data.file_name}</div>
+                <div className="font-semibold text-sm sm:text-base truncate">{data.file_name}</div>
               </div>
             </div>
 
@@ -159,13 +158,13 @@ export default function UnlockPage() {
                           : "border-slate-700 bg-slate-950/60 hover:border-sky-500/50"
                       }`}
                     >
-                      <span className="flex items-center gap-3 text-sm">
-                        <MousePointerClick className={`w-4 h-4 ${visited[i] ? "text-emerald-400" : "text-sky-400"}`} />
-                        {ad.label}
+                      <span className="flex min-w-0 items-center gap-2.5 sm:gap-3 text-sm">
+                        <MousePointerClick className={`w-4 h-4 shrink-0 ${visited[i] ? "text-emerald-400" : "text-sky-400"}`} />
+                        <span className="truncate">{ad.label}</span>
                       </span>
                       {visited[i]
                         ? <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                        : <span className="text-xs text-slate-500">Click karo</span>}
+                        : <span className="shrink-0 text-xs text-slate-500">Click karo</span>}
                     </a>
                   ))}
                 </div>

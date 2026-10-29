@@ -137,8 +137,8 @@ export default function AdminSetup() {
   return (
     <div className="space-y-5">
       {/* Status */}
-      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6">
-        <h2 className="font-semibold mb-5 flex items-center gap-2"><Bot className="w-4 h-4 text-sky-400" /> Bot Status</h2>
+      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6">
+        <h2 className="font-semibold mb-4 sm:mb-5 flex items-center gap-2"><Bot className="w-4 h-4 text-sky-400" /> Bot Status</h2>
         <div className="grid sm:grid-cols-3 gap-3 text-sm">
           <StatusChip
             icon={info?.token_set ? CheckCircle2 : XCircle}
@@ -160,12 +160,12 @@ export default function AdminSetup() {
           />
         </div>
         {info?.app_url && (
-          <p className="text-xs text-slate-500 mt-4">App URL: <span className="text-slate-300 font-mono">{info.app_url}</span></p>
+          <p className="text-xs text-slate-500 mt-4 break-words">App URL: <span className="text-slate-300 font-mono break-all">{info.app_url}</span></p>
         )}
       </div>
 
       {/* Bots */}
-      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4">
+      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
         <h2 className="font-semibold flex items-center gap-2"><KeyRound className="w-4 h-4 text-sky-400" /> My Bots ({bots.length})</h2>
         <p className="text-[11px] text-slate-500">Jitne bots chaho add karo — ek time pe ek active hota hai (webhook usi pe chalta hai). Baaki list me save rehte hain, kabhi bhi Activate, Update ya Delete kar sakte ho.</p>
 
@@ -217,7 +217,7 @@ export default function AdminSetup() {
               </div>
             </div>
             {editingId === b.id && (
-              <div className="mt-3 flex gap-2">
+              <div className="mt-3 flex flex-col sm:flex-row gap-2">
                 <input
                   type="password"
                   value={editToken}
@@ -228,13 +228,13 @@ export default function AdminSetup() {
                 <button
                   onClick={() => saveBotUpdate(b)}
                   disabled={botBusy || !editToken.trim()}
-                  className="inline-flex items-center gap-1.5 text-xs text-sky-300 border border-sky-500/30 rounded-xl px-4 hover:bg-sky-500/10 disabled:opacity-40 whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 text-xs text-sky-300 border border-sky-500/30 rounded-xl px-4 py-2.5 sm:py-0 hover:bg-sky-500/10 disabled:opacity-40 whitespace-nowrap"
                 >
                   {botBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />} Save
                 </button>
                 <button
                   onClick={() => { setEditingId(null); setEditToken(""); }}
-                  className="text-xs text-slate-500 hover:text-slate-300 px-2"
+                  className="text-xs text-slate-500 hover:text-slate-300 px-2 py-1 self-start sm:self-auto"
                 >
                   Cancel
                 </button>
@@ -250,7 +250,7 @@ export default function AdminSetup() {
 
         <div className="border-t border-slate-800 pt-4">
           <label className="text-xs text-slate-500 mb-1.5 block">Naya Bot Add Karo (BotFather Token)</label>
-          <div className="flex gap-2">
+          <div className="flex flex-col sm:flex-row gap-2">
             <input
               type="password"
               value={token}
@@ -261,7 +261,7 @@ export default function AdminSetup() {
             <button
               onClick={addBot}
               disabled={botBusy || !token.trim()}
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-medium rounded-xl px-5 disabled:opacity-60 transition-all whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white text-sm font-medium rounded-xl px-5 py-3 disabled:opacity-60 transition-all whitespace-nowrap"
             >
               {botBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Add Bot
             </button>
@@ -273,8 +273,8 @@ export default function AdminSetup() {
       </div>
 
       {/* Channels */}
-      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-3">
-        <div className="flex items-center justify-between">
+      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
           <h3 className="text-sm font-semibold flex items-center gap-2"><Users className="w-4 h-4 text-sky-400" /> Channels ({channels.length})</h3>
           <p className="text-[11px] text-slate-500">Bot jaise hi kisi channel me admin hota hai, wo yahan auto add ho jata hai.</p>
         </div>
@@ -299,12 +299,12 @@ export default function AdminSetup() {
             Abhi koi channel nahi — bot ko channels me admin banao, ya niche se manually add karo.
           </p>
         )}
-        <div className="flex gap-2">
+        <div className="flex flex-col sm:flex-row gap-2">
           <input
             value={newChannelId}
             onChange={(e) => setNewChannelId(e.target.value)}
             placeholder="Channel ID (-100...)"
-            className="w-1/2 bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:border-sky-500/60"
+            className="w-full sm:w-1/2 bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:border-sky-500/60"
           />
           <input
             value={newChannelTitle}
@@ -315,7 +315,7 @@ export default function AdminSetup() {
           <button
             onClick={addChannel}
             disabled={channelBusy || !newChannelId.trim()}
-            className="inline-flex items-center gap-1.5 text-xs text-sky-300 border border-sky-500/30 rounded-xl px-4 hover:bg-sky-500/10 disabled:opacity-40 whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 text-xs text-sky-300 border border-sky-500/30 rounded-xl px-4 py-2.5 hover:bg-sky-500/10 disabled:opacity-40 whitespace-nowrap"
           >
             {channelBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />} Add
           </button>
@@ -323,7 +323,7 @@ export default function AdminSetup() {
         <p className="text-[11px] text-slate-600">Private channels me bot ko admin banane par bhi files us channel se aane lagengi — ID manually add karne ki zaroorat nahi, auto-detect ho jayega.</p>
       </div>
 
-      <div className="text-xs text-slate-500 leading-relaxed border border-slate-800 rounded-2xl p-5">
+      <div className="text-xs text-slate-500 leading-relaxed border border-slate-800 rounded-2xl p-4 sm:p-5">
         <p className="font-medium text-slate-400 mb-1">Setup steps:</p>
         <p>1. @BotFather pe bot banao → token copy karo. 2. Token yahan <b>Add Bot</b> karo — jitne bots chaho add karo, phir jo sahi lage us par <b>Activate</b> dabao (ek time pe ek hi active chalta hai). Bot ka token kabhi badle to usi row ke <b>Update</b> button se naya token daal do. 3. Active bot ko <b>saare channels (7/8 sabhi)</b> me admin banao (post + delete rights ke saath) — channels khud detect honge aur sabki files index hongi. 4. App <b>publish</b> karo, phir Activate dobara dabao — webhook set ho jayega.</p>
       </div>

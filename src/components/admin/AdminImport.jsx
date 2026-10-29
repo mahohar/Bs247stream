@@ -81,8 +81,8 @@ asyncio.run(main())`;
 
   return (
     <div className="space-y-5">
-      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4">
-        <h2 className="font-semibold flex items-center gap-2"><Upload className="w-4 h-4 text-sky-400" /> One-time bulk import (10 lakh+ purani files)</h2>
+      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
+        <h2 className="font-semibold flex items-center gap-2 text-sm sm:text-base"><Upload className="w-4 h-4 shrink-0 text-sky-400" /> One-time bulk import (10 lakh+ purani files)</h2>
         <p className="text-sm text-slate-400 leading-relaxed">
           Aapke computer se ek baar Telethon script chalani hai — wo channel ki poori history scan karke
           files ko yahin import karti hai. Steps:
@@ -96,8 +96,8 @@ asyncio.run(main())`;
         </ol>
       </div>
 
-      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6">
-        <div className="flex items-center justify-between mb-4">
+      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <h3 className="text-sm font-semibold">Telethon Import Script</h3>
           <button
             onClick={copy}
@@ -106,7 +106,7 @@ asyncio.run(main())`;
             {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />} {copied ? "Copied!" : "Copy script"}
           </button>
         </div>
-        <pre className="bg-slate-950 border border-slate-800 rounded-xl p-4 text-[11px] leading-relaxed text-slate-300 font-mono overflow-x-auto whitespace-pre max-h-96 overflow-y-auto">
+        <pre className="bg-slate-950 border border-slate-800 rounded-xl p-3 sm:p-4 text-[10px] sm:text-[11px] leading-relaxed text-slate-300 font-mono overflow-x-auto whitespace-pre max-h-80 sm:max-h-96 overflow-y-auto">
           {script}
         </pre>
         <p className="text-[11px] text-slate-600 mt-3">

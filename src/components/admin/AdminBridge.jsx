@@ -74,8 +74,8 @@ export default function AdminBridge() {
 
   return (
     <div className="space-y-5">
-      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4">
-        <div className="flex items-center justify-between gap-3">
+      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold flex items-center gap-2"><Radio className="w-4 h-4 text-sky-400" /> MTProto Bridge</h2>
           <span className={`text-[10px] font-semibold uppercase tracking-wide rounded-full px-2.5 py-1 border ${
             healthy && cfg?.configured && enabled
@@ -155,7 +155,7 @@ export default function AdminBridge() {
         )}
       </div>
 
-      <div className="text-xs text-slate-500 leading-relaxed border border-slate-800 rounded-2xl p-5 space-y-1.5">
+      <div className="text-xs text-slate-500 leading-relaxed border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-1.5 [overflow-wrap:anywhere]">
         <p className="font-medium text-slate-400">Bridge server par ye do endpoints chahiye</p>
         <p><span className="font-mono text-slate-300">GET /health</span> → <span className="font-mono">{`{ "ok": true, "account": "@username" }`}</span></p>
         <p><span className="font-mono text-slate-300">POST /stream</span> → body <span className="font-mono">{`{ chat_id, message_id }`}</span>, reply <span className="font-mono">{'{ "url": "https://..." }'}</span></p>

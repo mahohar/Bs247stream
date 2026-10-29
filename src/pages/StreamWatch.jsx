@@ -79,7 +79,7 @@ export default function StreamWatch() {
 
         {/* Title */}
         <div className="mb-4">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight leading-tight">
+          <h1 className="text-xl sm:text-3xl font-bold tracking-tight leading-tight break-words">
             {details?.title || "Loading…"}
           </h1>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">

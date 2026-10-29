@@ -80,18 +80,18 @@ export default function AdminIndexTools() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {[
               { label: "Indexed files", value: overview.total },
-              { label: "Channels", value: overview.channels.length },
+              { label: "Channels", value: (overview.channels || []).length },
               { label: "Duplicates", value: overview.duplicates },
               { label: "Missing keywords", value: overview.missing_keywords },
             ].map((c) => (
               <div key={c.label} className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
-                <div className="text-2xl font-bold tracking-tight">{Number(c.value || 0).toLocaleString("en-IN")}</div>
+                <div className="text-xl sm:text-2xl font-bold tracking-tight">{Number(c.value || 0).toLocaleString("en-IN")}</div>
                 <div className="text-[11px] text-slate-500 mt-1">{c.label}</div>
               </div>
             ))}
           </div>
 
-          <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
             <h3 className="text-sm font-semibold flex items-center gap-2"><Wrench className="w-3.5 h-3.5 text-sky-400" /> Index repair</h3>
             <div className="flex flex-wrap gap-2">
               <button
@@ -117,13 +117,13 @@ export default function AdminIndexTools() {
               </p>
             )}
             <p className="text-[11px] text-slate-600">
-              {overview.scanned.toLocaleString("en-IN")} records scan hue ({overview.total > overview.scanned ? "pehle " + overview.scanned.toLocaleString("en-IN") + " tak" : "poora index"}).
+              {Number(overview.scanned || 0).toLocaleString("en-IN")} records scan hue ({overview.total > overview.scanned ? "pehle " + overview.scanned.toLocaleString("en-IN") + " tak" : "poora index"}).
             </p>
           </div>
 
-          <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
             <h3 className="text-sm font-semibold flex items-center gap-2"><Search className="w-3.5 h-3.5 text-sky-400" /> Search test</h3>
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -134,7 +134,7 @@ export default function AdminIndexTools() {
               <button
                 onClick={runTest}
                 disabled={testing || !query.trim()}
-                className="inline-flex items-center gap-1.5 bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-sm font-medium rounded-xl px-4 py-2.5 disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-sm font-medium rounded-xl px-4 py-2.5 disabled:opacity-50"
               >
                 {testing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />} Test
               </button>
@@ -143,11 +143,11 @@ export default function AdminIndexTools() {
             {test && test.error && <p className="text-xs text-rose-400">{test.error}</p>}
             {test && !test.error && (
               <div className="space-y-2">
-                <p className="text-[11px] text-slate-500">{test.results.length} results · {test.took_ms} ms</p>
-                {test.results.length === 0 && (
+                <p className="text-[11px] text-slate-500">{(test.results || []).length} results · {test.took_ms} ms</p>
+                {(test.results || []).length === 0 && (
                   <p className="text-sm text-slate-500">Koi match nahi — file index me nahi hai ya naam alag hai.</p>
                 )}
-                {test.results.map((r) => (
+                {(test.results || []).map((r) => (
                   <div key={r.id} className="bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-2.5">
                     <div className="text-sm text-slate-200 truncate">{r.file_name}</div>
                     <div className="text-[10px] text-slate-500 mt-0.5">
@@ -159,19 +159,19 @@ export default function AdminIndexTools() {
             )}
           </div>
 
-          <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6">
+          <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6">
             <h3 className="text-sm font-semibold mb-4">Channel wise files</h3>
-            {overview.channels.length === 0 ? (
+            {(overview.channels || []).length === 0 ? (
               <p className="text-sm text-slate-500">Abhi koi indexed channel nahi.</p>
             ) : (
               <div className="space-y-2">
-                {overview.channels.map((c) => (
+                {(overview.channels || []).map((c) => (
                   <div key={c.chat_id} className="flex items-center justify-between text-sm bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-2.5">
                     <span className="truncate text-slate-300">
                       {c.title || c.chat_id}
                       {!c.known && <span className="text-[10px] text-amber-400 ml-2">bot se linked nahi</span>}
                     </span>
-                    <span className="text-sky-400 font-medium shrink-0 ml-3">{c.count.toLocaleString("en-IN")}</span>
+                    <span className="text-sky-400 font-medium shrink-0 ml-3">{Number(c.count || 0).toLocaleString("en-IN")}</span>
                   </div>
                 ))}
               </div>

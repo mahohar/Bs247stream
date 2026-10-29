@@ -81,8 +81,8 @@ export default function AdminForward() {
 
   return (
     <div className="space-y-5">
-      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4">
-        <h2 className="font-semibold flex items-center gap-2"><Send className="w-4 h-4 text-sky-400" /> Forward All Files</h2>
+      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
+        <h2 className="font-semibold flex items-center gap-2 text-sm sm:text-base"><Send className="w-4 h-4 shrink-0 text-sky-400" /> Forward All Files</h2>
         <p className="text-xs text-slate-500 -mt-2">
           Database me indexed sabhi channels ki files ek target channel me copy ho jayengi. Source channels par koi effect nahi padta — files wahi rahengi. Bot ko target channel me admin hona zaroori hai.
         </p>
@@ -119,7 +119,7 @@ export default function AdminForward() {
 
         {st && (
           <div className="space-y-2 pt-2">
-            <div className="flex justify-between text-xs text-slate-400">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-slate-400">
               <span>{processed.toLocaleString("en-IN")} / {total.toLocaleString("en-IN")} files</span>
               <span className="text-emerald-400">done: {(st.done || 0).toLocaleString("en-IN")}</span>
               <span className="text-rose-400">fail: {(st.failed || 0).toLocaleString("en-IN")}</span>

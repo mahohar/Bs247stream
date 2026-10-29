@@ -36,20 +36,20 @@ export default function Admin() {
         <div className="absolute top-1/2 -right-40 w-[26rem] h-[26rem] bg-indigo-600/10 rounded-full blur-[120px]" />
       </div>
 
-      <div className="relative max-w-4xl mx-auto px-5 py-10">
-        <div className="flex items-center justify-between mb-9">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">Admin Panel</h1>
-            <p className="text-sm text-slate-500 mt-1">Bot control center — setup, monetization, stats</p>
+      <div className="relative max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+        <div className="flex items-center justify-between mb-6 sm:mb-9">
+          <div className="min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Admin Panel</h1>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1">Bot control center — setup, monetization, stats</p>
           </div>
         </div>
 
-        <div className="flex gap-2 mb-8 overflow-x-auto pb-1">
+        <div className="-mx-4 sm:mx-0 px-4 sm:px-0 flex gap-2 mb-6 sm:mb-8 overflow-x-auto pb-1.5">
           {TABS.map((t) => (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className={`flex items-center gap-2 whitespace-nowrap text-sm rounded-full px-5 py-2.5 border transition-colors ${
+              className={`flex shrink-0 items-center gap-1.5 sm:gap-2 whitespace-nowrap text-xs sm:text-sm rounded-full px-3.5 sm:px-5 py-2 sm:py-2.5 border transition-colors ${
                 tab === t.id
                   ? "bg-sky-500/15 border-sky-500/50 text-sky-300"
                   : "border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-600"

@@ -54,20 +54,20 @@ export default function AdminStats() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {cards.map((c) => (
               <div key={c.label} className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
-                <div className="text-2xl font-bold tracking-tight">{c.value.toLocaleString("en-IN")}</div>
+                <div className="text-xl sm:text-2xl font-bold tracking-tight">{Number(c.value || 0).toLocaleString("en-IN")}</div>
                 <div className="text-[11px] text-slate-500 mt-1">{c.label}</div>
               </div>
             ))}
           </div>
 
-          <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6">
+          <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6">
             <h3 className="text-sm font-semibold mb-4">Searches — last 7 days</h3>
-            {stats.chart.every((d) => d.searches === 0) ? (
+            {!(stats.chart || []).some((d) => d.searches > 0) ? (
               <p className="text-sm text-slate-500 text-center py-8">Abhi koi search nahi hui — bot chalu hone ke baad yahan chart dikhega.</p>
             ) : (
               <div className="h-56">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={stats.chart}>
+                  <BarChart data={stats.chart || []}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
                     <XAxis dataKey="day" stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} />
                     <YAxis stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
@@ -83,9 +83,9 @@ export default function AdminStats() {
             )}
           </div>
 
-          <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6">
+          <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6">
             <h3 className="text-sm font-semibold mb-4">Top Searched Queries</h3>
-            {stats.top_searches.length === 0 ? (
+            {(stats.top_searches || []).length === 0 ? (
               <p className="text-sm text-slate-500">Abhi koi search nahi hui.</p>
             ) : (
               <div className="space-y-2">

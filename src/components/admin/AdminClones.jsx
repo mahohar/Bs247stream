@@ -37,13 +37,14 @@ function CloneCard({ clone, onRefresh, onError }) {
   }).then(() => setToken(""));
 
   const copyUrl = () => {
-    navigator.clipboard.writeText(clone.webhook_url);
+    if (!clone.webhook_url) return;
+    navigator.clipboard.writeText(clone.webhook_url).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
 
   return (
-    <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 space-y-4">
+    <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-500/25 flex items-center justify-center">
@@ -103,7 +104,7 @@ function CloneCard({ clone, onRefresh, onError }) {
         <button onClick={() => call({ action: "set_webhook" })} disabled={busy || !clone.token_set} className="text-xs border border-slate-700 rounded-lg px-3 py-2 text-slate-300 hover:border-slate-500 disabled:opacity-40">
           Re-set webhook
         </button>
-        <button onClick={copyUrl} className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-sky-300 truncate max-w-[18rem]">
+        <button onClick={copyUrl} className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-sky-300 max-w-full sm:max-w-[18rem] min-w-0">
           {copied ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
           <span className="truncate font-mono">{clone.webhook_url || "webhook url"}</span>
         </button>
@@ -111,7 +112,7 @@ function CloneCard({ clone, onRefresh, onError }) {
 
       <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-3 text-[11px] text-slate-500 space-y-1">
         <div>Import key (bulk import ke liye): <span className="font-mono text-slate-300 break-all">{clone.import_key}</span></div>
-        <div>Channels: {clone.channels.length ? clone.channels.map((c) => c.title || c.id).join(", ") : "abhi koi nahi — bot ko channel me admin banao"}</div>
+        <div>Channels: {(clone.channels || []).length ? clone.channels.map((c) => c.title || c.id).join(", ") : "abhi koi nahi — bot ko channel me admin banao"}</div>
       </div>
     </div>
   );
@@ -149,12 +150,12 @@ export default function AdminClones() {
 
   return (
     <div className="space-y-5">
-      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-3">
+      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-3">
         <h2 className="font-semibold flex items-center gap-2"><Bot className="w-4 h-4 text-sky-400" /> Apna Clone Banao</h2>
         <p className="text-xs text-slate-500">
           Apna bot token daalo — indexing, search, unlock page aur auto-delete sab aapke apne bot aur channels par chalega. Aapka data dusre bots se mix nahi hoga.
         </p>
-        <button onClick={create} disabled={creating} className="inline-flex items-center gap-2 bg-gradient-to-r from-sky-500 to-indigo-500 text-white font-medium rounded-xl px-5 py-2.5 text-sm disabled:opacity-50">
+        <button onClick={create} disabled={creating} className="inline-flex w-full sm:w-auto items-center justify-center gap-2 bg-gradient-to-r from-sky-500 to-indigo-500 text-white font-medium rounded-xl px-5 py-2.5 text-sm disabled:opacity-50">
           {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Naya Clone
         </button>
         {message && <p className={`text-sm ${message.ok ? "text-emerald-400" : "text-rose-400"}`}>{message.text}</p>}

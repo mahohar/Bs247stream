@@ -118,8 +118,8 @@ export default function AdminImportFiles() {
 
   return (
     <div className="space-y-5">
-      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4">
-        <h2 className="font-semibold flex items-center gap-2"><Upload className="w-4 h-4 text-sky-400" /> Import Files (CSV / JSON)</h2>
+      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
+        <h2 className="font-semibold flex items-center gap-2 text-sm sm:text-base"><Upload className="w-4 h-4 shrink-0 text-sky-400" /> Import Files (CSV / JSON)</h2>
         <p className="text-sm text-slate-400 leading-relaxed">
           Export ki hui list upload karo — records pehle preview honge, phir confirm karne par index me add honge.
           Har row me <span className="text-sky-300 font-mono text-xs">file_name</span>, <span className="text-sky-300 font-mono text-xs">chat_id</span> aur <span className="text-sky-300 font-mono text-xs">message_id</span> zaroori hai.
@@ -143,7 +143,7 @@ export default function AdminImportFiles() {
       </div>
 
       {rows.length > 0 && (
-        <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4">
+        <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold">Preview</h3>
             <p className="text-[11px] text-slate-500">

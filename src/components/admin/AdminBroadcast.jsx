@@ -24,8 +24,8 @@ export default function AdminBroadcast() {
 
   return (
     <div className="space-y-5">
-      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4">
-        <h2 className="font-semibold flex items-center gap-2"><Megaphone className="w-4 h-4 text-sky-400" /> Broadcast to all bot users</h2>
+      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
+        <h2 className="font-semibold flex items-center gap-2 text-sm sm:text-base"><Megaphone className="w-4 h-4 shrink-0 text-sky-400" /> Broadcast to all bot users</h2>
         <p className="text-xs text-slate-500 -mt-2">Message bot ke har registered user ko jayega. HTML support hai (&lt;b&gt;, &lt;i&gt;).</p>
         <textarea
           rows={5}
