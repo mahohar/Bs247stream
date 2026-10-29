@@ -110,7 +110,7 @@ function helpText(isAdmin) {
     "/ban &lt;id&gt; · /unban &lt;id&gt;",
     "/filter on|off — auto-filter toggle",
   ];
-  return (isAdmin ? [...common, ...admin] : [...common, "", "Admin commands ke liye Admin > Settings me apni ID add karo."]).join("\n");
+  return (isAdmin ? [...common, ...admin] : common).join("\n");
 }
 
 async function handleCommand(base44, settings, req, msg, raw) {
@@ -174,10 +174,8 @@ async function handleCommand(base44, settings, req, msg, raw) {
     return;
   }
 
-  if (!admin) {
-    await reply("⛔ Ye command sirf bot admins ke liye hai.\n\nApni ID dekhne ke liye /id bhejo, phir Admin > Settings me admins list me add karo.");
-    return;
-  }
+  // Admin commands: sirf admins ke liye. Normal user ko koi jawab nahi — command exist hi nahi karti.
+  if (!admin) return;
 
   switch (cmd) {
     case "stats": {
