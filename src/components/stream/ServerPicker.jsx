@@ -1,12 +1,15 @@
 import { Sparkles } from "lucide-react";
-import { SERVERS, SERVER_CATEGORIES } from "@/lib/streamServers";
+import { SERVERS, SERVER_CATEGORIES, serversFor } from "@/lib/streamServers";
 
 export default function ServerPicker({ category, onCategory, active, onActive }) {
-  const list = SERVERS.filter((s) => s.cat === category);
+  const list = serversFor(category);
 
   return (
     <section className="space-y-3">
-      <h2 className="text-base font-semibold">Choose a server</h2>
+      <div>
+        <h2 className="text-base font-semibold">Choose a server</h2>
+        <p className="text-[11px] text-slate-500 mt-0.5">Servers with the fewest ads are listed first.</p>
+      </div>
 
       <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:thin]">
         {SERVER_CATEGORIES.map((c) => {
@@ -41,7 +44,9 @@ export default function ServerPicker({ category, onCategory, active, onActive })
                   : "border-slate-800 bg-slate-900/50 hover:border-slate-600"
               }`}
             >
-              <span className="block text-[9px] font-bold uppercase tracking-wider text-slate-500">Server {i + 1}</span>
+              <span className="block text-[9px] font-bold uppercase tracking-wider text-slate-500">
+                Server {i + 1}{s.ads <= 2 ? " · Ad-light" : ""}
+              </span>
               <span className={`block text-sm font-semibold mt-0.5 ${on ? "text-sky-300" : "text-slate-200"}`}>{s.n}</span>
               <span className="block text-[11px] text-slate-500">{s.tag}</span>
               {s.recommended && (

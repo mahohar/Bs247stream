@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Star, Calendar, Clock, Loader2, Info, Tv } from "lucide-react";
 import { getDetails, getSeason, img } from "@/lib/tmdbClient";
-import { SERVERS, buildServerUrl } from "@/lib/streamServers";
+import { SERVERS, serversFor, buildServerUrl } from "@/lib/streamServers";
 import StreamPlayer from "@/components/stream/StreamPlayer";
 import ServerPicker from "@/components/stream/ServerPicker";
 import EpisodePicker from "@/components/stream/EpisodePicker";
@@ -46,7 +46,7 @@ export default function StreamWatch() {
       .finally(() => setEpsLoading(false));
   }, [isTv, id, season]);
 
-  const list = useMemo(() => SERVERS.filter((s) => s.cat === category), [category]);
+  const list = useMemo(() => serversFor(category), [category]);
   const server = list[active] || list[0] || SERVERS[0];
   const src = buildServerUrl(server, isTv ? "tv" : "movie", id, season, episode);
 
