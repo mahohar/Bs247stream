@@ -877,9 +877,10 @@ async function handleGetFile(base44, settings, req, msg, unlockToken) {
     await tgApi(token, "sendMessage", { chat_id: msg.chat.id, text: t(L, "invalid_link") });
     return;
   }
-  if (ur.telegram_user_id !== userId) {
-    // Website se bana link pehli baar kholne wale Telegram user ka ho jata hai
-    if (String(ur.telegram_user_id || "").startsWith("web:")) {
+  if (String(ur.telegram_user_id || "") !== userId) {
+    // Website se bana link ("web:...", khali ya koi non-Telegram id) pehli baar kholne wale user ka ho jata hai
+    const owner = String(ur.telegram_user_id || "");
+    if (!/^\d+$/.test(owner)) {
       await base44.asServiceRole.entities.UnlockRequest.update(ur.id, { telegram_user_id: userId });
       ur.telegram_user_id = userId;
     } else {
