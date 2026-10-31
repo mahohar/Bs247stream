@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Upload, Loader2, CheckCircle2, AlertTriangle, Download, FileJson, Database } from "lucide-react";
+import { parseTeraBoxFile } from "@/lib/teraboxData";
 
 const BATCH = 300;
 
-const SAMPLE = `[
+const SAMPLE_JSON = `[
   {
     "title": "Sample Movie 2025 1080p",
     "link": "https://1024terabox.com/s/XXXXXXXX",
@@ -13,13 +14,8 @@ const SAMPLE = `[
   }
 ]`;
 
-function readItems(data) {
-  if (Array.isArray(data)) return data;
-  if (Array.isArray(data?.items)) return data.items;
-  if (Array.isArray(data?.data)) return data.data;
-  if (Array.isArray(data?.files)) return data.files;
-  return [];
-}
+const SAMPLE_CSV = `title,link,thumbnail_url,size
+Sample Movie 2025 1080p,https://1024terabox.com/s/XXXXXXXX,https://example.com/thumb.jpg,1.2 GB`;
 
 export default function AdminTeraBox() {
   const [rows, setRows] = useState([]);
@@ -46,20 +42,12 @@ export default function AdminTeraBox() {
     setProgress(0);
     setFileName(file.name);
     try {
-      const data = JSON.parse(await file.text());
-      const parsed = readItems(data)
-        .map((r) => ({
-          title: String(r?.title || r?.name || r?.file_name || "").trim(),
-          link: String(r?.link || r?.url || r?.terabox_link || r?.terabox_url || "").trim(),
-          thumbnail_url: String(r?.thumbnail_url || r?.thumbnail || r?.thumb || r?.poster || r?.image || "").trim(),
-          size: String(r?.size || r?.file_size || "").trim(),
-        }))
-        .filter((r) => r.title && /^https?:\/\//i.test(r.link));
+      const parsed = parseTeraBoxFile(await file.text(), file.name);
       setRows(parsed);
-      if (!parsed.length) setResult({ error: "JSON me koi valid title + link nahi mila." });
+      if (!parsed.length) setResult({ error: "File me koi valid title + link nahi mila." });
     } catch {
       setRows([]);
-      setResult({ error: "JSON parse nahi hua — file check karo." });
+      setResult({ error: "File parse nahi hui — CSV ya JSON check karo." });
     }
   };
 
@@ -90,11 +78,11 @@ export default function AdminTeraBox() {
     setImporting(false);
   };
 
-  const downloadSample = () => {
-    const url = URL.createObjectURL(new Blob([SAMPLE], { type: "application/json" }));
+  const downloadSample = (content, name, type) => {
+    const url = URL.createObjectURL(new Blob([content], { type }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = "terabox-sample.json";
+    a.download = name;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -104,7 +92,7 @@ export default function AdminTeraBox() {
       <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold flex items-center gap-2 text-sm sm:text-base">
-            <FileJson className="w-4 h-4 shrink-0 text-sky-400" /> Import TeraBox JSON
+            <FileJson className="w-4 h-4 shrink-0 text-sky-400" /> Import TeraBox (CSV / JSON)
           </h2>
           <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
             <Database className="w-3.5 h-3.5" />
@@ -112,18 +100,25 @@ export default function AdminTeraBox() {
           </span>
         </div>
         <p className="text-sm text-slate-400 leading-relaxed">
-          JSON upload karo — har object me <span className="text-sky-300 font-mono text-xs">title</span> aur{" "}
-          <span className="text-sky-300 font-mono text-xs">link</span> zaroori hai. Optional:{" "}
+          CSV ya JSON upload karo — har row me <span className="text-sky-300 font-mono text-xs">title</span> aur{" "}
+          <span className="text-sky-300 font-mono text-xs">link</span> zaroori hai. Optional columns:{" "}
           <span className="text-sky-300 font-mono text-xs">thumbnail_url</span>,{" "}
-          <span className="text-sky-300 font-mono text-xs">size</span>. Duplicate links (same TeraBox URL) skip ho jate hain.
+          <span className="text-sky-300 font-mono text-xs">size</span>. Header ke bina bhi chalega (title,link order).
+          Duplicate links (same TeraBox URL) skip ho jate hain.
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <label className="inline-flex items-center gap-2 bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-sm font-medium rounded-xl px-4 py-2.5 cursor-pointer">
-            <Upload className="w-4 h-4" /> JSON choose karo
-            <input type="file" accept=".json,application/json" onChange={onFile} className="hidden" />
+            <Upload className="w-4 h-4" /> File choose karo
+            <input type="file" accept=".csv,.txt,.json,text/csv,application/json" onChange={onFile} className="hidden" />
           </label>
           <button
-            onClick={downloadSample}
+            onClick={() => downloadSample(SAMPLE_CSV, "terabox-sample.csv", "text/csv")}
+            className="inline-flex items-center gap-1.5 text-xs text-slate-400 border border-slate-700 rounded-lg px-3 py-2 hover:text-slate-200 hover:border-slate-500"
+          >
+            <Download className="w-3.5 h-3.5" /> Sample CSV
+          </button>
+          <button
+            onClick={() => downloadSample(SAMPLE_JSON, "terabox-sample.json", "application/json")}
             className="inline-flex items-center gap-1.5 text-xs text-slate-400 border border-slate-700 rounded-lg px-3 py-2 hover:text-slate-200 hover:border-slate-500"
           >
             <Download className="w-3.5 h-3.5" /> Sample JSON
