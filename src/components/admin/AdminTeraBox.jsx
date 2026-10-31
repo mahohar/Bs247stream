@@ -1,0 +1,189 @@
+import { useEffect, useState } from "react";
+import { base44 } from "@/api/base44Client";
+import { Upload, Loader2, CheckCircle2, AlertTriangle, Download, FileJson, Database } from "lucide-react";
+
+const BATCH = 300;
+
+const SAMPLE = `[
+  {
+    "title": "Sample Movie 2025 1080p",
+    "link": "https://1024terabox.com/s/XXXXXXXX",
+    "thumbnail_url": "https://example.com/thumb.jpg",
+    "size": "1.2 GB"
+  }
+]`;
+
+function readItems(data) {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.items)) return data.items;
+  if (Array.isArray(data?.data)) return data.data;
+  if (Array.isArray(data?.files)) return data.files;
+  return [];
+}
+
+export default function AdminTeraBox() {
+  const [rows, setRows] = useState([]);
+  const [fileName, setFileName] = useState("");
+  const [total, setTotal] = useState(null);
+  const [importing, setImporting] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [result, setResult] = useState(null);
+
+  const refreshTotal = () => {
+    base44.entities.TeraBoxItem.count()
+      .then(setTotal)
+      .catch(() => {});
+  };
+
+  useEffect(() => {
+    refreshTotal();
+  }, []);
+
+  const onFile = async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    setResult(null);
+    setProgress(0);
+    setFileName(file.name);
+    try {
+      const data = JSON.parse(await file.text());
+      const parsed = readItems(data)
+        .map((r) => ({
+          title: String(r?.title || r?.name || r?.file_name || "").trim(),
+          link: String(r?.link || r?.url || r?.terabox_link || r?.terabox_url || "").trim(),
+          thumbnail_url: String(r?.thumbnail_url || r?.thumbnail || r?.thumb || r?.poster || r?.image || "").trim(),
+          size: String(r?.size || r?.file_size || "").trim(),
+        }))
+        .filter((r) => r.title && /^https?:\/\//i.test(r.link));
+      setRows(parsed);
+      if (!parsed.length) setResult({ error: "JSON me koi valid title + link nahi mila." });
+    } catch {
+      setRows([]);
+      setResult({ error: "JSON parse nahi hua — file check karo." });
+    }
+  };
+
+  const start = async () => {
+    if (!rows.length || importing) return;
+    setImporting(true);
+    setResult(null);
+    setProgress(0);
+    let inserted = 0;
+    let duplicate = 0;
+    let skipped = 0;
+    try {
+      for (let i = 0; i < rows.length; i += BATCH) {
+        const batch = rows.slice(i, i + BATCH);
+        const res = await base44.functions.invoke("teraboxImport", { items: batch });
+        const data = res.data || {};
+        if (data.error) throw new Error(data.error);
+        inserted += data.inserted || 0;
+        duplicate += data.duplicate || 0;
+        skipped += data.skipped || 0;
+        setProgress(Math.round(((i + batch.length) / rows.length) * 100));
+      }
+      setResult({ inserted, duplicate, skipped, total: rows.length });
+      refreshTotal();
+    } catch (e) {
+      setResult({ error: e?.response?.data?.error || e.message || "Import fail hua." });
+    }
+    setImporting(false);
+  };
+
+  const downloadSample = () => {
+    const url = URL.createObjectURL(new Blob([SAMPLE], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "terabox-sample.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-semibold flex items-center gap-2 text-sm sm:text-base">
+            <FileJson className="w-4 h-4 shrink-0 text-sky-400" /> Import TeraBox JSON
+          </h2>
+          <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
+            <Database className="w-3.5 h-3.5" />
+            {total != null ? `${total.toLocaleString("en-IN")} records in DB` : "loading…"}
+          </span>
+        </div>
+        <p className="text-sm text-slate-400 leading-relaxed">
+          JSON upload karo — har object me <span className="text-sky-300 font-mono text-xs">title</span> aur{" "}
+          <span className="text-sky-300 font-mono text-xs">link</span> zaroori hai. Optional:{" "}
+          <span className="text-sky-300 font-mono text-xs">thumbnail_url</span>,{" "}
+          <span className="text-sky-300 font-mono text-xs">size</span>. Duplicate links (same TeraBox URL) skip ho jate hain.
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="inline-flex items-center gap-2 bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-sm font-medium rounded-xl px-4 py-2.5 cursor-pointer">
+            <Upload className="w-4 h-4" /> JSON choose karo
+            <input type="file" accept=".json,application/json" onChange={onFile} className="hidden" />
+          </label>
+          <button
+            onClick={downloadSample}
+            className="inline-flex items-center gap-1.5 text-xs text-slate-400 border border-slate-700 rounded-lg px-3 py-2 hover:text-slate-200 hover:border-slate-500"
+          >
+            <Download className="w-3.5 h-3.5" /> Sample JSON
+          </button>
+          {fileName && <span className="text-xs text-slate-500 truncate max-w-[14rem]">{fileName}</span>}
+        </div>
+        <p className="text-[11px] text-slate-600">
+          Bade file ko 300-300 records ke batch me server par bheja jata hai — progress niche dikhega. Window band mat karo jab tak 100% na ho.
+        </p>
+      </div>
+
+      {rows.length > 0 && (
+        <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold">Preview</h3>
+            <p className="text-[11px] text-slate-500">{rows.length.toLocaleString("en-IN")} valid records</p>
+          </div>
+
+          <div className="space-y-1.5">
+            {rows.slice(0, 5).map((r, i) => (
+              <div key={i} className="text-[11px] font-mono text-slate-400 bg-slate-950/60 border border-slate-800 rounded-lg px-3 py-2 truncate">
+                {r.title}
+              </div>
+            ))}
+            {rows.length > 5 && <p className="text-[11px] text-slate-600">+{rows.length - 5} aur records…</p>}
+          </div>
+
+          {importing && (
+            <div className="space-y-1.5">
+              <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div className="h-full bg-sky-400 transition-all" style={{ width: `${progress}%` }} />
+              </div>
+              <p className="text-[11px] text-slate-500">{progress}% complete</p>
+            </div>
+          )}
+
+          <button
+            onClick={start}
+            disabled={importing}
+            className="inline-flex items-center gap-2 bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-sm font-medium rounded-xl px-5 py-2.5 disabled:opacity-50"
+          >
+            {importing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+            {importing ? "Import ho raha hai…" : "Import confirm karo"}
+          </button>
+
+          {result && result.error && (
+            <p className="text-sm text-rose-400 flex items-center gap-1.5"><AlertTriangle className="w-4 h-4" /> {result.error}</p>
+          )}
+          {result && !result.error && (
+            <p className="text-sm text-emerald-400 flex items-start gap-1.5">
+              <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" />
+              <span>
+                {result.inserted.toLocaleString("en-IN")} records save ho gaye
+                {result.duplicate ? ` · ${result.duplicate.toLocaleString("en-IN")} duplicate skip` : ""}
+                {result.skipped ? ` · ${result.skipped.toLocaleString("en-IN")} invalid skip` : ""}.
+              </span>
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

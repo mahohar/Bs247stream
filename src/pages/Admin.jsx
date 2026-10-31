@@ -13,6 +13,7 @@ import AdminImportFiles from "@/components/admin/AdminImportFiles";
 import AdminChatExport from "@/components/admin/AdminChatExport";
 import AdminBridge from "@/components/admin/AdminBridge";
 import AdminShortener from "@/components/admin/AdminShortener";
+import AdminTeraBox from "@/components/admin/AdminTeraBox";
 
 const TABS = [
   { id: "setup", label: "Setup", icon: Settings2 },
@@ -24,6 +25,7 @@ const TABS = [
   { id: "index", label: "Index Tools", icon: Database },
   { id: "importfiles", label: "Import Files", icon: FileText },
   { id: "chatexport", label: "Chat Export", icon: FileJson },
+  { id: "terabox", label: "TeraBox Data", icon: FileText },
   { id: "broadcast", label: "Broadcast", icon: Megaphone },
   { id: "import", label: "Telethon Script", icon: Upload },
   { id: "forward", label: "Forward All", icon: Send },
@@ -73,6 +75,7 @@ export default function Admin() {
         {tab === "index" && <AdminIndexTools />}
         {tab === "importfiles" && <AdminImportFiles />}
         {tab === "chatexport" && <AdminChatExport />}
+        {tab === "terabox" && <AdminTeraBox />}
         {tab === "broadcast" && <AdminBroadcast />}
         {tab === "import" && <AdminImport />}
         {tab === "forward" && <AdminForward />}

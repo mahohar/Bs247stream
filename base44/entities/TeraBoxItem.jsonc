@@ -1,0 +1,49 @@
+{
+  "title": "TeraBoxItem",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "title": "Title"
+    },
+    "link": {
+      "type": "string",
+      "title": "TeraBox Link"
+    },
+    "thumbnail_url": {
+      "type": "string",
+      "title": "Thumbnail URL"
+    },
+    "size": {
+      "type": "string",
+      "title": "File Size"
+    },
+    "search_key": {
+      "type": "string",
+      "title": "Normalized Title"
+    }
+  },
+  "required": [
+    "title",
+    "link"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  },
+  "name": "TeraBoxItem"
+}
