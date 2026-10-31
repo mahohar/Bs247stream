@@ -16,6 +16,7 @@ import Blog from '@/pages/Blog';
 import BlogPost from '@/pages/BlogPost';
 import UnlockPage from '@/pages/UnlockPage';
 import TgWatch from '@/pages/TgWatch';
+import TeraBox from '@/pages/TeraBox';
 import Admin from '@/pages/Admin';
 import Login from '@/pages/Login';
 import Register from '@/pages/Register';
@@ -56,6 +57,7 @@ const AuthenticatedApp = () => {
       <Route path="/stream/:type/:id" element={<StreamWatch />} />
       <Route path="/unlock" element={<UnlockPage />} />
       <Route path="/watch" element={<TgWatch />} />
+      <Route path="/terabox" element={<TeraBox />} />
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
         <Route path="/admin" element={<Admin />} />
       </Route>

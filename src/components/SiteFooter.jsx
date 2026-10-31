@@ -81,6 +81,9 @@ export default function SiteFooter({ variant = "light" }) {
             <Link to="/stream" className={`font-medium transition-colors ${dark ? "hover:text-white" : "hover:text-stone-900"}`}>
               Stream
             </Link>
+            <Link to="/terabox" className="font-medium transition-colors hover:underline">
+              TeraBox
+            </Link>
             <Link to="/blog" className={`font-medium transition-colors ${dark ? "hover:text-white" : "hover:text-stone-900"}`}>
               Blog
             </Link>

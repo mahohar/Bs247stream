@@ -1,0 +1,77 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { base44 } from '@/api/base44Client';
+import { teraboxLink } from '@/lib/teraboxLink';
+
+const EMPTY = { phase: 'idle', provider: 0, cycle: 1, files: [], selectedName: '', message: '' };
+
+export default function useTeraBox(link) {
+  const [state, setState] = useState(EMPTY);
+  const controller = useRef(null);
+  useEffect(() => {
+    const c = { generation: 0, busy: false, stopped: false, timer: null, provider: 0, cycle: 1, name: '', position: 0 };
+    controller.current = c;
+    let url;
+    if (!link) { setState(EMPTY); return; }
+    try { url = teraboxLink(link); }
+    catch (error) { setState({ ...EMPTY, phase: 'error', message: error.message }); return; }
+    const active = (generation) => !c.stopped && c.generation === generation;
+    const attempt = async (provider, cycle, generation) => {
+      if (!active(generation)) return;
+      c.provider = provider; c.cycle = cycle; c.busy = true;
+      setState((previous) => ({ ...previous, phase: 'resolving', provider, cycle, files: [], message: `Trying API ${provider + 1}…` }));
+      try {
+        const response = await base44.functions.invoke('teraboxResolve', { url, provider });
+        if (!active(generation)) return;
+        const result = response.data;
+        if (result?.ok && result.files?.length && (!c.name || result.files.some((file) => file.name === c.name))) {
+          c.busy = false;
+          c.name = c.name || result.files[0].name;
+          setState({ phase: 'ready', provider, cycle, files: result.files, selectedName: c.name, message: '' });
+          return;
+        }
+      } catch {
+        if (!active(generation)) return;
+      }
+      c.next();
+    };
+    c.next = () => {
+      if (c.stopped) return;
+      clearTimeout(c.timer);
+      const generation = ++c.generation;
+      const wrapped = c.provider === 3;
+      const provider = (c.provider + 1) % 4;
+      const cycle = c.cycle + (wrapped ? 1 : 0);
+      c.busy = true;
+      setState((previous) => ({ ...previous, files: [], phase: wrapped ? 'cooldown' : 'resolving', message: wrapped ? 'All four sources failed. Retrying from API 1 in 15 seconds…' : `Source unavailable. Switching to API ${provider + 1}…` }));
+      c.timer = setTimeout(() => attempt(provider, cycle, generation), wrapped ? 15000 : 750);
+    };
+    c.retry = () => {
+      clearTimeout(c.timer);
+      c.stopped = false;
+      attempt(0, 1, ++c.generation);
+    };
+    c.stop = () => {
+      c.stopped = true; c.generation++;
+      clearTimeout(c.timer);
+      setState((previous) => ({ ...previous, phase: 'stopped', files: [], message: 'Playback and automatic retries stopped.' }));
+    };
+    c.retry();
+    return () => { c.stopped = true; c.generation++; clearTimeout(c.timer); };
+  }, [link]);
+
+  const fail = useCallback(() => {
+    const c = controller.current;
+    if (c && !c.stopped && !c.busy) c.next?.();
+  }, []);
+  const retry = useCallback(() => controller.current?.retry?.(), []);
+  const stop = useCallback(() => controller.current?.stop?.(), []);
+  const select = useCallback((name) => {
+    if (!controller.current) return;
+    controller.current.name = name;
+    controller.current.position = 0;
+    setState((previous) => ({ ...previous, selectedName: name }));
+  }, []);
+  const progress = useCallback((position) => { if (controller.current) controller.current.position = position; }, []);
+  const getPosition = useCallback(() => controller.current?.position || 0, []);
+  return { ...state, file: state.files.find((file) => file.name === state.selectedName), fail, retry, stop, select, progress, getPosition };
+}
