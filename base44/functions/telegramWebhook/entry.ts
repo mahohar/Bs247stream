@@ -8,6 +8,7 @@ import {
 import { searchIndex, closeMatches } from '../../shared/search.ts';
 import { orderResults, buildListing, byLanguage } from '../../shared/botSearch.ts';
 import { botLang, t } from '../../shared/i18n.ts';
+import { createStreamLink, streamUrls, appBaseUrl } from '../../shared/tglinks.ts';
 
 const MAX_STORE = 300;
 
@@ -134,7 +135,7 @@ async function handleCommand(base44, settings, req, msg, raw) {
   });
 
   if (cmd === "start") {
-    if (args.startsWith("getfile_")) await handleGetFile(base44, settings, msg, args.slice(8));
+    if (args.startsWith("getfile_")) await handleGetFile(base44, settings, req, msg, args.slice(8));
     else if (args.startsWith("ref_")) await handleReferral(base44, settings, msg, args.slice(4));
     else await sendWelcome(base44, settings, msg);
     return;
@@ -866,7 +867,7 @@ async function indexManual(base44, settings, msg) {
   return { ok: true, name };
 }
 
-async function handleGetFile(base44, settings, msg, unlockToken) {
+async function handleGetFile(base44, settings, req, msg, unlockToken) {
   const token = settings.bot_token;
   const L = botLang(settings);
   const userId = String(msg.from.id);
@@ -944,12 +945,29 @@ async function handleGetFile(base44, settings, msg, unlockToken) {
       });
     }
 
+    // Site par stream + direct download ke link (bridge configured ho to chalenge)
+    const rows = [];
+    try {
+      if (ur.file_index_id) {
+        const file = await base44.asServiceRole.entities.FileIndex.get(ur.file_index_id).catch(() => null);
+        if (file) {
+          const link = await createStreamLink(base44, settings, file);
+          const urls = streamUrls(appBaseUrl(req), link.token);
+          rows.push([
+            { text: "▶️ Stream", url: urls.watch_url },
+            { text: "⬇️ Download", url: urls.download_url },
+          ]);
+        }
+      }
+    } catch (e) {}
+
     const botLink = settings.bot_username ? `https://t.me/${settings.bot_username}` : "";
     const buttons = [];
     if (botLink) {
       buttons.push({ text: "🔗 Share", url: `https://t.me/share/url?url=${encodeURIComponent(botLink)}&text=${encodeURIComponent("Yahan se movies aur files milti hain")}` });
     }
     buttons.push({ text: "🗑 Delete", callback_data: `d:${sent.message_id}` });
+    rows.push(buttons);
 
     try {
       const text = mins > 0 ? t(L, "file_sent_delete", { m: mins }) : t(L, "file_sent");
@@ -958,13 +976,13 @@ async function handleGetFile(base44, settings, msg, unlockToken) {
           chat_id: msg.chat.id,
           message_id: statusMsg.message_id,
           text,
-          reply_markup: { inline_keyboard: [buttons] },
+          reply_markup: { inline_keyboard: rows },
         });
       } else {
         await tgApi(token, "sendMessage", {
           chat_id: msg.chat.id,
           text,
-          reply_markup: { inline_keyboard: [buttons] },
+          reply_markup: { inline_keyboard: rows },
         });
       }
     } catch (e) {}

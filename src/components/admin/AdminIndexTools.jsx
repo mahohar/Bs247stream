@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { Loader2, RefreshCw, Database, Search, Wrench, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { Loader2, RefreshCw, Database, Search, Wrench, AlertTriangle, CheckCircle2, Link2, Copy } from "lucide-react";
 import AdminDedupe from "@/components/admin/AdminDedupe";
 
 export default function AdminIndexTools() {
@@ -11,6 +11,30 @@ export default function AdminIndexTools() {
   const [query, setQuery] = useState("");
   const [testing, setTesting] = useState(false);
   const [test, setTest] = useState(null);
+  const [links, setLinks] = useState(null);
+  const [linkBusy, setLinkBusy] = useState("");
+  const [copied, setCopied] = useState("");
+
+  const makeLinks = async (fileId) => {
+    setLinkBusy(fileId);
+    setLinks(null);
+    try {
+      const res = await base44.functions.invoke("streamLink", { action: "create", file_index_id: fileId });
+      if (res.data && !res.data.error) setLinks(res.data);
+      else setLinks({ error: res.data.error || "Link nahi bana." });
+    } catch (e) {
+      setLinks({ error: "Link nahi bana — dobara try karo." });
+    }
+    setLinkBusy("");
+  };
+
+  const copyLink = async (value, key) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(key);
+      setTimeout(() => setCopied(""), 2000);
+    } catch (e) {}
+  };
 
   const load = async () => {
     setLoading(true);
@@ -142,13 +166,53 @@ export default function AdminIndexTools() {
                   <p className="text-sm text-slate-500">Koi match nahi — file index me nahi hai ya naam alag hai.</p>
                 )}
                 {(test.results || []).map((r) => (
-                  <div key={r.id} className="bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-2.5">
-                    <div className="text-sm text-slate-200 truncate">{r.file_name}</div>
-                    <div className="text-[10px] text-slate-500 mt-0.5">
-                      score {r.score} · {r.matched} tokens · msg {r.message_id}
+                  <div key={r.id} className="bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-2.5 flex items-center gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm text-slate-200 truncate">{r.file_name}</div>
+                      <div className="text-[10px] text-slate-500 mt-0.5">
+                        score {r.score} · {r.matched} tokens · msg {r.message_id}
+                      </div>
                     </div>
+                    <button
+                      onClick={() => makeLinks(r.id)}
+                      disabled={!!linkBusy}
+                      className="shrink-0 inline-flex items-center gap-1.5 text-[11px] border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-300 hover:border-slate-500 disabled:opacity-40"
+                    >
+                      {linkBusy === r.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Link2 className="w-3 h-3" />} Link
+                    </button>
                   </div>
                 ))}
+              </div>
+            )}
+
+            {links && (
+              <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-2">
+                {links.error ? (
+                  <p className="text-xs text-rose-400">{links.error}</p>
+                ) : (
+                  <>
+                    <p className="text-xs text-slate-300 truncate">{links.file_name}</p>
+                    {[
+                      { key: "watch", label: "Watch page", value: links.watch_url },
+                      { key: "stream", label: "Stream link", value: links.stream_url },
+                      { key: "download", label: "Download link", value: links.download_url },
+                    ].map((row) => (
+                      <div key={row.key} className="flex items-center gap-2">
+                        <span className="text-[10px] text-slate-500 w-24 shrink-0">{row.label}</span>
+                        <code className="flex-1 truncate text-[11px] text-sky-300">{row.value}</code>
+                        <button
+                          onClick={() => copyLink(row.value, row.key)}
+                          className="shrink-0 text-[10px] border border-slate-700 rounded-md px-2 py-1 text-slate-400 hover:text-white"
+                        >
+                          <Copy className="w-3 h-3" /> {copied === row.key ? "Copied" : ""}
+                        </button>
+                      </div>
+                    ))}
+                    {!links.bridge_ready && (
+                      <p className="text-[11px] text-amber-400">Bridge configured nahi hai — link ban gaya, par play/download tabhi chalega jab Bridge set ho.</p>
+                    )}
+                  </>
+                )}
               </div>
             )}
           </div>

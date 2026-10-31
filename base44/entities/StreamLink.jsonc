@@ -1,0 +1,53 @@
+{
+  "title": "StreamLink",
+  "type": "object",
+  "properties": {
+    "token": {
+      "type": "string",
+      "title": "Token"
+    },
+    "settings_id": {
+      "type": "string",
+      "title": "Bot Settings ID"
+    },
+    "file_index_id": {
+      "type": "string",
+      "title": "File Index ID"
+    },
+    "file_name": {
+      "type": "string",
+      "title": "File Name"
+    },
+    "chat_id": {
+      "type": "string",
+      "title": "Source Chat ID"
+    },
+    "message_id": {
+      "type": "integer",
+      "title": "Source Message ID"
+    },
+    "mime_type": {
+      "type": "string",
+      "title": "Media Type"
+    },
+    "is_video": {
+      "type": "boolean",
+      "title": "Is Video"
+    },
+    "expires_at": {
+      "type": "string",
+      "title": "Expires At"
+    },
+    "plays": {
+      "type": "integer",
+      "title": "Plays"
+    }
+  },
+  "required": [
+    "token",
+    "chat_id",
+    "message_id",
+    "expires_at"
+  ],
+  "name": "StreamLink"
+}
