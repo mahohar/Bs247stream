@@ -6,6 +6,8 @@ import StageCard from "@/components/unlock/StageCard";
 import UnlockResult from "@/components/unlock/UnlockResult";
 import BannerSlot from "@/components/home/BannerSlot";
 import SiteFooter from "@/components/SiteFooter";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 
 export default function UnlockPage() {
   const [params] = useSearchParams();
@@ -26,6 +28,10 @@ export default function UnlockPage() {
   const [waiting, setWaiting] = useState(false);
   const [stageError, setStageError] = useState("");
   const retryRef = useRef(null);
+
+  // idle → running (pehla click) → failed (verify detect nahi hua) → retry (dobara click)
+  const [phase, setPhase] = useState({ 1: "idle", 2: "idle" });
+  const [noteOpen, setNoteOpen] = useState(false);
 
   const [banners, setBanners] = useState({});
 
@@ -81,12 +87,25 @@ export default function UnlockPage() {
   const openAd = async (stage, index, url) => {
     setStageError("");
     window.open(url, "_blank", "noopener,noreferrer");
+    const current = phase[stage] || "idle";
+    const seconds = stage === 1 ? data.stage1_visible || 15 : data.stage2_visible || 15;
+    if (current === "failed" || current === "retry") {
+      // Pehli koshish verify nahi hui — dobara click par note dikhao aur timer phir se chalao
+      setPhase((p) => ({ ...p, [stage]: "retry" }));
+      setNoteOpen(true);
+      if (stage === 1) setRemaining1(seconds);
+      else setRemaining2(seconds);
+    } else {
+      setPhase((p) => ({ ...p, [stage]: "running" }));
+    }
     if (stage === 1) {
       setClicks1((c) => (c.includes(index) ? c : [...c, index]));
-      if (!started1) { setStarted1(true); setRemaining1(data.stage1_visible || 15); }
+      setStarted1(true);
+      if (current === "idle") setRemaining1(seconds);
     } else {
       setClicks2((c) => (c.includes(index) ? c : [...c, index]));
-      if (!started2) { setStarted2(true); setRemaining2(data.stage2_visible || 15); }
+      setStarted2(true);
+      if (current === "idle") setRemaining2(seconds);
     }
     try {
       await base44.functions.invoke("unlockVisit", { token, stage, index });
@@ -94,6 +113,12 @@ export default function UnlockPage() {
   };
 
   const complete = async (stage) => {
+    const stageLinks = (stage === 1 ? data.stage1_links : data.stage2_links) || [];
+    if (stageLinks.length > 0 && (phase[stage] || "idle") !== "retry") {
+      // Pehla click sirf ad kholta hai — verify fail hi dikhata hai
+      setStageError("Detect nahi kar paya — unlock nahi hua. Upar wala sponsor link dobara click karo.");
+      return;
+    }
     setCompleting(true);
     setStageError("");
     try {
@@ -132,19 +157,31 @@ export default function UnlockPage() {
 
   useEffect(() => () => { if (retryRef.current) clearTimeout(retryRef.current); }, []);
 
-  // Front timer pura hone par unlock khud verify hone lagta hai
+  // Pehle click ke 15s baad "detect nahi hua" dikhta hai; dobara click ke baad hi verify hota hai
   useEffect(() => {
-    if (!data || data.unlocked || waiting || completing) return;
-    const stage = Number(data.stage) || 0;
-    const started = stage === 0 ? started1 : started2;
-    const left = stage === 0 ? remaining1 : remaining2;
-    const clicks = stage === 0 ? clicks1 : clicks2;
-    const links = (stage === 0 ? data.stage1_links : data.stage2_links) || [];
+    if (!data || data.unlocked) return;
+    const stageNo = Number(data.stage) || 0;
+    const st = stageNo === 0 ? 1 : 2;
+    const started = st === 1 ? started1 : started2;
+    const left = st === 1 ? remaining1 : remaining2;
+    const clicks = st === 1 ? clicks1 : clicks2;
+    const links = (st === 1 ? data.stage1_links : data.stage2_links) || [];
     const allClicked = links.every((_, i) => clicks.includes(i));
     if (!started || left > 0 || !allClicked) return;
-    const id = setTimeout(() => complete(stage + 1), 800);
-    return () => clearTimeout(id);
-  }, [data, started1, started2, remaining1, remaining2, clicks1, clicks2, waiting, completing]);
+    const current = phase[st] || "idle";
+    if (current === "running") {
+      setPhase((p) => ({ ...p, [st]: "failed" }));
+      return;
+    }
+    if (current === "retry" && !waiting && !completing) {
+      const id = setTimeout(() => complete(st), 800);
+      return () => clearTimeout(id);
+    }
+  }, [data, started1, started2, remaining1, remaining2, clicks1, clicks2, phase, waiting, completing]);
+
+  useEffect(() => {
+    if (data && data.unlocked) setNoteOpen(false);
+  }, [data && data.unlocked]);
 
   const stage = data ? (data.unlocked ? 2 : Number(data.stage) || 0) : 0;
   const isMovie = data?.target_type === "movie";
@@ -218,6 +255,7 @@ export default function UnlockPage() {
                 remaining={remaining1}
                 started={started1}
                 clicks={clicks1}
+                phase={phase[1] || "idle"}
                 onOpen={(i, url) => openAd(1, i, url)}
                 onComplete={() => complete(1)}
                 completing={completing}
@@ -237,6 +275,7 @@ export default function UnlockPage() {
                 remaining={remaining2}
                 started={started2}
                 clicks={clicks2}
+                phase={phase[2] || "idle"}
                 onOpen={(i, url) => openAd(2, i, url)}
                 onComplete={() => complete(2)}
                 completing={completing}
@@ -256,6 +295,33 @@ export default function UnlockPage() {
           </div>
         )}
       </div>
+
+      <Dialog open={noteOpen} onOpenChange={setNoteOpen}>
+        <DialogContent className="max-w-md rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-base font-semibold">Ad page par thoda wait karo</DialogTitle>
+            <DialogDescription className="text-sm leading-relaxed text-stone-600">
+              Sponsor link button par click karke ad kholo, phir ad page par kuch der wait karo — verify
+              automatically ho jayega. Kuch der baad yahan wapas aakar check karo, unlock khud ho jayega.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="rounded-xl bg-stone-100 px-3.5 py-3 text-xs leading-relaxed text-stone-700">
+            1. Neeche wala sponsor link button click karo
+            <br />
+            2. Ad page par kuch der ruko — verify background me chalta rehta hai
+            <br />
+            3. Wapas aakar dekho, unlock automatically complete ho jayega
+          </div>
+          <DialogFooter>
+            <Button
+              onClick={() => setNoteOpen(false)}
+              className="w-full rounded-xl bg-stone-900 text-stone-50 hover:bg-stone-800"
+            >
+              Samajh gaya
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <SiteFooter />
     </div>

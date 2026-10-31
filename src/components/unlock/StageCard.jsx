@@ -1,4 +1,4 @@
-import { MousePointerClick, CheckCircle2, Clock, Lock, Loader2, ArrowRight } from "lucide-react";
+import { MousePointerClick, CheckCircle2, Clock, Lock, Loader2, ArrowRight, XCircle } from "lucide-react";
 import AdVerifyPanel from "@/components/unlock/AdVerifyPanel";
 
 const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
@@ -11,6 +11,7 @@ export default function StageCard({
   remaining,
   started,
   clicks,
+  phase = "idle",
   onOpen,
   onComplete,
   completing,
@@ -20,7 +21,9 @@ export default function StageCard({
 }) {
   const allClicked = links.length === 0 || links.every((_, i) => clicks.includes(i));
   const timerDone = remaining <= 0;
-  const ready = allClicked && timerDone && (links.length === 0 || started);
+  const failed = phase === "failed";
+  const retrying = phase === "retry";
+  const ready = timerDone && started && (links.length === 0 || (allClicked && retrying));
 
   return (
     <div className="rounded-2xl border border-stone-300 bg-white p-5 sm:p-6">
@@ -31,37 +34,49 @@ export default function StageCard({
         </div>
         <span
           className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ${
-            timerDone && started ? "bg-emerald-50 text-emerald-700" : "bg-stone-100 text-stone-600"
+            failed
+              ? "bg-rose-50 text-rose-700"
+              : retrying && timerDone
+                ? "bg-emerald-50 text-emerald-700"
+                : "bg-stone-100 text-stone-600"
           }`}
         >
           <Clock className="w-3.5 h-3.5" />
-          {started ? (timerDone ? "Time completed" : fmt(remaining)) : `${seconds}s`}
+          {failed ? "Verify nahi hua" : started ? (timerDone ? "Time completed" : fmt(remaining)) : `${seconds}s`}
         </span>
       </div>
 
       {links.length > 0 ? (
         <div className="mt-4 space-y-2">
           {links.map((ad, i) => {
-            const done = clicks.includes(i);
+            const clicked = clicks.includes(i);
             return (
               <button
                 key={i}
                 type="button"
                 onClick={() => onOpen(i, ad.url)}
                 className={`flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors ${
-                  done
+                  retrying
                     ? "border-emerald-300 bg-emerald-50/60"
-                    : "border-stone-300 bg-white hover:border-stone-900 hover:bg-stone-50"
+                    : failed
+                      ? "border-rose-300 bg-rose-50/50 hover:border-rose-400"
+                      : "border-stone-300 bg-white hover:border-stone-900 hover:bg-stone-50"
                 }`}
               >
                 <span className="flex min-w-0 items-center gap-2.5">
-                  <MousePointerClick className={`w-4 h-4 shrink-0 ${done ? "text-emerald-600" : "text-stone-900"}`} />
+                  <MousePointerClick
+                    className={`w-4 h-4 shrink-0 ${retrying ? "text-emerald-600" : failed ? "text-rose-600" : "text-stone-900"}`}
+                  />
                   <span className="truncate text-sm text-stone-800">{ad.label}</span>
                 </span>
-                {done ? (
+                {retrying && clicked ? (
                   <span className="shrink-0 inline-flex items-center gap-1 text-xs text-emerald-700">
                     <CheckCircle2 className="w-4 h-4" /> Opened
                   </span>
+                ) : failed ? (
+                  <span className="shrink-0 text-xs font-medium text-rose-700">Dobara click karo</span>
+                ) : clicked ? (
+                  <span className="shrink-0 text-xs text-amber-700">Verify pending</span>
                 ) : (
                   <span className="shrink-0 text-xs text-stone-500">Open ad</span>
                 )}
@@ -73,16 +88,25 @@ export default function StageCard({
         <p className="mt-4 text-sm text-stone-500">Is stage me koi sponsor link nahi — sirf timer chalega.</p>
       )}
 
-      {links.length > 0 && !started && (
-        <div className="mt-3 space-y-1">
-          <p className="text-xs text-stone-500">Timer pehla ad kholne par shuru hoga.</p>
-          <p className="text-xs text-stone-600">
-            Link kholne ke baad <b>20 second</b> ad page par ruko aur ad par click karo — tabhi verify hota hai.
-          </p>
-        </div>
+      {links.length > 0 && (
+        <p className="mt-3 text-xs leading-relaxed text-stone-600">
+          Link kholne ke baad ad page par <b>kuch der wait</b> karo — verify automatically hota hai, phir yahan wapas aakar dekho.
+        </p>
       )}
 
-      <AdVerifyPanel seconds={seconds} remaining={remaining} started={started} />
+      {failed ? (
+        <div className="mt-4 rounded-xl border border-rose-300 bg-rose-50 p-4">
+          <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-rose-700">
+            <XCircle className="w-4 h-4" /> Detect nahi kar paya — unlock nahi hua
+          </p>
+          <p className="mt-1.5 text-xs leading-relaxed text-rose-700/90">
+            Timer pura ho gaya par verify detect nahi hua. Upar wala sponsor link button <b>dobara click karo</b>,
+            ad page par kuch der ruko — verify khud ho jayega.
+          </p>
+        </div>
+      ) : (
+        <AdVerifyPanel seconds={seconds} remaining={remaining} started={started} />
+      )}
 
       {children}
 
@@ -104,6 +128,10 @@ export default function StageCard({
           <><Lock className="w-4 h-4" /> Unlock now</>
         )}
       </button>
+
+      {!failed && !retrying && links.length > 0 && (
+        <p className="mt-2 text-center text-[11px] text-stone-500">Verify pehle click par nahi hota — dusre click ke baad hota hai.</p>
+      )}
 
       {error && <p className="mt-2.5 text-center text-xs text-rose-700">{error}</p>}
     </div>
