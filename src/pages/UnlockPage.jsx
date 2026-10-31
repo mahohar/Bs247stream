@@ -29,7 +29,7 @@ export default function UnlockPage() {
   const [stageError, setStageError] = useState("");
   const retryRef = useRef(null);
 
-  // idle → running (first click) → failed (not detected) → retry (second click)
+  // idle → running (visit 1: ad opened) → failed (awaiting visit 2) → retry (visit 2 done, confirm)
   const [phase, setPhase] = useState({ 1: "idle", 2: "idle" });
   const [noteOpen, setNoteOpen] = useState(false);
 
@@ -115,8 +115,8 @@ export default function UnlockPage() {
   const complete = async (stage) => {
     const stageLinks = (stage === 1 ? data.stage1_links : data.stage2_links) || [];
     if (stageLinks.length > 0 && (phase[stage] || "idle") !== "retry") {
-      // The first click only opens the ad — verification always fails there
-      setStageError("Not detected — still locked. Click the sponsor link above again.");
+      // Every stage needs two sponsor visits: the first opens the ad, the second confirms it
+      setStageError(`Stage ${stage} needs the confirmation visit — open the sponsor link once more.`);
       return;
     }
     setCompleting(true);
@@ -290,7 +290,7 @@ export default function UnlockPage() {
 
             <div className="flex items-start gap-2 rounded-xl bg-stone-100 px-4 py-3 text-[11px] leading-relaxed text-stone-600">
               <Lock className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-              Completing the timer is not proof of an ad click — the unlock is verified on the server only.
+              Each stage has two sponsor visits: the first opens the ad, the second confirms it. The unlock itself is verified on the server.
             </div>
           </div>
         )}
@@ -299,18 +299,19 @@ export default function UnlockPage() {
       <Dialog open={noteOpen} onOpenChange={setNoteOpen}>
         <DialogContent className="max-w-md rounded-2xl">
           <DialogHeader>
-            <DialogTitle className="text-base font-semibold">Wait a while on the ad page</DialogTitle>
+            <DialogTitle className="text-base font-semibold">Stay a few seconds on the sponsor page</DialogTitle>
             <DialogDescription className="text-sm leading-relaxed text-stone-600">
-              Click the sponsor link button to open the ad, then wait a while on the ad page — verification
-              happens automatically. Come back a little later and check; it will unlock on its own.
+              This is the second sponsor visit for this stage. The sponsor page opens in a new tab — stay
+              there a few seconds, then come back here. Verification finishes in the background and the
+              stage unlocks by itself.
             </DialogDescription>
           </DialogHeader>
           <div className="rounded-xl bg-stone-100 px-3.5 py-3 text-xs leading-relaxed text-stone-700">
-            1. Click the sponsor link button below
+            1. Press the sponsor link button — the page opens in a new tab
             <br />
-            2. Stay on the ad page for a while — verification keeps running in the background
+            2. Stay on that page for a few seconds
             <br />
-            3. Come back and check — the unlock completes automatically
+            3. Come back here — the stage unlocks on its own
           </div>
           <DialogFooter>
             <Button

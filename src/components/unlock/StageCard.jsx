@@ -1,4 +1,4 @@
-import { MousePointerClick, CheckCircle2, Clock, Lock, Loader2, ArrowRight, XCircle } from "lucide-react";
+import { MousePointerClick, CheckCircle2, Clock, Lock, Loader2, ArrowRight } from "lucide-react";
 import AdVerifyPanel from "@/components/unlock/AdVerifyPanel";
 
 const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
@@ -35,14 +35,14 @@ export default function StageCard({
         <span
           className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ${
             failed
-              ? "bg-rose-50 text-rose-700"
+              ? "bg-amber-50 text-amber-700"
               : retrying && timerDone
                 ? "bg-emerald-50 text-emerald-700"
                 : "bg-stone-100 text-stone-600"
           }`}
         >
           <Clock className="w-3.5 h-3.5" />
-          {failed ? "Not verified" : started ? (timerDone ? "Time completed" : fmt(remaining)) : `${seconds}s`}
+          {failed ? "Visit 2 pending" : started ? (timerDone ? "Time completed" : fmt(remaining)) : `${seconds}s`}
         </span>
       </div>
 
@@ -59,13 +59,13 @@ export default function StageCard({
                   retrying
                     ? "border-emerald-300 bg-emerald-50/60"
                     : failed
-                      ? "border-rose-300 bg-rose-50/50 hover:border-rose-400"
+                      ? "border-amber-300 bg-amber-50/60 hover:border-amber-500"
                       : "border-stone-300 bg-white hover:border-stone-900 hover:bg-stone-50"
                 }`}
               >
                 <span className="flex min-w-0 items-center gap-2.5">
                   <MousePointerClick
-                    className={`w-4 h-4 shrink-0 ${retrying ? "text-emerald-600" : failed ? "text-rose-600" : "text-stone-900"}`}
+                    className={`w-4 h-4 shrink-0 ${retrying ? "text-emerald-600" : failed ? "text-amber-600" : "text-stone-900"}`}
                   />
                   <span className="truncate text-sm text-stone-800">{ad.label}</span>
                 </span>
@@ -74,11 +74,11 @@ export default function StageCard({
                     <CheckCircle2 className="w-4 h-4" /> Opened
                   </span>
                 ) : failed ? (
-                  <span className="shrink-0 text-xs font-medium text-rose-700">Click again</span>
+                  <span className="shrink-0 text-xs font-semibold text-amber-700">Open again</span>
                 ) : clicked ? (
-                  <span className="shrink-0 text-xs text-amber-700">Verification pending</span>
+                  <span className="shrink-0 text-xs text-stone-500">Visit 1 done</span>
                 ) : (
-                  <span className="shrink-0 text-xs text-stone-500">Open ad</span>
+                  <span className="shrink-0 text-xs text-stone-500">Open link</span>
                 )}
               </button>
             );
@@ -90,19 +90,19 @@ export default function StageCard({
 
       {links.length > 0 && (
         <p className="mt-3 text-xs leading-relaxed text-stone-600">
-          After opening the link, wait <b>a while on the ad page</b> — verification happens automatically,
-          then come back here and check.
+          Every stage has <b>two sponsor visits</b>: the first opens the ad, the second confirms it. Stay a
+          few seconds on the sponsor page each time, then come back here.
         </p>
       )}
 
       {failed ? (
-        <div className="mt-4 rounded-xl border border-rose-300 bg-rose-50 p-4">
-          <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-rose-700">
-            <XCircle className="w-4 h-4" /> Not detected — still locked
+        <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4">
+          <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-800">
+            <Clock className="w-4 h-4" /> Visit 1 done — one more to confirm
           </p>
-          <p className="mt-1.5 text-xs leading-relaxed text-rose-700/90">
-            The timer finished but verification was not detected. <b>Click the sponsor link button above
-            again</b> and wait a while on the ad page — it will verify on its own.
+          <p className="mt-1.5 text-xs leading-relaxed text-amber-800/90">
+            Open the <b>same sponsor link once more</b>. That second visit confirms this stage, and the
+            button below unlocks.
           </p>
         </div>
       ) : (
@@ -131,7 +131,7 @@ export default function StageCard({
       </button>
 
       {!failed && !retrying && links.length > 0 && (
-        <p className="mt-2 text-center text-[11px] text-stone-500">Verification does not happen on the first click — only after the second one.</p>
+        <p className="mt-2 text-center text-[11px] text-stone-500">The button activates after the second sponsor visit of this stage.</p>
       )}
 
       {error && <p className="mt-2.5 text-center text-xs text-rose-700">{error}</p>}
