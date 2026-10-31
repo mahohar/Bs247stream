@@ -878,8 +878,14 @@ async function handleGetFile(base44, settings, req, msg, unlockToken) {
     return;
   }
   if (ur.telegram_user_id !== userId) {
-    await tgApi(token, "sendMessage", { chat_id: msg.chat.id, text: t(L, "wrong_user_link") });
-    return;
+    // Website se bana link pehli baar kholne wale Telegram user ka ho jata hai
+    if (String(ur.telegram_user_id || "").startsWith("web:")) {
+      await base44.asServiceRole.entities.UnlockRequest.update(ur.id, { telegram_user_id: userId });
+      ur.telegram_user_id = userId;
+    } else {
+      await tgApi(token, "sendMessage", { chat_id: msg.chat.id, text: t(L, "wrong_user_link") });
+      return;
+    }
   }
   if (ur.delivered) {
     await tgApi(token, "sendMessage", { chat_id: msg.chat.id, text: t(L, "already_delivered") });

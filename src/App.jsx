@@ -10,6 +10,7 @@ import { Navigate } from 'react-router-dom';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import Home from '@/pages/Home';
 import Stream from '@/pages/Stream';
+import Files from '@/pages/Files';
 import StreamWatch from '@/pages/StreamWatch';
 import Blog from '@/pages/Blog';
 import BlogPost from '@/pages/BlogPost';
@@ -51,6 +52,7 @@ const AuthenticatedApp = () => {
       <Route path="/blog" element={<Blog />} />
       <Route path="/blog/:slug" element={<BlogPost />} />
       <Route path="/stream" element={<Stream />} />
+      <Route path="/files" element={<Files />} />
       <Route path="/stream/:type/:id" element={<StreamWatch />} />
       <Route path="/unlock" element={<UnlockPage />} />
       <Route path="/watch" element={<TgWatch />} />

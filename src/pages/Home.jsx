@@ -66,7 +66,10 @@ export default function Home() {
             <span className="font-semibold tracking-tight text-[15px]">TeleFilter</span>
           </Link>
           <nav className="flex items-center gap-1.5 sm:gap-2 text-sm">
-            <a href="#blog" className="px-3 py-2 rounded-full text-stone-600 hover:text-stone-900 hover:bg-stone-200/70 transition-colors">
+            <Link to="/files" className="px-3 py-2 rounded-full text-stone-600 hover:text-stone-900 hover:bg-stone-200/70 transition-colors">
+              Files
+            </Link>
+            <a href="#blog" className="hidden sm:inline-flex px-3 py-2 rounded-full text-stone-600 hover:text-stone-900 hover:bg-stone-200/70 transition-colors">
               Blog
             </a>
             <a href="#how" className="hidden sm:inline-flex px-3 py-2 rounded-full text-stone-600 hover:text-stone-900 hover:bg-stone-200/70 transition-colors">
