@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { Plus, Trash2, Loader2, Save, CheckCircle2 } from "lucide-react";
+import { Plus, Trash2, Loader2, Save, CheckCircle2, Clock, Timer } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 
 const inputCls =
   "w-full bg-slate-950/60 border border-slate-800 focus:border-sky-500/60 rounded-lg px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-600 outline-none transition-colors";
 
-function StageEditor({ title, hint, links, seconds, onLinks, onSeconds }) {
+function StageEditor({ title, hint, links, onLinks }) {
   const setLink = (i, key, value) => {
     const next = links.map((l, idx) => (idx === i ? { ...l, [key]: value } : l));
     onLinks(next);
@@ -13,21 +13,8 @@ function StageEditor({ title, hint, links, seconds, onLinks, onSeconds }) {
 
   return (
     <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5">
-      <div className="flex items-center justify-between gap-3 mb-1">
-        <h3 className="font-semibold text-sm">{title}</h3>
-        <label className="flex items-center gap-2 text-xs text-slate-400">
-          Timer (sec)
-          <input
-            type="number"
-            min={0}
-            max={600}
-            value={seconds}
-            onChange={(e) => onSeconds(e.target.value)}
-            className="w-20 bg-slate-950/60 border border-slate-800 focus:border-sky-500/60 rounded-lg px-2 py-1.5 text-sm text-slate-100 outline-none"
-          />
-        </label>
-      </div>
-      <p className="text-xs text-slate-500 mb-3">{hint}</p>
+      <h3 className="font-semibold text-sm">{title}</h3>
+      <p className="text-xs text-slate-500 mb-3 mt-1">{hint}</p>
 
       <div className="space-y-2">
         {links.map((l, i) => (
@@ -80,24 +67,26 @@ export default function AdminUnlockStages() {
           singleton: true,
           stage1_links: [],
           stage2_links: [],
-          stage1_seconds: 60,
-          stage2_seconds: 60,
+          visible_seconds: 15,
+          background_seconds: 40,
           unlock_enabled: true,
         });
       })
-      .catch(() => setCfg({ singleton: true, stage1_links: [], stage2_links: [], stage1_seconds: 60, stage2_seconds: 60, unlock_enabled: true }))
+      .catch(() => setCfg({ singleton: true, stage1_links: [], stage2_links: [], visible_seconds: 15, background_seconds: 40, unlock_enabled: true }))
       .finally(() => setLoading(false));
   }, []);
 
   const save = async () => {
     setSaving(true);
     setSaved(false);
+    const visible = Math.max(3, Math.min(300, Number(cfg.visible_seconds) || 15));
+    const background = Math.max(visible, Math.min(900, Number(cfg.background_seconds) || 40));
     const payload = {
       singleton: true,
       stage1_links: (cfg.stage1_links || []).filter((l) => l && l.url),
       stage2_links: (cfg.stage2_links || []).filter((l) => l && l.url),
-      stage1_seconds: Number(cfg.stage1_seconds) || 0,
-      stage2_seconds: Number(cfg.stage2_seconds) || 0,
+      visible_seconds: visible,
+      background_seconds: background,
       unlock_enabled: cfg.unlock_enabled !== false,
     };
     try {
@@ -120,9 +109,41 @@ export default function AdminUnlockStages() {
       <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5">
         <h2 className="font-semibold">Unlock stages</h2>
         <p className="text-xs text-slate-500 mt-1">
-          Dono stage ki Adsterra direct links aur timer. Bot file aur bot ki movie unlock — dono isi flow se jaate hain.
+          Dono stage ki Adsterra direct links. Bot file aur bot ki movie unlock — dono isi flow se jaate hain.
         </p>
-        <label className="mt-3 flex items-center gap-2 text-xs text-slate-300">
+
+        <div className="mt-4 grid sm:grid-cols-2 gap-4">
+          <div>
+            <label className="text-xs text-slate-400 flex items-center gap-1.5 mb-1.5">
+              <Clock className="w-3.5 h-3.5 text-sky-400" /> User ko dikhne wala timer (sec)
+            </label>
+            <input
+              type="number"
+              min={3}
+              max={300}
+              value={cfg.visible_seconds}
+              onChange={(e) => setCfg({ ...cfg, visible_seconds: e.target.value })}
+              className={`${inputCls} sm:w-32`}
+            />
+            <p className="text-[11px] text-slate-600 mt-1">Screen par sirf itna hi time dikhega (default 15).</p>
+          </div>
+          <div>
+            <label className="text-xs text-slate-400 flex items-center gap-1.5 mb-1.5">
+              <Timer className="w-3.5 h-3.5 text-sky-400" /> Background verify timer (sec)
+            </label>
+            <input
+              type="number"
+              min={3}
+              max={900}
+              value={cfg.background_seconds}
+              onChange={(e) => setCfg({ ...cfg, background_seconds: e.target.value })}
+              className={`${inputCls} sm:w-32`}
+            />
+            <p className="text-[11px] text-slate-600 mt-1">Server chupchap itna time verify karta hai (default 40). User ko ye nahi dikhta.</p>
+          </div>
+        </div>
+
+        <label className="mt-4 flex items-center gap-2 text-xs text-slate-300">
           <input
             type="checkbox"
             checked={cfg.unlock_enabled !== false}
@@ -137,18 +158,14 @@ export default function AdminUnlockStages() {
         title="Stage 1"
         hint="Pehla page — user yahan ad kholta hai, phir timer chalta hai."
         links={cfg.stage1_links || []}
-        seconds={cfg.stage1_seconds}
         onLinks={(links) => setCfg({ ...cfg, stage1_links: links })}
-        onSeconds={(v) => setCfg({ ...cfg, stage1_seconds: v })}
       />
 
       <StageEditor
         title="Stage 2"
         hint="Dusra page — yahan bhi ad + timer, uske baad file/movie unlock."
         links={cfg.stage2_links || []}
-        seconds={cfg.stage2_seconds}
         onLinks={(links) => setCfg({ ...cfg, stage2_links: links })}
-        onSeconds={(v) => setCfg({ ...cfg, stage2_seconds: v })}
       />
 
       <button

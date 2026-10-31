@@ -24,6 +24,13 @@ export default async function(req) {
     if (body.channel_id !== undefined) update.channel_id = String(body.channel_id || "");
     if (body.channel_username !== undefined) update.channel_username = String(body.channel_username || "").replace(/^@/, "");
     if (body.welcome_message !== undefined) update.welcome_message = String(body.welcome_message || "").slice(0, 1000);
+    if (body.referral_rewards !== undefined) {
+      update.referral_rewards = Math.max(1, Math.min(50, Number(body.referral_rewards) || 1));
+    }
+    if (body.bot_language !== undefined) {
+      const lang = String(body.bot_language || 'hinglish').toLowerCase();
+      update.bot_language = ['hinglish', 'english', 'hindi'].includes(lang) ? lang : 'hinglish';
+    }
     if (body.force_channels !== undefined) {
       update.force_channels = (Array.isArray(body.force_channels) ? body.force_channels : [])
         .map((c) => ({

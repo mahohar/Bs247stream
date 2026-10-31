@@ -22,6 +22,8 @@ export default function AdminSettingsTab() {
         clean_chat_minutes: res.data.clean_chat_minutes || 60,
         auto_delete_minutes: res.data.auto_delete_minutes || 30,
         welcome_message: res.data.welcome_message || "",
+        referral_rewards: res.data.referral_rewards == null ? 1 : Number(res.data.referral_rewards),
+        bot_language: res.data.bot_language || "hinglish",
       });
     } catch (e) {
       setMessage({ ok: false, text: "Settings load nahi hui." });
@@ -73,18 +75,6 @@ export default function AdminSettingsTab() {
 
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
-            <label className="text-xs text-slate-500 mb-1.5 block">Unlock Timer (seconds)</label>
-            <input
-              type="number"
-              min="5"
-              max="3600"
-              value={form.unlock_seconds}
-              onChange={(e) => setForm({ ...form, unlock_seconds: Number(e.target.value) })}
-              className={inputCls}
-            />
-            <p className="text-[11px] text-slate-600 mt-1">User kitne second wait karega (60 = 1 min).</p>
-          </div>
-          <div>
             <label className="text-xs text-slate-500 mb-1.5 block">Auto-delete after delivery (minutes)</label>
             <input
               type="number"
@@ -96,6 +86,32 @@ export default function AdminSettingsTab() {
             />
             <p className="text-[11px] text-slate-600 mt-1">File bhejne ke kitne minute baad delete hogi.</p>
           </div>
+          <div>
+            <label className="text-xs text-slate-500 mb-1.5 block">1 referral par free unlocks</label>
+            <input
+              type="number"
+              min="1"
+              max="50"
+              value={form.referral_rewards}
+              onChange={(e) => setForm({ ...form, referral_rewards: Number(e.target.value) })}
+              className={inputCls}
+            />
+            <p className="text-[11px] text-slate-600 mt-1">Ek successful referral par user ko itni file bilkul free milegi (bina ads/timer).</p>
+          </div>
+        </div>
+
+        <div>
+          <label className="text-xs text-slate-500 mb-1.5 block">Bot ki language</label>
+          <select
+            value={form.bot_language}
+            onChange={(e) => setForm({ ...form, bot_language: e.target.value })}
+            className={inputCls}
+          >
+            <option value="hinglish">Hinglish (default)</option>
+            <option value="english">English</option>
+            <option value="hindi">हिंदी (Hindi)</option>
+          </select>
+          <p className="text-[11px] text-slate-600 mt-1">Bot ke saare user-facing messages isi language me jayenge.</p>
         </div>
 
       </div>

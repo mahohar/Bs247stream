@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Loader2, XCircle, FileVideo, Film, Lock, ShieldCheck } from "lucide-react";
@@ -22,7 +22,9 @@ export default function UnlockPage() {
   const [clicks2, setClicks2] = useState([]);
 
   const [completing, setCompleting] = useState(false);
+  const [waiting, setWaiting] = useState(false);
   const [stageError, setStageError] = useState("");
+  const retryRef = useRef(null);
 
   const [banners, setBanners] = useState({});
 
@@ -39,8 +41,8 @@ export default function UnlockPage() {
           setData(d);
           setStarted1(!!d.stage1_started);
           setStarted2(!!d.stage2_started);
-          setRemaining1(d.stage1_started ? d.stage1_remaining || 0 : d.stage1_seconds || 0);
-          setRemaining2(d.stage2_started ? d.stage2_remaining || 0 : d.stage2_seconds || 0);
+          setRemaining1(d.stage1_visible_remaining != null ? d.stage1_visible_remaining : d.stage1_visible || 15);
+          setRemaining2(d.stage2_visible_remaining != null ? d.stage2_visible_remaining : d.stage2_visible || 15);
           setClicks1(d.stage1_clicks || []);
           setClicks2(d.stage2_clicks || []);
         }
@@ -80,10 +82,10 @@ export default function UnlockPage() {
     window.open(url, "_blank", "noopener,noreferrer");
     if (stage === 1) {
       setClicks1((c) => (c.includes(index) ? c : [...c, index]));
-      if (!started1) { setStarted1(true); setRemaining1(data.stage1_seconds || 0); }
+      if (!started1) { setStarted1(true); setRemaining1(data.stage1_visible || 15); }
     } else {
       setClicks2((c) => (c.includes(index) ? c : [...c, index]));
-      if (!started2) { setStarted2(true); setRemaining2(data.stage2_seconds || 0); }
+      if (!started2) { setStarted2(true); setRemaining2(data.stage2_visible || 15); }
     }
     try {
       await base44.functions.invoke("unlockVisit", { token, stage, index });
@@ -97,10 +99,15 @@ export default function UnlockPage() {
       const res = await base44.functions.invoke("unlockComplete", { token, stage });
       const d = res.data || {};
       if (d.error === "wait") {
-        if (stage === 1) setRemaining1(d.remaining_seconds || 0);
-        else setRemaining2(d.remaining_seconds || 0);
-        setStageError("Timer abhi baaki hai — thoda ruk kar phir try karo.");
-      } else if (d.error === "links_pending") {
+        // Background verify chupchap chalta rehta hai — user ko seconds nahi dikhte
+        setWaiting(true);
+        setCompleting(false);
+        if (retryRef.current) clearTimeout(retryRef.current);
+        retryRef.current = setTimeout(() => complete(stage), 3000);
+        return;
+      }
+      setWaiting(false);
+      if (d.error === "links_pending") {
         setStageError("Pehle saare sponsor links kholo.");
       } else if (d.error === "open_ad") {
         setStageError("Pehle sponsor link kholo — timer usi se shuru hota hai.");
@@ -110,14 +117,33 @@ export default function UnlockPage() {
         setStageError("Unlock nahi ho paya. Dobara try karo.");
       } else if (stage === 1) {
         setData((prev) => ({ ...prev, stage: 1 }));
+        setStarted2(false);
+        setRemaining2(data.stage2_visible || 15);
       } else {
         setData((prev) => ({ ...prev, stage: 2, unlocked: true }));
       }
     } catch (e) {
+      setWaiting(false);
       setStageError("Unlock nahi ho paya. Dobara try karo.");
     }
     setCompleting(false);
   };
+
+  useEffect(() => () => { if (retryRef.current) clearTimeout(retryRef.current); }, []);
+
+  // Front timer pura hone par unlock khud verify hone lagta hai
+  useEffect(() => {
+    if (!data || data.unlocked || waiting || completing) return;
+    const stage = Number(data.stage) || 0;
+    const started = stage === 0 ? started1 : started2;
+    const left = stage === 0 ? remaining1 : remaining2;
+    const clicks = stage === 0 ? clicks1 : clicks2;
+    const links = (stage === 0 ? data.stage1_links : data.stage2_links) || [];
+    const allClicked = links.every((_, i) => clicks.includes(i));
+    if (!started || left > 0 || !allClicked) return;
+    const id = setTimeout(() => complete(stage + 1), 800);
+    return () => clearTimeout(id);
+  }, [data, started1, started2, remaining1, remaining2, clicks1, clicks2, waiting, completing]);
 
   const stage = data ? (data.unlocked ? 2 : Number(data.stage) || 0) : 0;
   const isMovie = data?.target_type === "movie";
@@ -187,13 +213,14 @@ export default function UnlockPage() {
                 step={1}
                 title="Pehla sponsor link kholo"
                 links={data.stage1_links || []}
-                seconds={data.stage1_seconds || 0}
+                seconds={data.stage1_visible || 15}
                 remaining={remaining1}
                 started={started1}
                 clicks={clicks1}
                 onOpen={(i, url) => openAd(1, i, url)}
                 onComplete={() => complete(1)}
                 completing={completing}
+                waiting={waiting}
                 error={stageError}
               >
                 {banners.unlock_stage1 && (
@@ -205,13 +232,14 @@ export default function UnlockPage() {
                 step={2}
                 title="Dusra sponsor link kholo"
                 links={data.stage2_links || []}
-                seconds={data.stage2_seconds || 0}
+                seconds={data.stage2_visible || 15}
                 remaining={remaining2}
                 started={started2}
                 clicks={clicks2}
                 onOpen={(i, url) => openAd(2, i, url)}
                 onComplete={() => complete(2)}
                 completing={completing}
+                waiting={waiting}
                 error={stageError}
               >
                 {banners.unlock_stage2 && (

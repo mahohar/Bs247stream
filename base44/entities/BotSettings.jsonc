@@ -22,6 +22,16 @@
       "type": "string",
       "title": "Active Bot Username"
     },
+    "bot_language": {
+      "type": "string",
+      "title": "Bot Language",
+      "enum": [
+        "hinglish",
+        "english",
+        "hindi"
+      ],
+      "default": "hinglish"
+    },
     "bots": {
       "type": "array",
       "items": {
@@ -126,6 +136,10 @@
     "filter_enabled": {
       "type": "boolean",
       "title": "Auto Filter Enabled"
+    },
+    "referral_rewards": {
+      "type": "integer",
+      "title": "Free Unlocks per Referral"
     },
     "admins": {
       "type": "array",

@@ -1,3 +1,5 @@
+import { t } from './i18n.ts';
+
 export async function getSettings(base44, publicId) {
   if (publicId) {
     const page = await base44.asServiceRole.entities.BotSettings.filter({ public_id: String(publicId) }, { limit: 1 });
@@ -201,13 +203,13 @@ export async function forceJoinCheck(settings, userId) {
   return { enabled: true, ok: missing.length === 0, missing };
 }
 
-export function forceJoinPrompt(missing) {
+export function forceJoinPrompt(missing, uiLang = "hinglish") {
   const rows = missing
     .filter((m) => m.link)
-    .map((m) => [{ text: `📢 Join ${m.title}`, url: m.link }]);
-  rows.push([{ text: "✅ Join ho gaya — check karo", callback_data: "jn" }]);
+    .map((m) => [{ text: t(uiLang, "join_btn", { title: m.title }), url: m.link }]);
+  rows.push([{ text: t(uiLang, "join_check_btn"), callback_data: "jn" }]);
   return {
-    text: "🔒 File lene ke liye pehle ye channel join karo, phir niche wala button dabao.",
+    text: t(uiLang, "join_required"),
     keyboard: rows,
   };
 }

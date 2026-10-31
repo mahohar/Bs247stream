@@ -1,8 +1,8 @@
 // Unlock ke do stage ki links + timers (admin panel se configure hoti hain)
 
-// Background timer ka minimum — ad khulne ke baad itne second tak unlock nahi hoga
+// Background verify timer ka default — ad khulne ke baad server itne second tak unlock nahi karta
 export const UNLOCK_MIN_SECONDS = 40;
-// Front (screen par dikhne wala) timer — pura hone par "verify nahi hua" message
+// Front (screen par dikhne wala) timer ka default — user ko sirf itna hi dikhta hai
 export const FRONT_VERIFY_SECONDS = 15;
 // Ad link kholne ke baad itne second tak ad page par rukna hai
 export const AD_PROMPT_SECONDS = 20;
@@ -48,19 +48,31 @@ export async function getShortlinkConfig(base44, settings) {
     stage2 = [legacy[1] || legacy[0]];
   }
 
-  const baseSeconds = settings && settings.unlock_seconds != null ? Number(settings.unlock_seconds) : 60;
-  const num = (v, fallback) => (v == null || isNaN(Number(v)) ? fallback : Math.max(0, Math.min(600, Number(v))));
+  const num = (v, fallback, min, max) =>
+    (v == null || isNaN(Number(v)) ? fallback : Math.max(min, Math.min(max, Number(v))));
 
-  const s1 = cfg && cfg.stage1_seconds != null ? num(cfg.stage1_seconds, baseSeconds) : num(baseSeconds, 60);
-  const s2 = cfg && cfg.stage2_seconds != null ? num(cfg.stage2_seconds, baseSeconds) : num(baseSeconds, 60);
+  // User ko sirf front timer dikhta hai; background timer server chupchap chalata hai
+  const visible = num(cfg && cfg.visible_seconds, FRONT_VERIFY_SECONDS, 3, 300);
+  const background = Math.max(visible, num(cfg && cfg.background_seconds, UNLOCK_MIN_SECONDS, 3, 900));
 
   return {
     stage1_links: stage1,
     stage2_links: stage2,
-    // Background verify timer — isse pehle unlock kabhi nahi hota
-    stage1_seconds: Math.max(UNLOCK_MIN_SECONDS, s1),
-    stage2_seconds: Math.max(UNLOCK_MIN_SECONDS, s2),
+    // Background verify timer — isse pehle unlock kabhi nahi hota (user ko nahi dikhta)
+    stage1_seconds: background,
+    stage2_seconds: background,
+    // Screen par dikhne wala timer
+    stage1_visible: visible,
+    stage2_visible: visible,
   };
+}
+
+// Front timer ka remaining — background seconds kabhi expose nahi hote
+export function visibleRemaining(startedAt, visibleSeconds) {
+  const total = Math.max(0, Number(visibleSeconds) || 0);
+  if (!startedAt) return total;
+  const elapsed = Math.floor((Date.now() - new Date(startedAt).getTime()) / 1000);
+  return Math.max(0, total - elapsed);
 }
 
 // Stage timer: ad kholne ke baad hi start hota hai

@@ -38,7 +38,7 @@ export default async function(req) {
 
     if (links.length) {
       if (!startedAt) {
-        return Response.json({ error: 'open_ad', remaining_seconds: seconds }, { status: 400 });
+        return Response.json({ error: 'open_ad' }, { status: 400 });
       }
       const missing = links.map((_, i) => i).filter((i) => !clicked.includes(i));
       if (missing.length) {
@@ -48,7 +48,8 @@ export default async function(req) {
 
     const timer = stageTimer(startedAt, seconds, ur.created_date);
     if (timer.remaining > 0) {
-      return Response.json({ error: 'wait', remaining_seconds: timer.remaining }, { status: 400 });
+      // Background verify abhi chal raha hai — remaining seconds client ko nahi bhejte
+      return Response.json({ error: 'wait' }, { status: 400 });
     }
 
     if (requested === 1) {

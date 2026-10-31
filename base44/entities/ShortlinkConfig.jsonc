@@ -44,6 +44,14 @@
       "type": "integer",
       "title": "Stage 2 Timer Seconds"
     },
+    "visible_seconds": {
+      "type": "integer",
+      "title": "User ko dikhne wala timer (seconds)"
+    },
+    "background_seconds": {
+      "type": "integer",
+      "title": "Background verify timer (seconds)"
+    },
     "unlock_enabled": {
       "type": "boolean",
       "title": "Unlock Enabled"

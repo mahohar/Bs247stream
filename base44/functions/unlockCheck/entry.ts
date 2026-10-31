@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { getSettings, getSettingsById } from '../../shared/telegram.ts';
 import { getBridgeConfig, bridgeReady, bridgeStreamUrl } from '../../shared/bridge.ts';
-import { getShortlinkConfig, stageTimer, clicksOf } from '../../shared/shortlink.ts';
+import { getShortlinkConfig, stageTimer, clicksOf, visibleRemaining } from '../../shared/shortlink.ts';
 
 // Video file ko site par play karne ka public embed link nikalta hai (public channel username zaroori hai)
 function buildPlayInfo(settings, filePage) {
@@ -102,12 +102,13 @@ export default async function(req) {
       expired: new Date(ur.expires_at) < new Date(),
       stage1_links: cfg.stage1_links,
       stage2_links: cfg.stage2_links,
-      stage1_seconds: cfg.stage1_seconds,
-      stage2_seconds: cfg.stage2_seconds,
+      // User ko sirf front timer dikhta hai (background seconds kabhi nahi bhejte)
+      stage1_visible: cfg.stage1_visible,
+      stage2_visible: cfg.stage2_visible,
+      stage1_visible_remaining: visibleRemaining(ur.stage1_at, cfg.stage1_visible),
+      stage2_visible_remaining: visibleRemaining(ur.stage2_at, cfg.stage2_visible),
       stage1_started: s1.started,
       stage2_started: s2.started,
-      stage1_remaining: stage === 0 ? s1.remaining : 0,
-      stage2_remaining: stage === 1 ? s2.remaining : 0,
       stage1_clicks: clicksOf(ur.stage1_clicks),
       stage2_clicks: clicksOf(ur.stage2_clicks),
       bot_username: settings.bot_username || "",

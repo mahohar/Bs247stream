@@ -14,6 +14,7 @@ export default function StageCard({
   onOpen,
   onComplete,
   completing,
+  waiting,
   error,
   children,
 }) {
@@ -34,7 +35,7 @@ export default function StageCard({
           }`}
         >
           <Clock className="w-3.5 h-3.5" />
-          {started ? (timerDone ? "Timer done" : fmt(remaining)) : `${seconds}s`}
+          {started ? (timerDone ? "Time completed" : fmt(remaining)) : `${seconds}s`}
         </span>
       </div>
 
@@ -88,15 +89,15 @@ export default function StageCard({
       <button
         type="button"
         onClick={onComplete}
-        disabled={!ready || completing}
+        disabled={!ready || completing || waiting}
         className={`mt-4 flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-semibold transition-colors ${
-          ready && !completing
+          ready && !completing && !waiting
             ? "bg-stone-900 text-stone-50 hover:bg-stone-800"
             : "bg-stone-200 text-stone-500 cursor-not-allowed"
         }`}
       >
-        {completing ? (
-          <><Loader2 className="w-4 h-4 animate-spin" /> Check ho raha hai…</>
+        {completing || waiting ? (
+          <><Loader2 className="w-4 h-4 animate-spin" /> Verify ho raha hai…</>
         ) : step === 1 ? (
           <><ArrowRight className="w-4 h-4" /> Unlock now — Stage 2</>
         ) : (

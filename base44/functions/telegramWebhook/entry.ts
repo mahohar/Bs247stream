@@ -7,6 +7,7 @@ import {
 } from '../../shared/telegram.ts';
 import { searchIndex, closeMatches } from '../../shared/search.ts';
 import { orderResults, buildListing, byLanguage } from '../../shared/botSearch.ts';
+import { botLang, t } from '../../shared/i18n.ts';
 
 const MAX_STORE = 300;
 
@@ -54,7 +55,7 @@ export default async function(req) {
       try {
         await tgApi(settings.bot_token, "sendMessage", {
           chat_id: msg.chat.id,
-          text: "🚫 Aapko is bot se ban kiya gaya hai. Support se contact karo.",
+          text: t(botLang(settings), "banned"),
         });
       } catch (e) {}
       return Response.json({ ok: true });
@@ -314,11 +315,13 @@ async function handleCommand(base44, settings, req, msg, raw) {
 }
 
 async function sendWelcome(base44, settings, msg) {
+  const L = botLang(settings);
+  const rewards = Math.max(1, Math.min(50, Number(settings.referral_rewards) || 1));
   const text = settings.welcome_message
     ? settings.welcome_message.replace(/{{name}}/g, msg.from.first_name || "dost")
-    : `👋 Welcome, ${msg.from.first_name}!\n\n🔍 Kisi bhi file ka naam yahan likho — main channel se dhundh ke aapko unlock link bhej dunga.\n\nExample: <i>Avengers Endgame</i>\n\n/help se saare commands dekho.`;
+    : `👋 Welcome, ${msg.from.first_name}!\n\n${t(L, "welcome_body")}\n\n${t(L, "welcome_example")}\n\n${t(L, "welcome_help")}`;
   const refHint = settings.bot_username
-    ? "\n\n🎁 Doston ko bulao — har successful referral par 1 free unlock. /refer"
+    ? `\n\n${t(L, "refer_hint", { n: rewards })}`
     : "";
   await tgApi(settings.bot_token, "sendMessage", {
     chat_id: msg.chat.id,
@@ -405,18 +408,19 @@ async function handleImdb(req, base44, settings, msg, query) {
 async function handleSearch(base44, settings, req, msg, query) {
   const token = settings.bot_token;
   const userId = String(msg.from.id);
+  const L = botLang(settings);
 
   if (settings.filter_enabled === false) {
     await tgApi(token, "sendMessage", {
       chat_id: msg.chat.id,
-      text: "⏸️ Auto-filter abhi off hai. Thodi der baad try karo.",
+      text: t(L, "search_off"),
     });
     return;
   }
 
   const join = await forceJoinCheck(settings, userId);
   if (join.enabled && !join.ok) {
-    const prompt = forceJoinPrompt(join.missing);
+    const prompt = forceJoinPrompt(join.missing, L);
     await tgApi(token, "sendMessage", {
       chat_id: msg.chat.id,
       text: prompt.text,
@@ -443,11 +447,11 @@ async function handleSearch(base44, settings, req, msg, query) {
     const safeQuery = query.slice(0, 60).replace(/[<>&]/g, "");
     const hints = await closeMatches(base44, settings.id, query, 5);
     const tail = hints.length
-      ? `\n\n🔍 Shayad yeh chahiye:\n${hints.map((n, i) => `${i + 1}. <b>${shortName(n)}</b>`).join("\n")}`
-      : "\n\nTip: extension hata ke sirf naam likho — jaise <i>pathaan</i> ya <i>pathaan 2023</i>.";
+      ? `\n\n${t(L, "suggestions")}\n${hints.map((n, i) => `${i + 1}. <b>${shortName(n)}</b>`).join("\n")}`
+      : `\n\n${t(L, "type_tip")}`;
     await tgApi(token, "sendMessage", {
       chat_id: msg.chat.id,
-      text: `❌ "<i>${safeQuery}</i>" nahi mili.${tail}`,
+      text: `${t(L, "no_results", { q: safeQuery })}${tail}`,
       parse_mode: "HTML",
     });
     return;
@@ -471,7 +475,7 @@ async function handleSearch(base44, settings, req, msg, query) {
     expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
   });
 
-  const view = buildListing({ code, query: query.slice(0, 80), results: stored, lang: "all", page: 0 });
+  const view = buildListing({ code, query: query.slice(0, 80), results: stored, lang: "all", page: 0, uiLang: L });
 
   await tgApi(token, "sendMessage", {
     chat_id: msg.chat.id,
@@ -501,13 +505,14 @@ async function handleCallback(base44, settings, req, cq) {
 
 async function handleJoinCheck(base44, settings, cq) {
   const token = settings.bot_token;
+  const L = botLang(settings);
   const chatId = cq.message && cq.message.chat ? cq.message.chat.id : cq.from.id;
   const res = await forceJoinCheck(settings, String(cq.from.id));
   if (res.ok) {
     try {
       await tgApi(token, "answerCallbackQuery", {
         callback_query_id: cq.id,
-        text: "✅ Verified! Ab file par dobara click karo.",
+        text: t(L, "join_ok_toast"),
       });
     } catch (e) {}
     try {
@@ -515,7 +520,7 @@ async function handleJoinCheck(base44, settings, cq) {
         await tgApi(token, "editMessageText", {
           chat_id: chatId,
           message_id: cq.message.message_id,
-          text: "✅ Join verify ho gaya — ab file par dobara click karo.",
+          text: t(L, "join_ok_msg"),
         });
       }
     } catch (e) {}
@@ -525,7 +530,7 @@ async function handleJoinCheck(base44, settings, cq) {
   try {
     await tgApi(token, "answerCallbackQuery", {
       callback_query_id: cq.id,
-      text: `❌ Abhi join nahi hua: ${names}`,
+      text: t(L, "join_fail", { names }),
       show_alert: true,
     });
   } catch (e) {}
@@ -534,6 +539,7 @@ async function handleJoinCheck(base44, settings, cq) {
 async function handleDeleteCallback(base44, settings, cq, messageId) {
   const token = settings.bot_token;
   const chatId = cq.message && cq.message.chat ? cq.message.chat.id : cq.from.id;
+  const L = botLang(settings);
   const answer = (text) => tgApi(token, "answerCallbackQuery", { callback_query_id: cq.id, text }).catch(() => {});
   if (!messageId) { await answer("Invalid request"); return; }
   const page = await base44.asServiceRole.entities.PendingDelete.filter(
@@ -541,7 +547,7 @@ async function handleDeleteCallback(base44, settings, cq, messageId) {
     { limit: 1 }
   );
   const rec = page.items[0];
-  if (!rec) { await answer("File pehle hi delete ho chuki hai."); return; }
+  if (!rec) { await answer(t(L, "deleted_before")); return; }
   try {
     await tgApi(token, "deleteMessage", { chat_id: chatId, message_id: messageId });
   } catch (e) {}
@@ -553,7 +559,7 @@ async function handleDeleteCallback(base44, settings, cq, messageId) {
       await tgApi(token, "editMessageReplyMarkup", { chat_id: chatId, message_id: cq.message.message_id });
     } catch (e) {}
   }
-  await answer("🗑 File delete ho gayi.");
+  await answer(t(L, "delete_ok"));
 }
 
 async function handlePick(base44, settings, req, cq) {
@@ -563,6 +569,7 @@ async function handlePick(base44, settings, req, cq) {
 
   const parts = String(cq.data || "").split(":");
   if (parts[0] !== "p" || parts.length < 4) return;
+  const L = botLang(settings);
   const code = parts[1];
   const lang = parts[2] || "all";
   const idx = Number(parts[3]);
@@ -570,22 +577,22 @@ async function handlePick(base44, settings, req, cq) {
   const page = await base44.asServiceRole.entities.SearchSession.filter({ code }, { limit: 1 });
   const session = page.items[0];
   if (!session || new Date(session.expires_at) < new Date()) {
-    await tgApi(token, "sendMessage", { chat_id: chatId, text: "⌛ Ye list purani ho gayi — dobara search karo." });
+    await tgApi(token, "sendMessage", { chat_id: chatId, text: t(L, "old_list") });
     return;
   }
   if (String(cq.from.id) !== String(session.telegram_user_id)) {
-    await tgApi(token, "sendMessage", { chat_id: chatId, text: "⚠️ Ye search kisi aur user ka hai — aap apna search karo." });
+    await tgApi(token, "sendMessage", { chat_id: chatId, text: t(L, "other_user") });
     return;
   }
   const item = byLanguage(session.results || [], lang)[idx];
   if (!item) {
-    await tgApi(token, "sendMessage", { chat_id: chatId, text: "⚠️ Result nahi mila — dobara search karo." });
+    await tgApi(token, "sendMessage", { chat_id: chatId, text: t(L, "pick_missing") });
     return;
   }
 
   const join = await forceJoinCheck(settings, String(cq.from.id));
   if (join.enabled && !join.ok) {
-    const prompt = forceJoinPrompt(join.missing);
+    const prompt = forceJoinPrompt(join.missing, L);
     await tgApi(token, "sendMessage", {
       chat_id: chatId,
       text: prompt.text,
@@ -596,6 +603,7 @@ async function handlePick(base44, settings, req, cq) {
 
   const reward = await consumeReward(base44, String(cq.from.id));
   if (reward) {
+    const left = await rewardLeft(base44, String(cq.from.id));
     const freeToken = crypto.randomUUID();
     await base44.asServiceRole.entities.UnlockRequest.create({
       token: freeToken,
@@ -614,9 +622,9 @@ async function handlePick(base44, settings, req, cq) {
       : "";
     await tgApi(token, "sendMessage", {
       chat_id: chatId,
-      text: `🎁 <b>Referral reward use hua</b> — is file ke liye koi ad ya timer nahi.\n\n🎬 <b>${item.file_name}</b>`,
+      text: `${t(L, "reward_title")}\n\n🎬 <b>${item.file_name}</b>\n\n${t(L, "reward_left", { n: left })}`,
       parse_mode: "HTML",
-      ...(freeLink ? { reply_markup: { inline_keyboard: [[{ text: "📥 File lo (Free)", url: freeLink }]] } } : {}),
+      ...(freeLink ? { reply_markup: { inline_keyboard: [[{ text: t(L, "free_btn"), url: freeLink }]] } } : {}),
     });
     return;
   }
@@ -639,14 +647,15 @@ async function handlePick(base44, settings, req, cq) {
   const unlockUrl = await shortenUrl(settings, rawUrl);
   await tgApi(token, "sendMessage", {
     chat_id: chatId,
-    text: `🎬 <b>${item.file_name}</b>\n\n🔓 Unlock karo: niche button dabao, sponsor links click karke timer complete karo. Phir bot file bhej dega.`,
+    text: t(L, "unlock_prompt", { name: item.file_name }),
     parse_mode: "HTML",
-    reply_markup: { inline_keyboard: [[{ text: "🔓 Unlock File", url: unlockUrl }]] },
+    reply_markup: { inline_keyboard: [[{ text: t(L, "unlock_btn"), url: unlockUrl }]] },
   });
 }
 
 async function handleView(base44, settings, cq, parts) {
   const token = settings.bot_token;
+  const L = botLang(settings);
   const chatId = cq.message && cq.message.chat ? cq.message.chat.id : cq.from.id;
   const messageId = cq.message ? cq.message.message_id : null;
   try { await tgApi(token, "answerCallbackQuery", { callback_query_id: cq.id }); } catch (e) {}
@@ -658,11 +667,11 @@ async function handleView(base44, settings, cq, parts) {
   const pageRec = await base44.asServiceRole.entities.SearchSession.filter({ code }, { limit: 1 });
   const session = pageRec.items[0];
   if (!session || new Date(session.expires_at) < new Date()) {
-    await tgApi(token, "sendMessage", { chat_id: chatId, text: "⌛ Ye list purani ho gayi — dobara search karo." });
+    await tgApi(token, "sendMessage", { chat_id: chatId, text: t(L, "old_list") });
     return;
   }
   if (String(cq.from.id) !== String(session.telegram_user_id)) {
-    await tgApi(token, "sendMessage", { chat_id: chatId, text: "⚠️ Ye search kisi aur user ka hai — aap apna search karo." });
+    await tgApi(token, "sendMessage", { chat_id: chatId, text: t(L, "other_user") });
     return;
   }
 
@@ -672,6 +681,7 @@ async function handleView(base44, settings, cq, parts) {
     results: session.results || [],
     lang,
     page,
+    uiLang: L,
   });
   const payload = {
     chat_id: chatId,
@@ -698,8 +708,16 @@ async function consumeReward(base44, telegramId) {
   return true;
 }
 
+async function rewardLeft(base44, telegramId) {
+  const page = await base44.asServiceRole.entities.BotUser.filter({ telegram_id: String(telegramId) }, { limit: 1 });
+  const user = page.items[0];
+  return Math.max(0, Number(user && user.reward_credits) || 0);
+}
+
 async function sendReferralInfo(base44, settings, msg) {
+  const L = botLang(settings);
   const userId = String(msg.from.id);
+  const rewards = Math.max(1, Math.min(50, Number(settings.referral_rewards) || 1));
   const page = await base44.asServiceRole.entities.BotUser.filter({ telegram_id: userId }, { limit: 1 });
   const me = page.items[0];
   const credits = Number(me && me.reward_credits) || 0;
@@ -707,20 +725,20 @@ async function sendReferralInfo(base44, settings, msg) {
   const link = settings.bot_username ? `https://t.me/${settings.bot_username}?start=ref_${userId}` : "";
 
   const lines = [
-    "🎁 <b>Refer & Earn</b>",
-    `Aapke successful referrals: <b>${count}</b>`,
-    `Available free unlocks: <b>${credits}</b>`,
+    t(L, "ref_header"),
+    t(L, "ref_success", { n: count }),
+    t(L, "ref_available", { n: credits }),
     "",
-    "Har naya user jo aapke link se bot join karega, uske badle aapko 1 free unlock milega — koi ad ya 24 ghante ka wait nahi, file seedha milegi.",
+    t(L, "ref_body", { n: rewards }),
   ];
   if (link) {
-    lines.push("", "🔗 Aapka invite link:", `<code>${link}</code>`);
+    lines.push("", t(L, "ref_link"), `<code>${link}</code>`);
   } else {
-    lines.push("", "⚠️ Bot username set nahi hai — admin se setup karwao.");
+    lines.push("", t(L, "ref_need_username"));
   }
 
   const keyboard = link
-    ? [[{ text: "📤 Share karo", url: `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent("Yahan se movies aur files milti hain")}` }]]
+    ? [[{ text: t(L, "ref_share"), url: `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(t(L, "ref_share_text"))}` }]]
     : [];
 
   await tgApi(settings.bot_token, "sendMessage", {
@@ -765,19 +783,21 @@ async function handleReferral(base44, settings, msg, referrerId) {
     completed_at: new Date().toISOString(),
     reward_file: "",
   });
+  const L = botLang(settings);
+  const rewards = Math.max(1, Math.min(50, Number(settings.referral_rewards) || 1));
   await Ent.BotUser.update(me.id, { referred_by: ref });
   await Ent.BotUser.update(referrer.id, {
-    reward_credits: (Number(referrer.reward_credits) || 0) + 1,
+    reward_credits: (Number(referrer.reward_credits) || 0) + rewards,
     referrals_count: (Number(referrer.referrals_count) || 0) + 1,
   });
 
   try {
     await tgApi(settings.bot_token, "sendMessage", {
       chat_id: referrer.telegram_id,
-      text: "🎁 <b>Naya referral complete!</b>\n\nAapko 1 free unlock mila — koi bhi file search karo, ads/timer ke bina seedha milegi.",
+      text: t(L, "ref_done", { n: rewards }),
       parse_mode: "HTML",
       ...(settings.bot_username
-        ? { reply_markup: { inline_keyboard: [[{ text: "🔍 Bot kholo", url: `https://t.me/${settings.bot_username}` }]] } }
+        ? { reply_markup: { inline_keyboard: [[{ text: t(L, "ref_open_bot"), url: `https://t.me/${settings.bot_username}` }]] } }
         : {}),
     });
   } catch (e) {}
@@ -848,33 +868,34 @@ async function indexManual(base44, settings, msg) {
 
 async function handleGetFile(base44, settings, msg, unlockToken) {
   const token = settings.bot_token;
+  const L = botLang(settings);
   const userId = String(msg.from.id);
   const page = await base44.asServiceRole.entities.UnlockRequest.filter({ token: unlockToken }, { limit: 1 });
   const ur = page.items[0];
   if (!ur) {
-    await tgApi(token, "sendMessage", { chat_id: msg.chat.id, text: "⚠️ Invalid link. Bot me file ka naam search karo." });
+    await tgApi(token, "sendMessage", { chat_id: msg.chat.id, text: t(L, "invalid_link") });
     return;
   }
   if (ur.telegram_user_id !== userId) {
-    await tgApi(token, "sendMessage", { chat_id: msg.chat.id, text: "⚠️ Ye unlock link kisi aur user ka hai. Aap apni file search karo." });
+    await tgApi(token, "sendMessage", { chat_id: msg.chat.id, text: t(L, "wrong_user_link") });
     return;
   }
   if (ur.delivered) {
-    await tgApi(token, "sendMessage", { chat_id: msg.chat.id, text: "ℹ️ Ye file already deliver ho chuki hai. Nayi file ke liye phir se search karo." });
+    await tgApi(token, "sendMessage", { chat_id: msg.chat.id, text: t(L, "already_delivered") });
     return;
   }
   if (new Date(ur.expires_at) < new Date()) {
-    await tgApi(token, "sendMessage", { chat_id: msg.chat.id, text: "⌛ Ye link expire ho gaya hai. Phir se search karo." });
+    await tgApi(token, "sendMessage", { chat_id: msg.chat.id, text: t(L, "link_expired") });
     return;
   }
   if (!ur.unlocked) {
-    await tgApi(token, "sendMessage", { chat_id: msg.chat.id, text: "🔒 File abhi unlocked nahi hai. Pehle unlock page complete karo." });
+    await tgApi(token, "sendMessage", { chat_id: msg.chat.id, text: t(L, "not_unlocked") });
     return;
   }
 
   const join = await forceJoinCheck(settings, userId);
   if (join.enabled && !join.ok) {
-    const prompt = forceJoinPrompt(join.missing);
+    const prompt = forceJoinPrompt(join.missing, L);
     await tgApi(token, "sendMessage", {
       chat_id: msg.chat.id,
       text: prompt.text,
@@ -888,7 +909,7 @@ async function handleGetFile(base44, settings, msg, unlockToken) {
   try {
     statusMsg = await tgApi(token, "sendMessage", {
       chat_id: msg.chat.id,
-      text: "⏳ Ruko, file bhej raha hoon...",
+      text: t(L, "file_sending"),
     });
   } catch (e) {}
 
@@ -901,7 +922,7 @@ async function handleGetFile(base44, settings, msg, unlockToken) {
         await tgApi(token, "editMessageText", {
           chat_id: msg.chat.id,
           message_id: statusMsg ? statusMsg.message_id : undefined,
-          text: "❌ File bhej nahi paya — shayad file channel se delete ho gayi ho. Nayi file search karo.",
+          text: t(L, "file_failed"),
         });
       } catch (e2) {}
       return;
@@ -931,9 +952,7 @@ async function handleGetFile(base44, settings, msg, unlockToken) {
     buttons.push({ text: "🗑 Delete", callback_data: `d:${sent.message_id}` });
 
     try {
-      const text = mins > 0
-        ? `📥 File aapki!\n\n⚠️ Ye file ${mins} minute baad auto-delete ho jayegi. Time pe save kar lo.`
-        : "📥 File aapki!";
+      const text = mins > 0 ? t(L, "file_sent_delete", { m: mins }) : t(L, "file_sent");
       if (statusMsg) {
         await tgApi(token, "editMessageText", {
           chat_id: msg.chat.id,

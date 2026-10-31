@@ -59,6 +59,8 @@ export default async function(req) {
       clean_chat_minutes: settings.clean_chat_minutes || 60,
       auto_delete_minutes: settings.auto_delete_minutes,
       welcome_message: settings.welcome_message,
+      referral_rewards: settings.referral_rewards == null ? 1 : Number(settings.referral_rewards),
+      bot_language: settings.bot_language || 'hinglish',
       filter_enabled: settings.filter_enabled !== false,
       admins: settings.admins || [],
       log_channel: settings.log_channel || "",

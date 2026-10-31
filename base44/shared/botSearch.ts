@@ -1,4 +1,5 @@
 import { shortName } from './telegram.ts';
+import { t } from './i18n.ts';
 
 const EXT_RE = /\.[a-z0-9]{1,5}$/i;
 export const PAGE_SIZE = 8;
@@ -129,7 +130,8 @@ export function buttonLabel(name) {
   return base.length > 58 ? base.slice(0, 56) + "…" : base;
 }
 
-export function buildListing({ code, query, results, lang = "all", page = 0 }) {
+export function buildListing({ code, query, results, lang = "all", page = 0, uiLang = "hinglish" }) {
+  const L = uiLang;
   const ordered = results || [];
   const view = byLanguage(ordered, lang);
   const pages = Math.max(1, Math.ceil(view.length / PAGE_SIZE));
@@ -148,23 +150,30 @@ export function buildListing({ code, query, results, lang = "all", page = 0 }) {
 
   if (pages > 1) {
     const nav = [];
-    if (safePage > 0) nav.push({ text: "◀️ Pichhla", callback_data: `v:${code}:${lang || "all"}:${safePage - 1}` });
+    if (safePage > 0) nav.push({ text: t(L, "prev"), callback_data: `v:${code}:${lang || "all"}:${safePage - 1}` });
     nav.push({ text: `${safePage + 1}/${pages}`, callback_data: `v:${code}:${lang || "all"}:${safePage}` });
-    if (safePage < pages - 1) nav.push({ text: "Agla ▶️", callback_data: `v:${code}:${lang || "all"}:${safePage + 1}` });
+    if (safePage < pages - 1) nav.push({ text: t(L, "next"), callback_data: `v:${code}:${lang || "all"}:${safePage + 1}` });
     keyboard.push(nav);
   }
 
   if (langs.length > 1) {
-    const row = [{ text: `🌐 All (${ordered.length})`, callback_data: `f:${code}:all` }];
+    const row = [{ text: t(L, "all_label", { n: ordered.length }), callback_data: `f:${code}:all` }];
     for (const l of langs) row.push({ text: `${l.label} (${l.count})`, callback_data: `f:${code}:${l.code}` });
     for (let i = 0; i < row.length; i += 2) keyboard.push(row.slice(i, i + 2));
   }
 
+  const plural = view.length === 1 ? "" : (L === "hindi" ? "ें" : "s");
   const text = [
     `🔍 <b>${esc(query)}</b>`,
-    `📁 ${view.length} file${view.length === 1 ? "" : "s"}${langLabel ? ` · ${langLabel}` : ""} · page ${safePage + 1}/${pages}`,
+    t(L, "listing_title", {
+      n: view.length,
+      plural,
+      lang: langLabel ? ` · ${langLabel}` : "",
+      page: safePage + 1,
+      pages,
+    }),
     "",
-    "Niche title pe dabao — file unlock page par milegi.",
+    t(L, "listing_hint"),
   ].join("\n");
 
   return { text, keyboard, page: safePage, pages, total: view.length };
