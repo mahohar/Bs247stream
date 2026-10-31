@@ -1,6 +1,6 @@
 import { Clock, CheckCircle2 } from "lucide-react";
 
-// Screen par dikhne wala front timer — background verify ka time kabhi nahi dikhta
+// Front-facing timer on screen — the background verify time is never shown
 export default function AdVerifyPanel({ seconds, remaining, started }) {
   if (!started) return null;
 
@@ -29,11 +29,11 @@ export default function AdVerifyPanel({ seconds, remaining, started }) {
 
       {done ? (
         <p className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
-          <CheckCircle2 className="w-3.5 h-3.5" /> Time completed — ab unlock karo
+          <CheckCircle2 className="w-3.5 h-3.5" /> Time completed — you can unlock now
         </p>
       ) : (
         <p className="mt-2.5 text-xs text-stone-600">
-          Ad page kholo aur ad par click karo — timer apne aap chal raha hai.
+          Keep the ad page open and click the ad — the timer is running on its own.
         </p>
       )}
     </div>

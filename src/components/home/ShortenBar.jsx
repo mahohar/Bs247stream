@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Link2, ArrowRight, AlertCircle } from "lucide-react";
 
-// Bot ka unlock link paste karke seedha unlock page kholta hai
+// Paste the bot's unlock link to open the unlock page directly
 export default function ShortenBar({ botUsername = "" }) {
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
@@ -12,7 +12,7 @@ export default function ShortenBar({ botUsername = "" }) {
     e.preventDefault();
     setError("");
     const raw = value.trim();
-    if (!raw) { setError("Pehle bot se mila unlock link paste karo."); return; }
+    if (!raw) { setError("Paste the unlock link you received from the bot."); return; }
 
     let token = "";
     try {
@@ -23,11 +23,11 @@ export default function ShortenBar({ botUsername = "" }) {
         token = m ? m[1] : "";
       }
     } catch (err) {
-      // bare token bhi chalega
+      // a bare token works too
       if (/^[A-Za-z0-9-]{16,}$/.test(raw)) token = raw;
     }
 
-    if (!token) { setError("Ye valid unlock link nahi lagta. Bot ka poora link paste karo."); return; }
+    if (!token) { setError("This does not look like a valid unlock link. Paste the full link from the bot."); return; }
     navigate(`/unlock?token=${encodeURIComponent(token)}`);
   };
 
@@ -42,7 +42,7 @@ export default function ShortenBar({ botUsername = "" }) {
           <input
             value={value}
             onChange={(e) => { setValue(e.target.value); setError(""); }}
-            placeholder="Bot se mila unlock link yahan paste karo…"
+            placeholder="Paste the unlock link from the bot here…"
             className="w-full bg-transparent text-[15px] text-stone-900 placeholder:text-stone-400 outline-none py-2.5"
           />
         </div>
@@ -50,7 +50,7 @@ export default function ShortenBar({ botUsername = "" }) {
           type="submit"
           className="inline-flex items-center justify-center gap-1.5 bg-stone-900 hover:bg-stone-800 text-stone-50 text-sm font-semibold rounded-xl px-6 py-3 transition-colors"
         >
-          Unlock karo <ArrowRight className="w-4 h-4" />
+          Unlock <ArrowRight className="w-4 h-4" />
         </button>
       </form>
 
@@ -62,14 +62,14 @@ export default function ShortenBar({ botUsername = "" }) {
         <p className="mt-2.5 text-xs text-stone-500">
           {botUsername ? (
             <>
-              Link nahi hai?{" "}
+              No link yet?{" "}
               <a href={`https://t.me/${botUsername}`} target="_blank" rel="noopener noreferrer" className="text-stone-900 underline underline-offset-2">
                 @{botUsername}
               </a>{" "}
-              par file search karo — bot khud link bhej dega.
+              search for the file — the bot will send you the link.
             </>
           ) : (
-            "Link nahi hai? Telegram bot par file search karo — bot khud link bhej dega."
+            "No link yet? Search for the file on the Telegram bot — it will send you the link."
           )}
         </p>
       )}

@@ -11,14 +11,14 @@ export default function TgWatch() {
   const token = new URLSearchParams(window.location.search).get("t") || "";
 
   useEffect(() => {
-    if (!token) { setError("Link adhura hai."); return; }
+    if (!token) { setError("The link is incomplete."); return; }
     base44.functions.invoke("streamLink", { action: "resolve", token })
       .then((res) => {
         const d = res.data || {};
         if (d.error) setError(d.error);
         else setData(d);
       })
-      .catch(() => setError("File info load nahi hui."));
+      .catch(() => setError("Could not load the file info."));
   }, [token]);
 
   const copy = async (value, key) => {
@@ -34,8 +34,8 @@ export default function TgWatch() {
       <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-6">
         <div className="text-center space-y-3">
           <AlertTriangle className="w-7 h-7 mx-auto text-amber-400" />
-          <p className="text-sm text-slate-400">{error || "Link galat hai."}</p>
-          <Link to="/" className="text-sm text-sky-400 hover:underline">Home par wapas jao</Link>
+          <p className="text-sm text-slate-400">{error || "This link is invalid."}</p>
+          <Link to="/" className="text-sm text-sky-400 hover:underline">Back to Home</Link>
         </div>
       </div>
     );
@@ -62,14 +62,14 @@ export default function TgWatch() {
 
         <h1 className="text-base sm:text-xl font-semibold leading-snug break-words">{data.file_name || "File"}</h1>
         <p className="mt-1 text-[11px] text-slate-500">
-          {data.expired ? "Link expire ho gaya — bot se naya link lo." : "Link 7 din tak valid hai"}
+          {data.expired ? "This link has expired — get a new one from the bot." : "This link is valid for 7 days"}
         </p>
 
         {notReady ? (
           <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3">
             <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0 text-amber-400" />
             <p className="text-xs text-amber-200/80">
-              Streaming bridge abhi connect nahi hai. Admin panel me Bridge URL aur key set karke Test chalao — uske baad ye link chalega.
+              The streaming bridge is not connected yet. Set the Bridge URL and key in the admin panel and run Test — this link will work after that.
             </p>
           </div>
         ) : data.is_video ? (
@@ -85,7 +85,7 @@ export default function TgWatch() {
         ) : (
           <div className="mt-4 flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 px-4 py-5">
             <Film className="w-5 h-5 text-sky-400 shrink-0" />
-            <p className="text-sm text-slate-400">Ye file video nahi hai — direct download se lo.</p>
+            <p className="text-sm text-slate-400">This file is not a video — use the download button.</p>
           </div>
         )}
 
@@ -100,18 +100,19 @@ export default function TgWatch() {
             onClick={() => copy(data.stream_url, "stream")}
             className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 py-3 text-sm text-slate-300 hover:border-slate-500"
           >
-            <Copy className="w-4 h-4" /> {copied === "stream" ? "Copy ho gaya" : "Stream link copy"}
+            <Copy className="w-4 h-4" /> {copied === "stream" ? "Copied" : "Copy stream link"}
           </button>
           <button
             onClick={() => copy(data.download_url, "download")}
             className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 py-3 text-sm text-slate-300 hover:border-slate-500"
           >
-            <Copy className="w-4 h-4" /> {copied === "download" ? "Copy ho gaya" : "Download link copy"}
+            <Copy className="w-4 h-4" /> {copied === "download" ? "Copied" : "Copy download link"}
           </button>
         </div>
 
         <p className="mt-4 text-[11px] leading-relaxed text-slate-500">
-          Stream player browser ka hi hai — MP4/WebM files direct chalengi. MKV ho to browser me audio/video support kam hota hai, aise me Download use karo.
+          Playback happens in your own browser — MP4/WebM files play directly. Browser support for MKV is
+          limited, so use Download for those files.
         </p>
       </div>
 

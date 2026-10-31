@@ -20,7 +20,7 @@ export default function StreamPlayer({ src, title, loading, onReload }) {
       {!loading && (
         <button
           onClick={onReload}
-          aria-label="Player reload karo"
+          aria-label="Reload player"
           className="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-slate-950/80 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center backdrop-blur"
         >
           <RotateCw className="w-4 h-4" />

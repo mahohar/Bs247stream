@@ -25,7 +25,7 @@ export default function SiteFooter({ variant = "light" }) {
               <Sparkles className="w-4 h-4" /> TeleFilter
             </p>
             <p className={`mt-1.5 text-xs ${muted}`}>
-              Ek hi bot, do front-ends. Jo pasand ho wahi se kholo.
+              One bot, two front-ends. Open whichever you prefer.
             </p>
           </div>
 

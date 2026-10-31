@@ -1,6 +1,6 @@
 // Telegram Desktop chat export (JSON) parser.
 // Export me messages[].file = "video_files/xyz.mp4", messages[].text = caption,
-// aur channel ki raw id hoti hai — usko -100 prefix se API chat_id banate hain.
+// and the channel's raw id — we prefix it with -100 to build the API chat_id.
 
 const MEDIA_TYPES = new Set([
   "video_file",

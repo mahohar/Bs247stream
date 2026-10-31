@@ -33,7 +33,7 @@ export default function FileCard({ item, busy, onUnlock }) {
       >
         {busy ? (
           <>
-            <Loader2 className="w-3.5 h-3.5 animate-spin" /> <span className="hidden sm:inline">Kholte…</span>
+            <Loader2 className="w-3.5 h-3.5 animate-spin" /> <span className="hidden sm:inline">Opening…</span>
           </>
         ) : (
           <>

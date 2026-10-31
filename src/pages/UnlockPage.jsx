@@ -29,21 +29,21 @@ export default function UnlockPage() {
   const [stageError, setStageError] = useState("");
   const retryRef = useRef(null);
 
-  // idle → running (pehla click) → failed (verify detect nahi hua) → retry (dobara click)
+  // idle → running (first click) → failed (not detected) → retry (second click)
   const [phase, setPhase] = useState({ 1: "idle", 2: "idle" });
   const [noteOpen, setNoteOpen] = useState(false);
 
   const [banners, setBanners] = useState({});
 
   useEffect(() => {
-    if (!token) { setError("Unlock link missing hai."); setLoading(false); return; }
+    if (!token) { setError("The unlock link is missing."); setLoading(false); return; }
     (async () => {
       try {
         const res = await base44.functions.invoke("unlockCheck", { token });
         const d = res.data || {};
-        if (d.error === "invalid_token") setError("Ye unlock link galat hai.");
-        else if (d.expired) setError("Ye link expire ho gaya hai. Bot me dobara search karo.");
-        else if (d.error) setError("Link check nahi ho paya. Dobara try karo.");
+        if (d.error === "invalid_token") setError("This unlock link is invalid.");
+        else if (d.expired) setError("This link has expired. Please search again in the bot.");
+        else if (d.error) setError("Could not check the link. Please try again.");
         else {
           setData(d);
           setStarted1(!!d.stage1_started);
@@ -54,7 +54,7 @@ export default function UnlockPage() {
           setClicks2(d.stage2_clicks || []);
         }
       } catch (e) {
-        setError("Link check nahi ho paya. Dobara try karo.");
+        setError("Could not check the link. Please try again.");
       }
       setLoading(false);
     })();
@@ -90,7 +90,7 @@ export default function UnlockPage() {
     const current = phase[stage] || "idle";
     const seconds = stage === 1 ? data.stage1_visible || 15 : data.stage2_visible || 15;
     if (current === "failed" || current === "retry") {
-      // Pehli koshish verify nahi hui — dobara click par note dikhao aur timer phir se chalao
+      // First attempt did not verify — show the note on the second click and restart the timer
       setPhase((p) => ({ ...p, [stage]: "retry" }));
       setNoteOpen(true);
       if (stage === 1) setRemaining1(seconds);
@@ -115,8 +115,8 @@ export default function UnlockPage() {
   const complete = async (stage) => {
     const stageLinks = (stage === 1 ? data.stage1_links : data.stage2_links) || [];
     if (stageLinks.length > 0 && (phase[stage] || "idle") !== "retry") {
-      // Pehla click sirf ad kholta hai — verify fail hi dikhata hai
-      setStageError("Detect nahi kar paya — unlock nahi hua. Upar wala sponsor link dobara click karo.");
+      // The first click only opens the ad — verification always fails there
+      setStageError("Not detected — still locked. Click the sponsor link above again.");
       return;
     }
     setCompleting(true);
@@ -125,7 +125,7 @@ export default function UnlockPage() {
       const res = await base44.functions.invoke("unlockComplete", { token, stage });
       const d = res.data || {};
       if (d.error === "wait") {
-        // Background verify chupchap chalta rehta hai — user ko seconds nahi dikhte
+        // Background verification keeps running quietly — no seconds are shown to the user
         setWaiting(true);
         setCompleting(false);
         if (retryRef.current) clearTimeout(retryRef.current);
@@ -134,13 +134,13 @@ export default function UnlockPage() {
       }
       setWaiting(false);
       if (d.error === "links_pending") {
-        setStageError("Pehle saare sponsor links kholo.");
+        setStageError("Please open all sponsor links first.");
       } else if (d.error === "open_ad") {
-        setStageError("Pehle sponsor link kholo — timer usi se shuru hota hai.");
+        setStageError("Open the sponsor link first — the timer starts from it.");
       } else if (d.error === "expired") {
-        setError("Ye link expire ho gaya hai. Bot me dobara search karo.");
+        setError("This link has expired. Please search again in the bot.");
       } else if (d.error) {
-        setStageError("Unlock nahi ho paya. Dobara try karo.");
+        setStageError("Unlock failed. Please try again.");
       } else if (stage === 1) {
         setData((prev) => ({ ...prev, stage: 1 }));
         setStarted2(false);
@@ -150,14 +150,14 @@ export default function UnlockPage() {
       }
     } catch (e) {
       setWaiting(false);
-      setStageError("Unlock nahi ho paya. Dobara try karo.");
+      setStageError("Unlock failed. Please try again.");
     }
     setCompleting(false);
   };
 
   useEffect(() => () => { if (retryRef.current) clearTimeout(retryRef.current); }, []);
 
-  // Pehle click ke 15s baad "detect nahi hua" dikhta hai; dobara click ke baad hi verify hota hai
+  // After the first click's 15s the user sees "not detected"; only the second click verifies
   useEffect(() => {
     if (!data || data.unlocked) return;
     const stageNo = Number(data.stage) || 0;
@@ -199,7 +199,7 @@ export default function UnlockPage() {
         {loading && (
           <div className="flex flex-col items-center py-20 text-stone-500">
             <Loader2 className="w-7 h-7 animate-spin text-stone-900" />
-            <p className="mt-4 text-sm">Link check ho raha hai…</p>
+            <p className="mt-4 text-sm">Checking the link…</p>
           </div>
         )}
 
@@ -208,7 +208,7 @@ export default function UnlockPage() {
             <XCircle className="w-9 h-9 text-rose-600 mx-auto mb-3" />
             <p className="text-sm text-stone-700">{error}</p>
             <Link to="/" className="mt-5 inline-block text-sm font-medium text-stone-900 underline underline-offset-2">
-              Home par wapas jao
+              Back to Home
             </Link>
           </div>
         )}
@@ -222,7 +222,7 @@ export default function UnlockPage() {
               </div>
               <div className="min-w-0">
                 <div className="text-[10px] uppercase tracking-[0.18em] text-stone-500">
-                  {isMovie ? (data.movie_type === "tv" ? "Series" : "Movie") : "Aapki file"}
+                  {isMovie ? (data.movie_type === "tv" ? "Series" : "Movie") : "Your file"}
                 </div>
                 <div className="truncate text-sm sm:text-base font-semibold text-stone-900">{data.file_name}</div>
               </div>
@@ -249,7 +249,7 @@ export default function UnlockPage() {
             ) : stage === 0 ? (
               <StageCard
                 step={1}
-                title="Pehla sponsor link kholo"
+                title="Open the first sponsor link"
                 links={data.stage1_links || []}
                 seconds={data.stage1_visible || 15}
                 remaining={remaining1}
@@ -269,7 +269,7 @@ export default function UnlockPage() {
             ) : (
               <StageCard
                 step={2}
-                title="Dusra sponsor link kholo"
+                title="Open the second sponsor link"
                 links={data.stage2_links || []}
                 seconds={data.stage2_visible || 15}
                 remaining={remaining2}
@@ -290,7 +290,7 @@ export default function UnlockPage() {
 
             <div className="flex items-start gap-2 rounded-xl bg-stone-100 px-4 py-3 text-[11px] leading-relaxed text-stone-600">
               <Lock className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-              Timer complete hona ad click ka proof nahi hai — unlock sirf server par verify hota hai.
+              Completing the timer is not proof of an ad click — the unlock is verified on the server only.
             </div>
           </div>
         )}
@@ -299,25 +299,25 @@ export default function UnlockPage() {
       <Dialog open={noteOpen} onOpenChange={setNoteOpen}>
         <DialogContent className="max-w-md rounded-2xl">
           <DialogHeader>
-            <DialogTitle className="text-base font-semibold">Ad page par thoda wait karo</DialogTitle>
+            <DialogTitle className="text-base font-semibold">Wait a while on the ad page</DialogTitle>
             <DialogDescription className="text-sm leading-relaxed text-stone-600">
-              Sponsor link button par click karke ad kholo, phir ad page par kuch der wait karo — verify
-              automatically ho jayega. Kuch der baad yahan wapas aakar check karo, unlock khud ho jayega.
+              Click the sponsor link button to open the ad, then wait a while on the ad page — verification
+              happens automatically. Come back a little later and check; it will unlock on its own.
             </DialogDescription>
           </DialogHeader>
           <div className="rounded-xl bg-stone-100 px-3.5 py-3 text-xs leading-relaxed text-stone-700">
-            1. Neeche wala sponsor link button click karo
+            1. Click the sponsor link button below
             <br />
-            2. Ad page par kuch der ruko — verify background me chalta rehta hai
+            2. Stay on the ad page for a while — verification keeps running in the background
             <br />
-            3. Wapas aakar dekho, unlock automatically complete ho jayega
+            3. Come back and check — the unlock completes automatically
           </div>
           <DialogFooter>
             <Button
               onClick={() => setNoteOpen(false)}
               className="w-full rounded-xl bg-stone-900 text-stone-50 hover:bg-stone-800"
             >
-              Samajh gaya
+              Got it
             </Button>
           </DialogFooter>
         </DialogContent>

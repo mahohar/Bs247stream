@@ -39,7 +39,7 @@ export default function Files() {
       .then((res) => {
         if (cancelled) return;
         const d = res.data || {};
-        if (d.error) setError("Search nahi chala. Thodi der baad try karo.");
+        if (d.error) setError("Search failed. Please try again in a moment.");
         else setData({
           items: d.items || [],
           total: d.total || 0,
@@ -49,7 +49,7 @@ export default function Files() {
           langs: d.langs || [],
         });
       })
-      .catch(() => { if (!cancelled) setError("Search nahi chala. Thodi der baad try karo."); })
+      .catch(() => { if (!cancelled) setError("Search failed. Please try again in a moment."); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [query, pageNo, lang]);
@@ -73,9 +73,9 @@ export default function Files() {
       const res = await base44.functions.invoke("fileUnlock", { file_index_id: item.id });
       const d = res.data || {};
       if (d.token) navigate(`/unlock?token=${d.token}`);
-      else setError(d.error === "not_configured" ? "Bot setup adhura hai — admin se poochho." : "Unlock link nahi bana. Dobara try karo.");
+      else setError(d.error === "not_configured" ? "Bot setup is incomplete — please ask the admin." : "Could not create the unlock link. Please try again.");
     } catch (e) {
-      setError("Unlock link nahi bana. Dobara try karo.");
+      setError("Could not create the unlock link. Please try again.");
     }
     setBusyId("");
   };
@@ -107,13 +107,13 @@ export default function Files() {
             Site search
           </span>
           <h1 className="mt-4 text-[1.9rem] leading-[1.12] sm:text-[2.6rem] sm:leading-[1.08] font-semibold tracking-tight">
-            File dhoondo,
+            Find a file,
             <br />
-            <span className="text-stone-400">do ads ke baad unlock.</span>
+            <span className="text-stone-400">unlock it after two ads.</span>
           </h1>
           <p className="mt-3 text-[15px] text-stone-600 max-w-xl leading-relaxed">
-            Bot me jo files index hui hain wahi yahan search hoti hain. Unlock ke baad file seedha
-            Telegram bot me milti hai.
+            Only the files indexed in the bot can be searched here. After unlocking, the file arrives
+            directly in the Telegram bot.
           </p>
 
           <form onSubmit={submit} className="relative mt-6">
@@ -121,7 +121,7 @@ export default function Files() {
             <input
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="Movie, series ya document ka naam likho…"
+              placeholder="Type a movie, series or document name…"
               className="w-full rounded-full border border-stone-300 bg-white pl-11 pr-24 sm:pr-28 py-3.5 text-sm placeholder:text-stone-400 focus:outline-none focus:border-stone-900 transition-colors"
             />
             <button
@@ -173,20 +173,20 @@ export default function Files() {
           ) : !query.trim() ? (
             <div className="rounded-2xl border border-dashed border-stone-300 py-16 text-center">
               <FolderOpen className="w-8 h-8 text-stone-400 mx-auto mb-3" />
-              <p className="text-sm text-stone-600">Upar search box me naam likho.</p>
-              <p className="mt-1 text-xs text-stone-400">Example: movie name, series name, PDF ka naam.</p>
+              <p className="text-sm text-stone-600">Type a name in the search box above.</p>
+              <p className="mt-1 text-xs text-stone-400">Example: movie name, series name, PDF name.</p>
             </div>
           ) : data.items.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-stone-300 py-16 text-center">
-              <p className="text-sm text-stone-700">"{query}" ke liye kuch nahi mila.</p>
-              <p className="mt-1 text-xs text-stone-500">Spelling check karo ya chhota naam likho.</p>
+              <p className="text-sm text-stone-700">No results for "{query}".</p>
+              <p className="mt-1 text-xs text-stone-500">Check the spelling or try a shorter name.</p>
             </div>
           ) : (
             <>
               <div className="flex items-center justify-between gap-3 mb-3">
                 <p className="text-sm text-stone-600">
                   <span className="font-semibold text-stone-900">{data.total}</span> result{data.total === 1 ? "" : "s"}
-                  {lang !== "all" && " is language me"}
+                  {lang !== "all" && " in this language"}
                 </p>
                 <p className="text-xs text-stone-400">Page {data.page} / {data.pages}</p>
               </div>
@@ -204,7 +204,7 @@ export default function Files() {
                     disabled={data.page <= 1}
                     className="inline-flex items-center gap-1 rounded-full border border-stone-300 px-3.5 py-2 text-xs font-medium text-stone-700 hover:border-stone-900 disabled:opacity-40 transition-colors"
                   >
-                    <ChevronLeft className="w-3.5 h-3.5" /> Pichla
+                    <ChevronLeft className="w-3.5 h-3.5" /> Previous
                   </button>
                   <span className="px-2 text-xs text-stone-500">{data.page} / {data.pages}</span>
                   <button
@@ -212,7 +212,7 @@ export default function Files() {
                     disabled={data.page >= data.pages}
                     className="inline-flex items-center gap-1 rounded-full border border-stone-300 px-3.5 py-2 text-xs font-medium text-stone-700 hover:border-stone-900 disabled:opacity-40 transition-colors"
                   >
-                    Agla <ChevronRight className="w-3.5 h-3.5" />
+                    Next <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
               )}

@@ -1,5 +1,5 @@
-// Player providers — har server TMDB ID se URL banata hai.
-// Inme koi file host nahi hoti; playback third-party player karta hai.
+// Player providers — each server builds its URL from the TMDB ID.
+// None of them host files; playback is done by a third-party player.
 
 export const SERVER_CATEGORIES = ["Premium", "Multi", "Embed", "Direct", "Backup"];
 

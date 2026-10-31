@@ -11,20 +11,20 @@ const STAGES = [
   {
     icon: MousePointerClick,
     step: "Stage 1",
-    title: "Pehla ad kholo",
-    text: "Sponsor link naye tab me khulta hai. Wapas aakar timer complete karo — agla stage turant khul jaata hai.",
+    title: "Open the first ad",
+    text: "The sponsor link opens in a new tab. Come back and let the timer finish — the next stage opens right away.",
   },
   {
     icon: Timer,
     step: "Stage 2",
-    title: "Dusra ad kholo",
-    text: "Yahan bhi same process — ad kholo, timer khatam hone par Unlock button active ho jata hai.",
+    title: "Open the second ad",
+    text: "Same process here — open the ad, and the Unlock button becomes active once the timer ends.",
   },
   {
     icon: Lock,
     step: "Final",
-    title: "File / movie milegi",
-    text: "Dono stages ke baad bot file bhej deta hai, ya movie player khul jaata hai.",
+    title: "Get your file or movie",
+    text: "After both stages the bot sends the file, or the movie player opens.",
   },
 ];
 
@@ -74,7 +74,7 @@ export default function Home() {
               Blog
             </a>
             <a href="#how" className="hidden sm:inline-flex px-3 py-2 rounded-full text-stone-600 hover:text-stone-900 hover:bg-stone-200/70 transition-colors">
-              Kaise kaam karta hai
+              How it works
             </a>
             <a
               href={botHref}
@@ -94,13 +94,13 @@ export default function Home() {
               Link unlock gateway
             </span>
             <h1 className="mt-5 text-[2.1rem] leading-[1.08] sm:text-5xl sm:leading-[1.05] font-semibold tracking-tight">
-              Ek link paste karo.
+              Paste a link.
               <br />
-              <span className="text-stone-400">Do ads ke baad file unlock.</span>
+              <span className="text-stone-400">Unlock the file after two ads.</span>
             </h1>
             <p className="mt-4 text-[15px] sm:text-base text-stone-600 max-w-xl leading-relaxed">
-              Telegram bot se search karo, bot jo link bhejta hai wo yahan paste karo — do chhote
-              sponsor steps complete karne par file ya movie turant milti hai.
+              Search on the Telegram bot and paste the link it gives you here — complete two short
+              sponsor steps and your file or movie unlocks instantly.
             </p>
           </div>
 
@@ -125,11 +125,11 @@ export default function Home() {
           <div className="flex items-end justify-between gap-4 mb-5">
             <div>
               <h2 className="text-xl sm:text-2xl font-semibold tracking-tight">Latest posts</h2>
-              <p className="text-sm text-stone-500 mt-1">Guides, updates aur unlock tips.</p>
+              <p className="text-sm text-stone-500 mt-1">Guides, updates and unlock tips.</p>
             </div>
             {posts.length > 0 && (
               <Link to="/blog" className="text-sm font-medium text-stone-900 hover:underline underline-offset-2">
-                Sab dekho
+                View all
               </Link>
             )}
           </div>
@@ -142,7 +142,7 @@ export default function Home() {
             </div>
           ) : list.length === 0 ? (
             <p className="rounded-2xl border border-dashed border-stone-300 py-12 text-center text-sm text-stone-500">
-              Abhi koi post publish nahi hui — admin panel se add karo.
+              No posts published yet — add one from the admin panel.
             </p>
           ) : (
             <div className="grid sm:grid-cols-2 gap-4">
@@ -157,8 +157,8 @@ export default function Home() {
 
         {/* Stage explainer */}
         <section id="how" className="pb-14 sm:pb-16 scroll-mt-6">
-          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight mb-1">Unlock do stage me hota hai</h2>
-          <p className="text-sm text-stone-600 mb-6">Har stage par ek sponsor link aur ek timer.</p>
+          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight mb-1">The unlock has two stages</h2>
+          <p className="text-sm text-stone-600 mb-6">One sponsor link and one timer per stage.</p>
           <div className="grid sm:grid-cols-3 gap-4">
             {STAGES.map((s) => (
               <div key={s.step} className="bg-white border border-stone-300 rounded-2xl p-5">
@@ -174,7 +174,7 @@ export default function Home() {
             ))}
           </div>
           <p className="mt-4 text-xs text-stone-500">
-            Note: timer complete hona ad click ki guarantee nahi — timer sirf agla step kholta hai.
+            Note: finishing the timer is not proof of an ad click — the timer only opens the next step.
           </p>
         </section>
 
@@ -182,10 +182,10 @@ export default function Home() {
         <section id="bot" className="pb-14 sm:pb-16 scroll-mt-6">
           <div className="bg-stone-900 text-stone-100 rounded-3xl p-7 sm:p-10 flex flex-col sm:flex-row sm:items-center gap-6 justify-between">
             <div className="max-w-md">
-              <h2 className="text-xl sm:text-2xl font-semibold tracking-tight">Bot par file search karo</h2>
+              <h2 className="text-xl sm:text-2xl font-semibold tracking-tight">Search for files on the bot</h2>
               <p className="mt-2 text-sm text-stone-400 leading-relaxed">
-                Movie, series ya document — naam likho aur unlock link turant pao. Movies sirf bot ke
-                /imdb aur search flow se unlock hoti hain.
+                Movie, series or document — type the name and get the unlock link instantly. Movies unlock
+                only through the bot's /imdb and search flow.
               </p>
             </div>
             <a
@@ -194,7 +194,7 @@ export default function Home() {
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 bg-stone-50 text-stone-900 font-semibold rounded-full px-6 py-3 hover:bg-white transition-colors shrink-0"
             >
-              Telegram bot kholo <ArrowRight className="w-4 h-4" />
+              Open Telegram bot <ArrowRight className="w-4 h-4" />
             </a>
           </div>
         </section>

@@ -25,7 +25,7 @@ export default function Stream() {
     setError("");
     getHome()
       .then(setHome)
-      .catch((e) => setError(e.code === "not_configured" ? "TMDB key set nahi hai — admin se add karwao." : e.message))
+      .catch((e) => setError(e.code === "not_configured" ? "TMDB key is not configured — ask the admin to add it." : e.message))
       .finally(() => setLoading(false));
   }, []);
 
@@ -44,7 +44,7 @@ export default function Stream() {
       })
       .catch((e) => {
         if (cancelled) return;
-        setError(e.code === "not_configured" ? "TMDB key set nahi hai — admin se add karwao." : e.message);
+        setError(e.code === "not_configured" ? "TMDB key is not configured — ask the admin to add it." : e.message);
       })
       .finally(() => { if (!cancelled) setSearching(false); });
     return () => { cancelled = true; };
@@ -82,7 +82,7 @@ export default function Stream() {
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Movie ya series ka naam likho…"
+            placeholder="Type a movie or series name…"
             className="w-full bg-slate-900/80 border border-slate-800 rounded-2xl pl-11 pr-24 py-3.5 text-sm placeholder:text-slate-500 focus:outline-none focus:border-sky-500/60"
           />
           <button
@@ -103,10 +103,10 @@ export default function Stream() {
         {query ? (
           <section className="space-y-4">
             <h1 className="text-lg font-semibold">
-              "{query}" ke results {results ? `· ${results.length}` : ""}
+              Results for "{query}" {results ? `· ${results.length}` : ""}
             </h1>
             {searching ? (
-              <div className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="w-4 h-4 animate-spin" /> Search ho raha hai…</div>
+              <div className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="w-4 h-4 animate-spin" /> Searching…</div>
             ) : results && results.length > 0 ? (
               <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
                 {results.map((item) => (
@@ -114,7 +114,7 @@ export default function Stream() {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-slate-500">Kuch nahi mila. Spelling check karke dobara try karo.</p>
+              <p className="text-sm text-slate-500">No results. Check the spelling and try again.</p>
             )}
           </section>
         ) : loading ? (
@@ -140,7 +140,7 @@ export default function Stream() {
                     to={`/stream/${hero.media_type === "tv" ? "tv" : "movie"}/${hero.id}`}
                     className="mt-5 inline-flex items-center gap-2 bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white text-sm font-semibold rounded-xl px-5 py-2.5"
                   >
-                    <Play className="w-4 h-4 fill-white" /> Play karo
+                    <Play className="w-4 h-4 fill-white" /> Play now
                   </Link>
                 </div>
               </section>
@@ -153,8 +153,8 @@ export default function Stream() {
             <MediaRow title="Upcoming" items={home?.upcoming} />
 
             <p className="text-[11px] text-slate-600 leading-relaxed">
-              Ye page TMDB se sirf movie/series ki jaankari dikhata hai. Playback third-party players se hota hai —
-              app koi video file host nahi karta. Kisi server par ads ya error aaye to dusra server try karo.
+              This page only shows movie and series information from TMDB. Playback happens on third-party
+              players — this app does not host any video file. If a server shows ads or errors, try another server.
             </p>
           </div>
         )}

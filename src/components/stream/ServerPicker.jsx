@@ -6,7 +6,7 @@ export default function ServerPicker({ category, onCategory, active, onActive })
 
   return (
     <section className="space-y-3">
-      <h2 className="text-base font-semibold">Server chuno</h2>
+      <h2 className="text-base font-semibold">Choose a server</h2>
 
       <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:thin]">
         {SERVER_CATEGORIES.map((c) => {

@@ -44,9 +44,9 @@ export default function BlogPost() {
       <div className="min-h-screen bg-stone-50 flex items-center justify-center px-6">
         <div className="text-center">
           <XCircle className="w-9 h-9 text-stone-400 mx-auto mb-3" />
-          <p className="text-sm text-stone-700">Ye post nahi mili.</p>
+          <p className="text-sm text-stone-700">This post was not found.</p>
           <Link to="/blog" className="mt-4 inline-block text-sm font-medium text-stone-900 underline underline-offset-2">
-            Saare posts dekho
+            View all posts
           </Link>
         </div>
       </div>
@@ -95,15 +95,15 @@ export default function BlogPost() {
         {bottom && <div className="mt-8"><BannerSlot banner={bottom} /></div>}
 
         <div className="mt-10 rounded-2xl border border-stone-300 bg-white p-5">
-          <h2 className="text-sm font-semibold">File unlock karni hai?</h2>
+          <h2 className="text-sm font-semibold">Need to unlock a file?</h2>
           <p className="mt-1 text-sm text-stone-600">
-            Bot se link lo, phir home par paste karke do sponsor steps complete karo.
+            Get the link from the bot, then paste it on the home page and complete the two sponsor steps.
           </p>
           <Link
             to="/"
             className="mt-4 inline-flex items-center justify-center rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-semibold text-stone-50 hover:bg-stone-800 transition-colors"
           >
-            Unlock page kholo
+            Open the unlock page
           </Link>
         </div>
       </div>

@@ -30,7 +30,7 @@ export default function StreamWatch() {
     setError("");
     getDetails(isTv ? "tv" : "movie", id)
       .then(setDetails)
-      .catch((e) => setError(e.code === "not_configured" ? "TMDB key set nahi hai." : e.message));
+      .catch((e) => setError(e.code === "not_configured" ? "TMDB key is not configured." : e.message));
   }, [type, id, isTv]);
 
   useEffect(() => {
@@ -58,7 +58,7 @@ export default function StreamWatch() {
       <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-6">
         <div className="text-center space-y-3">
           <p className="text-sm text-rose-300">{error}</p>
-          <Link to="/stream" className="text-sm text-sky-400 hover:underline">Stream page par wapas jao</Link>
+          <Link to="/stream" className="text-sm text-sky-400 hover:underline">Back to Stream</Link>
         </div>
       </div>
     );
@@ -110,8 +110,9 @@ export default function StreamWatch() {
         <div className="mt-3 flex items-start gap-2 text-[11px] text-slate-500 border border-slate-800 rounded-xl px-3.5 py-3">
           <Info className="w-3.5 h-3.5 mt-0.5 shrink-0 text-sky-400" />
           <p>
-            Abhi <b className="text-slate-300">{server?.n}</b> chal raha hai. Server na chale ya ads zyada aayein to
-            neeche se dusra server ya category chuno. Players third-party hain — app video host nahi karta.
+            Currently playing on <b className="text-slate-300">{server?.n}</b>. If a server does not load
+            or shows too many ads, pick another server or category below. Players are third-party — this
+            app does not host any video.
           </p>
         </div>
 
@@ -162,12 +163,12 @@ export default function StreamWatch() {
             </section>
           )}
 
-          <MediaRow title="Aapko ye bhi pasand aayega" items={details?.recommendations} />
+          <MediaRow title="You may also like" items={details?.recommendations} />
         </div>
 
         {!details && !error && (
           <div className="flex items-center gap-2 text-sm text-slate-500 mt-6">
-            <Loader2 className="w-4 h-4 animate-spin" /> Details load ho rahi hain…
+            <Loader2 className="w-4 h-4 animate-spin" /> Loading details…
           </div>
         )}
       </div>

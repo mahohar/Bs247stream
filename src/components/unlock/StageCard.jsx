@@ -42,7 +42,7 @@ export default function StageCard({
           }`}
         >
           <Clock className="w-3.5 h-3.5" />
-          {failed ? "Verify nahi hua" : started ? (timerDone ? "Time completed" : fmt(remaining)) : `${seconds}s`}
+          {failed ? "Not verified" : started ? (timerDone ? "Time completed" : fmt(remaining)) : `${seconds}s`}
         </span>
       </div>
 
@@ -74,9 +74,9 @@ export default function StageCard({
                     <CheckCircle2 className="w-4 h-4" /> Opened
                   </span>
                 ) : failed ? (
-                  <span className="shrink-0 text-xs font-medium text-rose-700">Dobara click karo</span>
+                  <span className="shrink-0 text-xs font-medium text-rose-700">Click again</span>
                 ) : clicked ? (
-                  <span className="shrink-0 text-xs text-amber-700">Verify pending</span>
+                  <span className="shrink-0 text-xs text-amber-700">Verification pending</span>
                 ) : (
                   <span className="shrink-0 text-xs text-stone-500">Open ad</span>
                 )}
@@ -85,23 +85,24 @@ export default function StageCard({
           })}
         </div>
       ) : (
-        <p className="mt-4 text-sm text-stone-500">Is stage me koi sponsor link nahi — sirf timer chalega.</p>
+        <p className="mt-4 text-sm text-stone-500">No sponsor link in this stage — only the timer runs.</p>
       )}
 
       {links.length > 0 && (
         <p className="mt-3 text-xs leading-relaxed text-stone-600">
-          Link kholne ke baad ad page par <b>kuch der wait</b> karo — verify automatically hota hai, phir yahan wapas aakar dekho.
+          After opening the link, wait <b>a while on the ad page</b> — verification happens automatically,
+          then come back here and check.
         </p>
       )}
 
       {failed ? (
         <div className="mt-4 rounded-xl border border-rose-300 bg-rose-50 p-4">
           <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-rose-700">
-            <XCircle className="w-4 h-4" /> Detect nahi kar paya — unlock nahi hua
+            <XCircle className="w-4 h-4" /> Not detected — still locked
           </p>
           <p className="mt-1.5 text-xs leading-relaxed text-rose-700/90">
-            Timer pura ho gaya par verify detect nahi hua. Upar wala sponsor link button <b>dobara click karo</b>,
-            ad page par kuch der ruko — verify khud ho jayega.
+            The timer finished but verification was not detected. <b>Click the sponsor link button above
+            again</b> and wait a while on the ad page — it will verify on its own.
           </p>
         </div>
       ) : (
@@ -121,7 +122,7 @@ export default function StageCard({
         }`}
       >
         {completing || waiting ? (
-          <><Loader2 className="w-4 h-4 animate-spin" /> Verify ho raha hai…</>
+          <><Loader2 className="w-4 h-4 animate-spin" /> Verifying…</>
         ) : step === 1 ? (
           <><ArrowRight className="w-4 h-4" /> Unlock now — Stage 2</>
         ) : (
@@ -130,7 +131,7 @@ export default function StageCard({
       </button>
 
       {!failed && !retrying && links.length > 0 && (
-        <p className="mt-2 text-center text-[11px] text-stone-500">Verify pehle click par nahi hota — dusre click ke baad hota hai.</p>
+        <p className="mt-2 text-center text-[11px] text-stone-500">Verification does not happen on the first click — only after the second one.</p>
       )}
 
       {error && <p className="mt-2.5 text-center text-xs text-rose-700">{error}</p>}

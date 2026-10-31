@@ -28,7 +28,7 @@ export default function UnlockResult({ data, token }) {
     <div className="rounded-2xl border border-stone-300 bg-white p-5 sm:p-6 space-y-4">
       <div className="flex items-center justify-center gap-2 text-emerald-700">
         <CheckCircle2 className="w-5 h-5" />
-        <span className="font-semibold text-sm">Dono stages complete — unlock ho gaya</span>
+        <span className="font-semibold text-sm">Both stages complete — unlocked</span>
       </div>
 
       {isMovie ? (
@@ -51,7 +51,7 @@ export default function UnlockResult({ data, token }) {
                     onClick={() => setShowDirect(false)}
                     className="flex items-center justify-center gap-1.5 rounded-lg border border-stone-300 py-2.5 text-xs text-stone-600 hover:text-stone-900 hover:border-stone-400 transition-colors"
                   >
-                    <X className="w-3.5 h-3.5" /> Player band karo
+                    <X className="w-3.5 h-3.5" /> Close player
                   </button>
                   <a
                     href={data.direct_play_url}
@@ -59,7 +59,7 @@ export default function UnlockResult({ data, token }) {
                     rel="noopener noreferrer"
                     className="flex items-center justify-center gap-1.5 rounded-lg bg-stone-900 py-2.5 text-xs font-medium text-stone-50 hover:bg-stone-800 transition-colors"
                   >
-                    <Play className="w-3.5 h-3.5" /> Direct URL kholo
+                    <Play className="w-3.5 h-3.5" /> Open direct URL
                   </a>
                 </div>
               </div>
@@ -68,7 +68,7 @@ export default function UnlockResult({ data, token }) {
                 onClick={() => setShowDirect(true)}
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-stone-900 py-3.5 text-sm font-semibold text-stone-50 hover:bg-stone-800 transition-colors"
               >
-                <Play className="w-4 h-4" /> Direct Play — player kholo
+                <Play className="w-4 h-4" /> Direct Play — open player
               </button>
             )
           )}
@@ -82,10 +82,10 @@ export default function UnlockResult({ data, token }) {
                   : "bg-stone-900 text-stone-50 hover:bg-stone-800"
               }`}
             >
-              <Film className="w-4 h-4" /> Movie player kholo
+              <Film className="w-4 h-4" /> Open movie player
             </Link>
           ) : !data.direct_play_url ? (
-            <p className="text-center text-sm text-stone-500">Movie link available nahi hai — bot se dobara try karo.</p>
+            <p className="text-center text-sm text-stone-500">Movie link is not available — please try again from the bot.</p>
           ) : null}
         </div>
       ) : showPlayer && data.play_url ? (
@@ -98,7 +98,7 @@ export default function UnlockResult({ data, token }) {
             )}
           </div>
           <button onClick={() => setShowPlayer(false)} className="flex w-full items-center justify-center gap-1.5 py-1 text-xs text-stone-500 hover:text-stone-900">
-            <X className="w-3.5 h-3.5" /> Player band karo
+            <X className="w-3.5 h-3.5" /> Close player
           </button>
         </div>
       ) : (
@@ -112,8 +112,8 @@ export default function UnlockResult({ data, token }) {
                 <Play className="w-4 h-4 text-stone-50" />
               </span>
               <span className="min-w-0">
-                <span className="block text-sm font-semibold text-stone-900">Yahin play karein</span>
-                <span className="block text-[11px] text-stone-500">Site player me dekho</span>
+                <span className="block text-sm font-semibold text-stone-900">Play here</span>
+                <span className="block text-[11px] text-stone-500">Watch in the site player</span>
               </span>
             </button>
           )}
@@ -128,8 +128,8 @@ export default function UnlockResult({ data, token }) {
                   <Send className="w-4 h-4 text-stone-900" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-stone-900">Telegram par bhejein</span>
-                  <span className="block text-[11px] text-stone-500">Bot chat me file receive karo</span>
+                  <span className="block text-sm font-semibold text-stone-900">Send on Telegram</span>
+                  <span className="block text-[11px] text-stone-500">Receive the file in the bot chat</span>
                 </span>
               </a>
               <div className="grid grid-cols-2 gap-2">
@@ -137,7 +137,7 @@ export default function UnlockResult({ data, token }) {
                   onClick={copyLink}
                   className="flex items-center justify-center gap-1.5 rounded-lg border border-stone-300 py-2.5 text-xs text-stone-600 hover:text-stone-900 hover:border-stone-400 transition-colors"
                 >
-                  <Copy className="w-3.5 h-3.5" /> {copied ? "Copy ho gaya" : "Link copy"}
+                  <Copy className="w-3.5 h-3.5" /> {copied ? "Copied" : "Copy link"}
                 </button>
                 <a
                   href={botLink}
@@ -150,7 +150,7 @@ export default function UnlockResult({ data, token }) {
               </div>
             </>
           ) : (
-            <p className="text-center text-sm text-stone-500">Bot ka username set nahi hai — admin se setup karwao.</p>
+            <p className="text-center text-sm text-stone-500">The bot username is not set — ask the admin to finish the setup.</p>
           )}
         </div>
       )}

@@ -35,8 +35,8 @@ export default function Blog() {
           <span className="text-sm font-semibold tracking-tight">TeleFilter Blog</span>
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Saare posts</h1>
-        <p className="mt-1.5 text-sm text-stone-600">Guides, updates aur unlock tips.</p>
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">All posts</h1>
+        <p className="mt-1.5 text-sm text-stone-600">Guides, updates and unlock tips.</p>
 
         <div className="mt-6 mb-8"><BannerSlot banner={banner} /></div>
 
@@ -44,7 +44,7 @@ export default function Blog() {
           <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-stone-900" /></div>
         ) : posts.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-stone-300 py-14 text-center text-sm text-stone-500">
-            Abhi koi post publish nahi hui.
+            No posts published yet.
           </p>
         ) : (
           <div className="grid sm:grid-cols-2 gap-4">
