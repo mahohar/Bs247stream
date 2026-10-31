@@ -1,6 +1,7 @@
 import { Loader2, Play, AlertCircle } from 'lucide-react';
 import TeraBoxVideo from '@/components/terabox/TeraBoxVideo';
 import TeraBoxControls from '@/components/terabox/TeraBoxControls';
+import { TERA_PROVIDER_COUNT } from '@/lib/teraboxLink';
 
 export default function TeraBoxPanel({ link, player }) {
   const loading = player.phase === 'resolving' || player.phase === 'cooldown';
@@ -13,7 +14,7 @@ export default function TeraBoxPanel({ link, player }) {
       ) : (
         <>
           <div className="mb-4 flex flex-wrap items-center gap-2 text-xs">
-            {[0, 1, 2, 3].map((provider) => <span key={provider} className={`rounded-full border px-3 py-1.5 ${provider === player.provider ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-muted-foreground'}`}>API {provider + 1}</span>)}
+            {Array.from({ length: TERA_PROVIDER_COUNT }, (_, index) => index).map((provider) => <span key={provider} className={`rounded-full border px-3 py-1.5 ${provider === player.provider ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-muted-foreground'}`}>API {provider + 1}</span>)}
             {player.cycle > 1 && <span className="text-muted-foreground">Cycle {player.cycle}</span>}
           </div>
           {player.files.length > 1 && <label className="mb-4 block text-sm">Video<select value={player.selectedName} onChange={(event) => player.select(event.target.value)} className="mt-2 w-full rounded-xl border border-input bg-card p-3 text-base">{player.files.map((file) => <option key={file.name} value={file.name}>{file.name}</option>)}</select></label>}

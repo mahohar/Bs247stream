@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { teraboxLink } from '@/lib/teraboxLink';
+import { teraboxLink, TERA_PROVIDER_COUNT } from '@/lib/teraboxLink';
 
 const EMPTY = { phase: 'idle', provider: 0, cycle: 1, files: [], selectedName: '', message: '' };
 
@@ -38,11 +38,11 @@ export default function useTeraBox(link) {
       if (c.stopped) return;
       clearTimeout(c.timer);
       const generation = ++c.generation;
-      const wrapped = c.provider === 3;
-      const provider = (c.provider + 1) % 4;
+      const wrapped = c.provider === TERA_PROVIDER_COUNT - 1;
+      const provider = (c.provider + 1) % TERA_PROVIDER_COUNT;
       const cycle = c.cycle + (wrapped ? 1 : 0);
       c.busy = true;
-      setState((previous) => ({ ...previous, files: [], phase: wrapped ? 'cooldown' : 'resolving', message: wrapped ? 'All four sources failed. Retrying from API 1 in 15 seconds…' : `Source unavailable. Switching to API ${provider + 1}…` }));
+      setState((previous) => ({ ...previous, files: [], phase: wrapped ? 'cooldown' : 'resolving', message: wrapped ? `All ${TERA_PROVIDER_COUNT} sources failed. Retrying from API 1 in 15 seconds…` : `Source unavailable. Switching to API ${provider + 1}…` }));
       c.timer = setTimeout(() => attempt(provider, cycle, generation), wrapped ? 15000 : 750);
     };
     c.retry = () => {

@@ -1,3 +1,5 @@
+export const TERA_PROVIDER_COUNT = 5;
+
 export function teraboxLink(value) {
   let url;
   try {

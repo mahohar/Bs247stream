@@ -1,9 +1,10 @@
 const SHARE_HOSTS = ['terabox.com', '1024terabox.com', 'teraboxapp.com', 'teraboxlink.com', 'teraboxshare.com', 'terasharelink.com', '1024tera.com', 'freeterabox.com', 'dubox.com', '4funbox.com', 'mirrobox.com', 'nephobox.com'];
 export const TERA_PROVIDERS = [
-  'https://terabox-api-free.bollywoodfry01.workers.dev/',
-  'https://terabox-api-free2.bollywoodfry01.workers.dev/',
-  'https://terabox-api-free3.bollywoodfry01.workers.dev/',
-  'https://teraboxapipaid.bollywoodfry01.workers.dev/',
+  { url: 'https://terabox-api-free.bollywoodfry01.workers.dev/', param: 'url' },
+  { url: 'https://terabox-api-free2.bollywoodfry01.workers.dev/', param: 'url' },
+  { url: 'https://terabox-api-free3.bollywoodfry01.workers.dev/', param: 'url' },
+  { url: 'https://teraboxapipaid.bollywoodfry01.workers.dev/', param: 'url' },
+  { url: 'https://tbox-abf.pages.dev/', param: 'link' },
 ];
 
 export function parseShareLink(value) {

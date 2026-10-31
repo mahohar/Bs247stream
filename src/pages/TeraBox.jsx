@@ -23,7 +23,7 @@ export default function TeraBox() {
         <section className="pt-10 sm:pt-14">
           <span className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground"><Film className="h-3.5 w-3.5" /> TeraBox Player</span>
           <h1 className="mt-4 font-heading text-3xl font-semibold tracking-tight sm:text-4xl">Your link. Your player.</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">Play your TeraBox video here and share it as a TeleFilter player link. If a source fails, we try API 1 → 2 → 3 → 4, then start again.</p>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">Play your TeraBox video here and share it as a TeleFilter player link. If a source fails, we try API 1 → 2 → 3 → 4 → 5, then start again.</p>
           <TeraBoxForm initialLink={link} onSubmit={submit} />
         </section>
         <TeraBoxPanel link={link} player={player} />

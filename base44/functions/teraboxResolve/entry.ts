@@ -11,8 +11,9 @@ export default async function(req) {
   }
   const headers = { 'Cache-Control': 'no-store' };
   try {
-    const endpoint = new URL(TERA_PROVIDERS[provider]);
-    endpoint.searchParams.set('url', link);
+    const source = TERA_PROVIDERS[provider];
+    const endpoint = new URL(source.url);
+    endpoint.searchParams.set(source.param, link);
     const response = await fetch(endpoint, { signal: AbortSignal.timeout(18000), redirect: 'manual', headers: { Accept: 'application/json' } });
     if (!response.ok) return Response.json({ ok: false, provider, error: 'This source is unavailable.' }, { headers });
     const text = await response.text();
