@@ -5,6 +5,7 @@ import { base44 } from "@/api/base44Client";
 import ShortenBar from "@/components/home/ShortenBar";
 import BannerSlot from "@/components/home/BannerSlot";
 import PostCard from "@/components/home/PostCard";
+import SiteFooter from "@/components/SiteFooter";
 
 const STAGES = [
   {
@@ -198,14 +199,9 @@ export default function Home() {
           </div>
         </section>
 
-        <footer className="border-t border-stone-200 py-7 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
-          <span>TeleFilter · Unlock gateway + blog</span>
-          <div className="flex items-center gap-4">
-            <Link to="/blog" className="hover:text-stone-900 transition-colors">Blog</Link>
-            <Link to="/admin" className="hover:text-stone-900 transition-colors">Admin</Link>
-          </div>
-        </footer>
       </div>
+
+      <SiteFooter />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import ReactMarkdown from "react-markdown";
 import { base44 } from "@/api/base44Client";
 import BannerSlot from "@/components/home/BannerSlot";
 import { Image } from "@/components/ui/image";
+import SiteFooter from "@/components/SiteFooter";
 
 export default function BlogPost() {
   const { slug } = useParams();
@@ -106,6 +107,8 @@ export default function BlogPost() {
           </Link>
         </div>
       </div>
+
+      <SiteFooter />
     </div>
   );
 }

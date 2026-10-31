@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Link } from "react-router-dom";
 import { Loader2, Download, ArrowLeft, Film, AlertTriangle, Copy } from "lucide-react";
+import SiteFooter from "@/components/SiteFooter";
 
 export default function TgWatch() {
   const [data, setData] = useState(null);
@@ -113,6 +114,8 @@ export default function TgWatch() {
           Stream player browser ka hi hai — MP4/WebM files direct chalengi. MKV ho to browser me audio/video support kam hota hai, aise me Download use karo.
         </p>
       </div>
+
+      <SiteFooter variant="dark" />
     </div>
   );
 }

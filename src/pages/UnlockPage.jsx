@@ -5,6 +5,7 @@ import { Loader2, XCircle, FileVideo, Film, Lock, ShieldCheck } from "lucide-rea
 import StageCard from "@/components/unlock/StageCard";
 import UnlockResult from "@/components/unlock/UnlockResult";
 import BannerSlot from "@/components/home/BannerSlot";
+import SiteFooter from "@/components/SiteFooter";
 
 export default function UnlockPage() {
   const [params] = useSearchParams();
@@ -255,6 +256,8 @@ export default function UnlockPage() {
           </div>
         )}
       </div>
+
+      <SiteFooter />
     </div>
   );
 }

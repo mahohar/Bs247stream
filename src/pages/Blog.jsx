@@ -4,6 +4,7 @@ import { Loader2, ArrowLeft } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import PostCard from "@/components/home/PostCard";
 import BannerSlot from "@/components/home/BannerSlot";
+import SiteFooter from "@/components/SiteFooter";
 
 export default function Blog() {
   const [posts, setPosts] = useState([]);
@@ -51,6 +52,8 @@ export default function Blog() {
           </div>
         )}
       </div>
+
+      <SiteFooter />
     </div>
   );
 }

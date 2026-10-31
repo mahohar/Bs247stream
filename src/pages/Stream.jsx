@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Search, Loader2, Play, ArrowLeft, Film, Info, Star } from "lucide-react";
+import { Search, Loader2, Play, Film, Info, Star } from "lucide-react";
 import { getHome, searchMedia, img } from "@/lib/tmdbClient";
 import MediaRow from "@/components/stream/MediaRow";
 import MediaCard from "@/components/stream/MediaCard";
+import SiteFooter from "@/components/SiteFooter";
 
 export default function Stream() {
   const [params, setParams] = useSearchParams();
@@ -72,9 +73,6 @@ export default function Stream() {
               <Film className="w-4 h-4 text-white" />
             </div>
             <span className="font-semibold tracking-tight">Stream</span>
-          </Link>
-          <Link to="/" className="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-400 hover:text-white transition-colors">
-            <ArrowLeft className="w-4 h-4" /> Bot page
           </Link>
         </nav>
 
@@ -161,6 +159,8 @@ export default function Stream() {
           </div>
         )}
       </div>
+
+      <SiteFooter variant="dark" />
     </div>
   );
 }

@@ -7,6 +7,7 @@ import StreamPlayer from "@/components/stream/StreamPlayer";
 import ServerPicker from "@/components/stream/ServerPicker";
 import EpisodePicker from "@/components/stream/EpisodePicker";
 import MediaRow from "@/components/stream/MediaRow";
+import SiteFooter from "@/components/SiteFooter";
 
 export default function StreamWatch() {
   const { type, id } = useParams();
@@ -170,6 +171,8 @@ export default function StreamWatch() {
           </div>
         )}
       </div>
+
+      <SiteFooter variant="dark" />
     </div>
   );
 }

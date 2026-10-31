@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Search, Loader2, Sparkles, Send, ChevronLeft, ChevronRight, Info, FolderOpen } from "lucide-react";
 import FileCard from "@/components/files/FileCard";
+import SiteFooter from "@/components/SiteFooter";
 
 const EMPTY = { items: [], total: 0, all_total: 0, page: 1, pages: 1, langs: [] };
 
@@ -90,12 +91,6 @@ export default function Files() {
             <span className="font-semibold tracking-tight text-[15px]">TeleFilter</span>
           </Link>
           <nav className="flex items-center gap-1.5 sm:gap-2 text-sm">
-            <Link to="/stream" className="px-3 py-2 rounded-full text-stone-600 hover:text-stone-900 hover:bg-stone-200/70 transition-colors">
-              Stream
-            </Link>
-            <Link to="/blog" className="hidden sm:inline-flex px-3 py-2 rounded-full text-stone-600 hover:text-stone-900 hover:bg-stone-200/70 transition-colors">
-              Blog
-            </Link>
             <a
               href={botUsername ? `https://t.me/${botUsername}` : "/"}
               target={botUsername ? "_blank" : undefined}
@@ -225,6 +220,8 @@ export default function Files() {
           )}
         </section>
       </div>
+
+      <SiteFooter />
     </div>
   );
 }
