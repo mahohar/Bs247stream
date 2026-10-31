@@ -12,14 +12,15 @@ function normalizeItem(raw) {
   const link = clean(raw.link || raw.url || raw.terabox_link || raw.terabox_url);
   const thumbnail = clean(raw.thumbnail_url || raw.thumbnail || raw.thumb || raw.poster || raw.image);
   const size = clean(raw.size || raw.file_size);
-  if (!title || !link) return null;
+  if (!link) return null;
   if (!/^https?:\/\//i.test(link)) return null;
+  const finalTitle = title || link.split('/').filter(Boolean).pop() || link;
   return {
-    title: title.slice(0, 300),
+    title: finalTitle.slice(0, 300),
     link: link.slice(0, 500),
     thumbnail_url: thumbnail.slice(0, 500),
     size: size.slice(0, 60),
-    search_key: title.toLowerCase().slice(0, 300),
+    search_key: finalTitle.toLowerCase().slice(0, 300),
   };
 }
 

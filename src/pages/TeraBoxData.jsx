@@ -113,7 +113,7 @@ export default function TeraBoxData() {
           ) : items.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-border py-16 text-center">
               <p className="text-sm text-muted-foreground">
-                {term ? "No title matched this search." : "No data yet. Import your JSON from the admin panel."}
+                {term ? "No title matched this search." : "No data yet. Import your link list (CSV / TXT) from the admin panel."}
               </p>
             </div>
           ) : (

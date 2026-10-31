@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Upload, Loader2, CheckCircle2, AlertTriangle, Download, FileJson, Database } from "lucide-react";
 import { parseTeraBoxFile } from "@/lib/teraboxData";
+import { enrichRows } from "@/lib/teraboxMeta";
 
 const BATCH = 300;
 
@@ -23,6 +24,7 @@ export default function AdminTeraBox() {
   const [total, setTotal] = useState(null);
   const [importing, setImporting] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [phase, setPhase] = useState("");
   const [result, setResult] = useState(null);
 
   const refreshTotal = () => {
@@ -44,7 +46,7 @@ export default function AdminTeraBox() {
     try {
       const parsed = parseTeraBoxFile(await file.text(), file.name);
       setRows(parsed);
-      if (!parsed.length) setResult({ error: "File me koi valid title + link nahi mila." });
+      if (!parsed.length) setResult({ error: "File me koi valid TeraBox link nahi mila." });
     } catch {
       setRows([]);
       setResult({ error: "File parse nahi hui — CSV ya JSON check karo." });
@@ -60,21 +62,34 @@ export default function AdminTeraBox() {
     let duplicate = 0;
     let skipped = 0;
     try {
-      for (let i = 0; i < rows.length; i += BATCH) {
-        const batch = rows.slice(i, i + BATCH);
+      let prepared = rows;
+      const missing = rows.filter((r) => !r.title || !r.thumbnail_url).length;
+      if (missing) {
+        setPhase(`Title aur thumbnail la rahe hain (0/${missing})…`);
+        prepared = await enrichRows(rows, (done, total) => {
+          setPhase(`Title aur thumbnail la rahe hain (${done}/${total})…`);
+          setProgress(Math.round((done / total) * 70));
+        });
+        setRows(prepared);
+      }
+
+      setPhase("Records save ho rahe hain…");
+      for (let i = 0; i < prepared.length; i += BATCH) {
+        const batch = prepared.slice(i, i + BATCH);
         const res = await base44.functions.invoke("teraboxImport", { items: batch });
         const data = res.data || {};
         if (data.error) throw new Error(data.error);
         inserted += data.inserted || 0;
         duplicate += data.duplicate || 0;
         skipped += data.skipped || 0;
-        setProgress(Math.round(((i + batch.length) / rows.length) * 100));
+        setProgress(Math.round(((i + batch.length) / prepared.length) * 100));
       }
-      setResult({ inserted, duplicate, skipped, total: rows.length });
+      setResult({ inserted, duplicate, skipped, total: prepared.length });
       refreshTotal();
     } catch (e) {
       setResult({ error: e?.response?.data?.error || e.message || "Import fail hua." });
     }
+    setPhase("");
     setImporting(false);
   };
 
@@ -100,11 +115,9 @@ export default function AdminTeraBox() {
           </span>
         </div>
         <p className="text-sm text-slate-400 leading-relaxed">
-          CSV ya JSON upload karo — har row me <span className="text-sky-300 font-mono text-xs">title</span> aur{" "}
-          <span className="text-sky-300 font-mono text-xs">link</span> zaroori hai. Optional columns:{" "}
-          <span className="text-sky-300 font-mono text-xs">thumbnail_url</span>,{" "}
-          <span className="text-sky-300 font-mono text-xs">size</span>. Header ke bina bhi chalega (title,link order).
-          Duplicate links (same TeraBox URL) skip ho jate hain.
+          Sirf TeraBox links wali CSV/TXT bhi chalegi (ek line = ek URL, title ki zaroorat nahi) — import ke waqt
+          title aur thumbnail automatic TeraBox page se aa jate hain. Title/link/thumbnail_url/size columns wali CSV
+          ya JSON bhi support hai. Duplicate links (same TeraBox URL) skip ho jate hain.
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <label className="inline-flex items-center gap-2 bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-sm font-medium rounded-xl px-4 py-2.5 cursor-pointer">
@@ -140,7 +153,7 @@ export default function AdminTeraBox() {
           <div className="space-y-1.5">
             {rows.slice(0, 5).map((r, i) => (
               <div key={i} className="text-[11px] font-mono text-slate-400 bg-slate-950/60 border border-slate-800 rounded-lg px-3 py-2 truncate">
-                {r.title}
+                {r.title || r.link}
               </div>
             ))}
             {rows.length > 5 && <p className="text-[11px] text-slate-600">+{rows.length - 5} aur records…</p>}
@@ -151,7 +164,7 @@ export default function AdminTeraBox() {
               <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
                 <div className="h-full bg-sky-400 transition-all" style={{ width: `${progress}%` }} />
               </div>
-              <p className="text-[11px] text-slate-500">{progress}% complete</p>
+              <p className="text-[11px] text-slate-500">{phase ? `${phase} ` : ""}{progress}% complete</p>
             </div>
           )}
 

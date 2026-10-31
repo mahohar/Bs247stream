@@ -1,4 +1,5 @@
 const FIELDS = ["title", "link", "thumbnail_url", "size"];
+const LINK_RE = /https?:\/\/[^\s,;"'<>]+/i;
 
 const ALIASES = {
   name: "title",
@@ -39,15 +40,22 @@ function splitCsvLine(line, delimiter) {
   return out.map((cell) => cell.trim());
 }
 
+function columnsFor(cells) {
+  if (cells.length <= 1) return ["link"];
+  if (cells.length === 2) return ["title", "link"];
+  if (cells.length === 3) return ["title", "link", "thumbnail_url"];
+  return FIELDS;
+}
+
 export function parseCsvText(text) {
   const lines = text.split(/\r?\n/).filter((line) => line.trim());
   if (!lines.length) return [];
   const delimiter = lines[0].includes("\t") && !lines[0].includes(",") ? "\t" : ",";
   const header = splitCsvLine(lines[0], delimiter).map((cell) => cell.toLowerCase());
   const hasHeader = header.some((cell) => cell === "title" || cell === "link" || cell === "url" || cell === "name");
-  const columns = hasHeader ? header : FIELDS;
   return (hasHeader ? lines.slice(1) : lines).map((line) => {
     const cells = splitCsvLine(line, delimiter);
+    const columns = hasHeader ? header : columnsFor(cells);
     const row = {};
     columns.forEach((column, index) => {
       row[column] = cells[index];
@@ -69,17 +77,29 @@ export function normalizeRows(rows) {
     .map((row) => {
       const mapped = {};
       Object.entries(row || {}).forEach(([key, value]) => {
-        const name = ALIASES[key.toLowerCase().trim()] || key.toLowerCase().trim();
-        mapped[name] = value;
+        const name = ALIASES[String(key).toLowerCase().trim()] || String(key).toLowerCase().trim();
+        mapped[name] = value == null ? "" : String(value).trim();
       });
+
+      let link = mapped.link || "";
+      if (!/^https?:\/\//i.test(link)) {
+        const found = Object.values(mapped)
+          .map((value) => String(value || "").match(LINK_RE))
+          .find(Boolean);
+        link = found ? found[0] : "";
+      }
+
+      const rawTitle = mapped.title || "";
+      const title = rawTitle && !LINK_RE.test(rawTitle) ? rawTitle : "";
+
       return {
-        title: String(mapped.title || "").trim(),
-        link: String(mapped.link || "").trim(),
-        thumbnail_url: String(mapped.thumbnail_url || "").trim(),
-        size: String(mapped.size || "").trim(),
+        title,
+        link,
+        thumbnail_url: /^https?:\/\//i.test(mapped.thumbnail_url) ? mapped.thumbnail_url : "",
+        size: mapped.size || "",
       };
     })
-    .filter((row) => row.title && /^https?:\/\//i.test(row.link));
+    .filter((row) => /^https?:\/\//i.test(row.link));
 }
 
 export function parseTeraBoxFile(text, fileName = "") {
