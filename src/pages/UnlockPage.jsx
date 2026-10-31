@@ -52,6 +52,11 @@ export default function UnlockPage() {
           setRemaining2(d.stage2_visible_remaining != null ? d.stage2_visible_remaining : d.stage2_visible || 15);
           setClicks1(d.stage1_clicks || []);
           setClicks2(d.stage2_clicks || []);
+          // Confirm visit ho chuki hai to background verify resume karo
+          setPhase({
+            1: d.stage1_confirm ? "retry" : "idle",
+            2: d.stage2_confirm ? "retry" : "idle",
+          });
         }
       } catch (e) {
         setError("Could not check the link. Please try again.");
@@ -90,11 +95,9 @@ export default function UnlockPage() {
     const current = phase[stage] || "idle";
     const seconds = stage === 1 ? data.stage1_visible || 15 : data.stage2_visible || 15;
     if (current === "failed" || current === "retry") {
-      // First attempt did not verify — show the note on the second click and restart the timer
+      // Confirm visit — iske baad background timer chalta hai, user ko sirf verifying loading dikhta hai
       setPhase((p) => ({ ...p, [stage]: "retry" }));
       setNoteOpen(true);
-      if (stage === 1) setRemaining1(seconds);
-      else setRemaining2(seconds);
     } else {
       setPhase((p) => ({ ...p, [stage]: "running" }));
     }
@@ -137,6 +140,8 @@ export default function UnlockPage() {
         setStageError("Please open all sponsor links first.");
       } else if (d.error === "open_ad") {
         setStageError("Open the sponsor link first — the timer starts from it.");
+      } else if (d.error === "confirm_pending") {
+        setStageError(`Stage ${stage} needs the confirmation visit — open the sponsor link once more.`);
       } else if (d.error === "expired") {
         setError("This link has expired. Please search again in the bot.");
       } else if (d.error) {

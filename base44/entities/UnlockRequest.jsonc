@@ -72,6 +72,14 @@
       "type": "string",
       "title": "Stage 2 Started At"
     },
+    "stage1_verify_at": {
+      "type": "string",
+      "title": "Stage 1 Confirm Visit At"
+    },
+    "stage2_verify_at": {
+      "type": "string",
+      "title": "Stage 2 Confirm Visit At"
+    },
     "stage1_clicks": {
       "type": "array",
       "items": {

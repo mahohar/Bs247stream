@@ -109,6 +109,8 @@ export default async function(req) {
       stage2_visible_remaining: visibleRemaining(ur.stage2_at, cfg.stage2_visible),
       stage1_started: s1.started,
       stage2_started: s2.started,
+      stage1_confirm: !!ur.stage1_verify_at,
+      stage2_confirm: !!ur.stage2_verify_at,
       stage1_clicks: clicksOf(ur.stage1_clicks),
       stage2_clicks: clicksOf(ur.stage2_clicks),
       bot_username: settings.bot_username || "",

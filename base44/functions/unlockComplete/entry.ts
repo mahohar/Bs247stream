@@ -34,6 +34,7 @@ export default async function(req) {
     const links = requested === 1 ? cfg.stage1_links : cfg.stage2_links;
     const seconds = requested === 1 ? cfg.stage1_seconds : cfg.stage2_seconds;
     const startedAt = requested === 1 ? ur.stage1_at : ur.stage2_at;
+    const verifyAt = requested === 1 ? ur.stage1_verify_at : ur.stage2_verify_at;
     const clicked = clicksOf(requested === 1 ? ur.stage1_clicks : ur.stage2_clicks);
 
     if (links.length) {
@@ -46,7 +47,12 @@ export default async function(req) {
       }
     }
 
-    const timer = stageTimer(startedAt, seconds, ur.created_date);
+    // Confirm (doosri) visit ke baad hi background timer shuru hota hai
+    if (links.length && !verifyAt) {
+      return Response.json({ error: 'confirm_pending' }, { status: 400 });
+    }
+
+    const timer = stageTimer(verifyAt || startedAt, seconds, ur.created_date);
     if (timer.remaining > 0) {
       // Background verify abhi chal raha hai — remaining seconds client ko nahi bhejte
       return Response.json({ error: 'wait' }, { status: 400 });

@@ -24,19 +24,30 @@ export default async function(req) {
 
     const field = stage === 1 ? 'stage1_clicks' : 'stage2_clicks';
     const atField = stage === 1 ? 'stage1_at' : 'stage2_at';
+    const verifyField = stage === 1 ? 'stage1_verify_at' : 'stage2_verify_at';
     const clicked = clicksOf(ur[field]);
+    const alreadyVisited = clicked.includes(index);
     const patch = {};
-    if (!clicked.includes(index)) {
+    if (!alreadyVisited) {
       clicked.push(index);
       patch[field] = clicked;
     }
     if (!ur[atField]) patch[atField] = new Date().toISOString();
 
+    // Doosri (confirm) visit — background verify timer isi waqt se count hota hai
+    if (alreadyVisited && !ur[verifyField]) patch[verifyField] = new Date().toISOString();
+
     if (Object.keys(patch).length) {
       await base44.asServiceRole.entities.UnlockRequest.update(ur.id, patch);
     }
 
-    return Response.json({ ok: true, stage, clicks: clicked, started: true });
+    return Response.json({
+      ok: true,
+      stage,
+      clicks: clicked,
+      started: true,
+      confirmed: !!(ur[verifyField] || patch[verifyField]),
+    });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

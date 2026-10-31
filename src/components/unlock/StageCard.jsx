@@ -134,6 +134,10 @@ export default function StageCard({
         <p className="mt-2 text-center text-[11px] text-stone-500">The button activates after the second sponsor visit of this stage.</p>
       )}
 
+      {waiting && (
+        <p className="mt-2 text-center text-[11px] text-stone-500">Verifying — this takes a few seconds. Keep this page open.</p>
+      )}
+
       {error && <p className="mt-2.5 text-center text-xs text-rose-700">{error}</p>}
     </div>
   );
