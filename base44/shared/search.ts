@@ -2,6 +2,17 @@ import { normalizeFileName } from './telegram.ts';
 
 const EXT_RE = /\.[a-z0-9]{1,5}$/i;
 
+// Clone/shared database: har bot default me poore index (saare bots ki files) par search karta hai.
+// Agar bot ka shared_index off kiya ho to sirf apni files par.
+export function searchScope(settings: any) {
+  return settings && settings.shared_index === false ? String(settings.id || '') : '';
+}
+
+export function countScope(settings: any) {
+  const id = searchScope(settings);
+  return id ? { settings_id: id } : {};
+}
+
 export function cleanQuery(query) {
   return String(query || '').toLowerCase().replace(EXT_RE, '').replace(/[^a-z0-9]+/g, ' ').trim();
 }
@@ -70,8 +81,11 @@ export function rankFiles(files, query) {
   const seen = new Set();
   const out = [];
   for (const f of files || []) {
-    if (!f || !f.id || seen.has(f.id)) continue;
-    seen.add(f.id);
+    if (!f || !f.id) continue;
+    // Shared database me same file kai bots ke index me ho sakti hai — ek hi dikhni chahiye
+    const key = f.chat_id && f.message_id ? `m:${f.chat_id}:${f.message_id}` : `i:${f.id}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
     const r = scoreFile(f, tokens, cleaned);
     if (r.matched < minimum) continue;
     out.push({ ...f, score: Math.round(r.score * 10) / 10, matched: r.matched });

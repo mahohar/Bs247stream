@@ -21,6 +21,25 @@ async function setWebhookFor(token, url) {
   }
 }
 
+// Clone bante waqt main bot ki ye settings copy hoti hain — token/secret kabhi copy nahi hote
+const COPY_FIELDS = [
+  'unlock_seconds',
+  'auto_delete_minutes',
+  'ad_links',
+  'join_check_required',
+  'force_channels',
+  'bot_language',
+  'welcome_message',
+  'referral_rewards',
+  'filter_enabled',
+  'clean_chat',
+  'clean_chat_minutes',
+  'channels',
+  'shared_index',
+  'shortener_enabled',
+  'shortener_site',
+];
+
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
@@ -38,7 +57,7 @@ export default async function(req) {
       return page.items;
     };
 
-    const view = (s) => ({
+    const view = (s, own, totals) => ({
       id: s.id,
       public_id: s.public_id || '',
       bot_username: s.bot_username || '',
@@ -52,15 +71,41 @@ export default async function(req) {
       ad_links: s.ad_links || [],
       join_check_required: !!s.join_check_required,
       import_key: s.import_key || '',
+      shared_index: s.shared_index !== false,
+      own_files: own,
+      total_files: totals.files,
+      terabox_total: totals.terabox,
     });
 
+    // Har clone ke saath: uski apni files, poore shared database ki files, aur TeraBox titles
+    const listPayload = async () => {
+      const items = await mine();
+      const Files = base44.asServiceRole.entities.FileIndex;
+      const own = await Promise.all(items.map((s) => Files.count({ settings_id: s.id }).catch(() => 0)));
+      const files = await Files.count({}).catch(() => 0);
+      const terabox = await base44.asServiceRole.entities.TeraBoxItem.count({}).catch(() => 0);
+      return { clones: items.map((s, i) => view(s, own[i] || 0, { files, terabox })) };
+    };
+
     if (action === 'list') {
-      return Response.json({ ok: true, clones: (await mine()).map(view) });
+      return Response.json({ ok: true, ...(await listPayload()) });
     }
 
     if (action === 'create') {
       const items = await mine();
       if (items.length >= 5) return Response.json({ error: 'Ek user max 5 clones bana sakta hai.' }, { status: 400 });
+
+      const copied = {};
+      if (body.copy_settings !== false) {
+        const mainPage = await Entity.filter({ singleton: true }, { limit: 1 });
+        const main = mainPage.items[0];
+        if (main) {
+          for (const field of COPY_FIELDS) {
+            if (main[field] !== undefined && main[field] !== null) copied[field] = main[field];
+          }
+        }
+      }
+
       const s = await Entity.create({
         singleton: false,
         public_id: crypto.randomUUID().slice(0, 8),
@@ -75,8 +120,10 @@ export default async function(req) {
         welcome_message: '',
         import_key: crypto.randomUUID(),
         webhook_set: false,
+        shared_index: true,
+        ...copied,
       });
-      return Response.json({ ok: true, clones: (await mine()).map(view), created_public_id: s.public_id });
+      return Response.json({ ok: true, created_public_id: s.public_id, ...(await listPayload()) });
     }
 
     const page = await Entity.filter(
@@ -91,7 +138,7 @@ export default async function(req) {
         try { await tgApi(clone.bot_token, 'deleteWebhook', {}); } catch (e) {}
       }
       await Entity.delete(clone.id);
-      return Response.json({ ok: true, clones: (await mine()).map(view) });
+      return Response.json({ ok: true, ...(await listPayload()) });
     }
 
     if (action === 'set_webhook') {
@@ -103,7 +150,7 @@ export default async function(req) {
         ok: true,
         webhook_set: res.ok,
         webhook_error: res.error,
-        clones: (await mine()).map(view),
+        ...(await listPayload()),
       });
     }
 
@@ -125,11 +172,12 @@ export default async function(req) {
       if (body.ad_links !== undefined) updates.ad_links = (Array.isArray(body.ad_links) ? body.ad_links : []).map(String).filter((l) => l.trim()).slice(0, 5);
       if (body.join_check_required !== undefined) updates.join_check_required = !!body.join_check_required;
       if (body.welcome_message !== undefined) updates.welcome_message = String(body.welcome_message || '').slice(0, 1000);
+      if (body.shared_index !== undefined) updates.shared_index = !!body.shared_index;
       if (Object.keys(updates).length) await Entity.update(clone.id, updates);
-      return Response.json({ ok: true, ...(webhookInfo || {}), clones: (await mine()).map(view) });
+      return Response.json({ ok: true, ...(webhookInfo || {}), ...(await listPayload()) });
     }
 
-    return Response.json({ ok: true, clones: (await mine()).map(view) });
+    return Response.json({ ok: true, ...(await listPayload()) });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

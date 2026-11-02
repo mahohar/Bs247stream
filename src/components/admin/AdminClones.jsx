@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { Loader2, Plus, Trash2, Bot, Copy, CheckCircle2, AlertTriangle, Save } from "lucide-react";
+import { Loader2, Plus, Trash2, Bot, Copy, CheckCircle2, AlertTriangle, Save, Database } from "lucide-react";
 
 const inputCls = "w-full bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-sky-500/60";
 
@@ -63,6 +63,27 @@ function CloneCard({ clone, onRefresh, onError }) {
             <Trash2 className="w-4 h-4" />
           </button>
         </div>
+      </div>
+
+      <div className="bg-slate-950/60 border border-slate-800 rounded-xl px-3 py-2.5 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="text-xs font-medium text-slate-200 flex items-center gap-1.5">
+            <Database className="w-3.5 h-3.5 text-sky-400" /> Shared database
+          </div>
+          <div className="text-[11px] text-slate-500 mt-0.5">
+            {clone.shared_index ? "Poora index + TeraBox data is clone me bhi chalta hai" : "Sirf is clone ki apni files"}
+          </div>
+          <div className="text-[11px] text-slate-600 mt-0.5">
+            {clone.own_files ?? 0} apni · {clone.total_files ?? 0} shared files · {clone.terabox_total ?? 0} TeraBox
+          </div>
+        </div>
+        <button
+          onClick={() => call({ action: "update", shared_index: !clone.shared_index })}
+          disabled={busy}
+          className={`shrink-0 text-[11px] font-semibold rounded-lg px-3 py-2 border disabled:opacity-50 ${clone.shared_index ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300" : "border-slate-700 text-slate-400"}`}
+        >
+          {clone.shared_index ? "ON" : "OFF"}
+        </button>
       </div>
 
       <div>
@@ -153,7 +174,7 @@ export default function AdminClones() {
       <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-3">
         <h2 className="font-semibold flex items-center gap-2"><Bot className="w-4 h-4 text-sky-400" /> Apna Clone Banao</h2>
         <p className="text-xs text-slate-500">
-          Apna bot token daalo — indexing, search, unlock page aur auto-delete sab aapke apne bot aur channels par chalega. Aapka data dusre bots se mix nahi hoga.
+          Clone me poora system chalta hai — indexing, search, unlock page, ads, auto-delete — aur saath hi poora database (purani + nayi files, TeraBox titles) bhi. Naya clone banate hi main bot ki settings (timer, ad links, force-join, language) copy ho jati hain; sirf bot token apna dalna hota hai.
         </p>
         <button onClick={create} disabled={creating} className="inline-flex w-full sm:w-auto items-center justify-center gap-2 bg-gradient-to-r from-sky-500 to-indigo-500 text-white font-medium rounded-xl px-5 py-2.5 text-sm disabled:opacity-50">
           {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Naya Clone
@@ -179,7 +200,7 @@ export default function AdminClones() {
       <div className="flex items-start gap-3 bg-amber-500/5 border border-amber-500/25 rounded-2xl p-5">
         <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
         <p className="text-xs text-amber-200/80 leading-relaxed">
-          Setup: BotFather se bot banao → token save karo (webhook khud set ho jayega) → bot ko apne channel me admin banao → bulk import key se files import karo. Bot channel me admin hone se hi nayi files auto-index hoti hain.
+          Setup: BotFather se bot banao → token save karo (webhook khud set ho jayega) → bot ko main channel(s) me admin banao → bulk import key se files import karo. Shared database ON hone par clone main channel ki files bhi dikhata hai, par file bhejne ke liye us channel me clone bot ka admin hona zaroori hai.
         </p>
       </div>
     </div>

@@ -5,7 +5,7 @@ import {
   shortName, isBotAdmin, sendLog, shortenUrl,
   forceJoinCheck, forceJoinPrompt, startCleanTracking, flushCleanTracking,
 } from '../../shared/telegram.ts';
-import { searchIndex, closeMatches } from '../../shared/search.ts';
+import { searchIndex, closeMatches, searchScope, countScope } from '../../shared/search.ts';
 import { orderResults, buildListing, byLanguage } from '../../shared/botSearch.ts';
 import { botLang, t } from '../../shared/i18n.ts';
 import { createStreamLink, streamUrls, appBaseUrl } from '../../shared/tglinks.ts';
@@ -163,11 +163,12 @@ async function handleCommand(base44, settings, req, msg, raw) {
   }
 
   if (cmd === "info" || cmd === "about") {
-    const files = await base44.asServiceRole.entities.FileIndex.count({ settings_id: settings.id });
+    const files = await base44.asServiceRole.entities.FileIndex.count(countScope(settings));
     const lines = [
       "ℹ️ <b>Bot Info</b>",
       `🤖 Bot: ${settings.bot_username ? "@" + settings.bot_username : "—"}`,
       `📁 Indexed files: ${files}`,
+      `🔗 Shared DB: ${settings.shared_index === false ? "OFF" : "ON"}`,
       `📢 Channels: ${(settings.channels || []).length}`,
       `⏱ Unlock timer: ${settings.unlock_seconds || 60}s`,
       `🗑 Auto-delete: ${settings.auto_delete_minutes || 30} min`,
@@ -190,7 +191,7 @@ async function handleCommand(base44, settings, req, msg, raw) {
     case "stats": {
       const Ent = base44.asServiceRole.entities;
       const [files, users, searches, unlocks, delivered, banned, pending] = await Promise.all([
-        Ent.FileIndex.count({ settings_id: settings.id }),
+        Ent.FileIndex.count(countScope(settings)),
         Ent.BotUser.count({}),
         Ent.SearchStat.count({ settings_id: settings.id }),
         Ent.UnlockRequest.count({ settings_id: settings.id, unlocked: true }),
@@ -223,7 +224,7 @@ async function handleCommand(base44, settings, req, msg, raw) {
     case "chats": {
       const chans = settings.channels || [];
       const lines = chans.map((c, i) => `${i + 1}. ${c.title || c.id}${c.username ? ` · @${c.username}` : ""}\n     \`${c.id}\``);
-      const files = await base44.asServiceRole.entities.FileIndex.count({ settings_id: settings.id });
+      const files = await base44.asServiceRole.entities.FileIndex.count(countScope(settings));
       await reply(`📢 <b>Channels (${chans.length})</b>\n\n${lines.join("\n") || "Channel add karo — bot ko channel me admin banao."}\n\n📁 Indexed files: ${files}`);
       return;
     }
@@ -431,7 +432,8 @@ async function handleSearch(base44, settings, req, msg, query) {
   }
 
   const started = Date.now();
-  const ranked = await searchIndex(base44, settings.id, query, 500);
+  const scope = searchScope(settings);
+  const ranked = await searchIndex(base44, scope, query, 500);
   const results = orderResults(ranked).slice(0, MAX_STORE);
   const duration = Date.now() - started;
 
@@ -446,7 +448,7 @@ async function handleSearch(base44, settings, req, msg, query) {
 
   if (!results.length) {
     const safeQuery = query.slice(0, 60).replace(/[<>&]/g, "");
-    const hints = await closeMatches(base44, settings.id, query, 5);
+    const hints = await closeMatches(base44, scope, query, 5);
     const tail = hints.length
       ? `\n\n${t(L, "suggestions")}\n${hints.map((n, i) => `${i + 1}. <b>${shortName(n)}</b>`).join("\n")}`
       : `\n\n${t(L, "type_tip")}`;
@@ -930,7 +932,9 @@ async function handleGetFile(base44, settings, req, msg, unlockToken) {
         await tgApi(token, "editMessageText", {
           chat_id: msg.chat.id,
           message_id: statusMsg ? statusMsg.message_id : undefined,
-          text: t(L, "file_failed"),
+          text: /not enough rights|have no rights|chat not found|CHAT_WRITE_FORBIDDEN|Forbidden/i.test(String(e && e.message))
+            ? t(L, "file_no_access")
+            : t(L, "file_failed"),
         });
       } catch (e2) {}
       return;

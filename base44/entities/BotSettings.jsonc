@@ -137,6 +137,11 @@
       "type": "boolean",
       "title": "Auto Filter Enabled"
     },
+    "shared_index": {
+      "type": "boolean",
+      "title": "Shared Database (search all bots' files)",
+      "default": true
+    },
     "referral_rewards": {
       "type": "integer",
       "title": "Free Unlocks per Referral"

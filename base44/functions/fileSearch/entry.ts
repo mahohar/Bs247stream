@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { getSettings } from '../../shared/telegram.ts';
-import { searchIndex } from '../../shared/search.ts';
+import { searchIndex, searchScope } from '../../shared/search.ts';
 import { languageOptions, byLanguage } from '../../shared/botSearch.ts';
 
 const PAGE_SIZE = 20;
@@ -16,7 +16,7 @@ export default async function(req) {
     }
 
     const settings = await getSettings(base44);
-    const results = await searchIndex(base44, settings ? settings.id : "", query, 200);
+    const results = await searchIndex(base44, searchScope(settings), query, 200);
     const lang = String(body.lang || 'all');
     const view = byLanguage(results, lang);
     const pages = Math.max(1, Math.ceil(view.length / PAGE_SIZE));
