@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Loader2, Plus, Trash2, Bot, Copy, CheckCircle2, AlertTriangle, Save, Database } from "lucide-react";
+import CloneChannels from "@/components/admin/CloneChannels";
 
 const inputCls = "w-full bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-sky-500/60";
 
@@ -95,6 +96,8 @@ function CloneCard({ clone, onRefresh, onError }) {
           className={inputCls}
         />
       </div>
+
+      <CloneChannels clone={clone} />
 
       <div className="grid grid-cols-2 gap-3">
         <div>
@@ -200,7 +203,7 @@ export default function AdminClones() {
       <div className="flex items-start gap-3 bg-amber-500/5 border border-amber-500/25 rounded-2xl p-5">
         <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
         <p className="text-xs text-amber-200/80 leading-relaxed">
-          Setup: BotFather se bot banao → token save karo (webhook khud set ho jayega) → bot ko main channel(s) me admin banao → bulk import key se files import karo. Shared database ON hone par clone main channel ki files bhi dikhata hai, par file bhejne ke liye us channel me clone bot ka admin hona zaroori hai.
+          Setup sirf token se: BotFather se bot banao → token save karo (webhook khud set ho jata hai, main bot ki settings aur poora index bhi copy ho jata hai) → search turant poore database par chalta hai. Telegram file bhejne ke liye clone bot ko channel me admin banana padta hai (Telegram ka rule) — panel me "Bot ko channel me add karo" se ek tap me ho jata hai. Jis channel me add nahi hai, waha bhi file bridge se stream/download link bankar milti hai, aur TeraBox titles bina kisi access ke player me khulte hain.
         </p>
       </div>
     </div>

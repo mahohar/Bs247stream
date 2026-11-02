@@ -9,8 +9,26 @@ import { searchIndex, closeMatches, searchScope, countScope } from '../../shared
 import { orderResults, buildListing, byLanguage } from '../../shared/botSearch.ts';
 import { botLang, t } from '../../shared/i18n.ts';
 import { createStreamLink, streamUrls, appBaseUrl } from '../../shared/tglinks.ts';
+import { searchTeraBox } from '../../shared/teraboxSearch.ts';
+import { getBridgeConfig, bridgeReady, bridgeStreamUrl } from '../../shared/bridge.ts';
 
 const MAX_STORE = 300;
+
+// Channel access na ho to bhi file mile: bridge (MTProto) se stream/download link
+async function bridgeFallback(base44, settings, ur, req, reason) {
+  if (!/not enough rights|have no rights|chat not found|CHAT_WRITE_FORBIDDEN|Forbidden|MESSAGE_ID_INVALID|message to copy/i.test(String(reason || ""))) return null;
+  try {
+    const file = ur.file_index_id ? await base44.asServiceRole.entities.FileIndex.get(ur.file_index_id) : null;
+    if (!file) return null;
+    const cfg = await getBridgeConfig(base44);
+    if (!bridgeReady(cfg)) return null;
+    await bridgeStreamUrl(cfg, { chat_id: file.chat_id, message_id: file.message_id, file_name: file.file_name });
+    const link = await createStreamLink(base44, settings, file);
+    return streamUrls(appBaseUrl(req), link.token);
+  } catch (e) {
+    return null;
+  }
+}
 
 export default async function(req) {
   let base44 = null;
@@ -446,8 +464,23 @@ async function handleSearch(base44, settings, req, msg, query) {
     duration_ms: duration,
   });
 
+  const safeQuery = query.slice(0, 60).replace(/[<>&]/g, "");
+  const tbox = await searchTeraBox(base44, query, 5);
+  const tboxRows = tbox.map((item) => [
+    { text: `🎬 ${shortName(item.title).slice(0, 46)}`, url: `${appBaseUrl(req)}/terabox?url=${encodeURIComponent(item.link)}` },
+  ]);
+
   if (!results.length) {
-    const safeQuery = query.slice(0, 60).replace(/[<>&]/g, "");
+    if (tboxRows.length) {
+      await tgApi(token, "sendMessage", {
+        chat_id: msg.chat.id,
+        text: t(L, "terabox_found", { q: safeQuery }),
+        parse_mode: "HTML",
+        disable_web_page_preview: true,
+        reply_markup: { inline_keyboard: tboxRows },
+      });
+      return;
+    }
     const hints = await closeMatches(base44, scope, query, 5);
     const tail = hints.length
       ? `\n\n${t(L, "suggestions")}\n${hints.map((n, i) => `${i + 1}. <b>${shortName(n)}</b>`).join("\n")}`
@@ -485,7 +518,7 @@ async function handleSearch(base44, settings, req, msg, query) {
     text: view.text,
     parse_mode: "HTML",
     disable_web_page_preview: true,
-    reply_markup: { inline_keyboard: view.keyboard },
+    reply_markup: { inline_keyboard: [...view.keyboard, ...tboxRows] },
   });
 }
 
@@ -928,6 +961,27 @@ async function handleGetFile(base44, settings, req, msg, unlockToken) {
     try {
       sent = await tgApi(token, "copyMessage", { chat_id: msg.chat.id, from_chat_id: ur.chat_id, message_id: ur.message_id });
     } catch (e) {
+      const bridge = await bridgeFallback(base44, settings, ur, req, e && e.message);
+      if (bridge) {
+        try {
+          await tgApi(token, "editMessageText", {
+            chat_id: msg.chat.id,
+            message_id: statusMsg ? statusMsg.message_id : undefined,
+            text: t(L, "file_via_bridge"),
+            reply_markup: {
+              inline_keyboard: [[
+                { text: "▶️ Stream", url: bridge.watch_url },
+                { text: "⬇️ Download", url: bridge.download_url },
+              ]],
+            },
+          });
+        } catch (e2) {}
+        await base44.asServiceRole.entities.UnlockRequest.update(ur.id, {
+          delivered: true,
+          delivered_at: new Date().toISOString(),
+        });
+        return;
+      }
       try {
         await tgApi(token, "editMessageText", {
           chat_id: msg.chat.id,

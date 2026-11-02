@@ -154,6 +154,29 @@ export default async function(req) {
       });
     }
 
+    // Clone bot kis channel me admin hai — panel se ek tap me check
+    if (action === 'channel_access') {
+      if (!clone.bot_token) return Response.json({ error: 'Pehle bot token save karo.' }, { status: 400 });
+      let botId = null;
+      try {
+        const me = await tgApi(clone.bot_token, 'getMe', {});
+        botId = me.id;
+      } catch (e) {}
+      const channels = clone.channels || [];
+      const access = await Promise.all(channels.map(async (c) => {
+        const base = { id: String(c.id), title: c.title || String(c.id) };
+        if (!botId) return { ...base, ok: false, status: 'token error' };
+        try {
+          const member = await tgApi(clone.bot_token, 'getChatMember', { chat_id: c.id, user_id: botId });
+          const status = String(member.status || '');
+          return { ...base, ok: status === 'administrator' || status === 'creator', status };
+        } catch (e) {
+          return { ...base, ok: false, status: 'not added' };
+        }
+      }));
+      return Response.json({ ok: true, channel_access: access });
+    }
+
     if (action === 'update') {
       const updates = {};
       let webhookInfo = null;
