@@ -57,3 +57,35 @@ export function normalizeTeraFiles(payload) {
     return sources.length ? [{ name, size: String(file.sizeFormatted || file.size_formatted || file.formatted_size || file.size_str || (typeof file.size === 'string' ? file.size : '')).slice(0, 50), sources, download_url: download }] : [];
   });
 }
+
+// Ek provider se files — fail hone par throw (race ke liye)
+export async function fetchTeraFiles(source, link, timeout = 10000, signal) {
+  const endpoint = new URL(source.url);
+  endpoint.searchParams.set(source.param, link);
+  const response = await fetch(endpoint, {
+    signal: signal || AbortSignal.timeout(timeout),
+    redirect: 'follow',
+    headers: { Accept: 'application/json' },
+  });
+  if (!response.ok) throw new Error('unavailable');
+  const text = await response.text();
+  if (text.length > 1048576) throw new Error('too large');
+  const files = normalizeTeraFiles(JSON.parse(text));
+  if (!files.length) throw new Error('empty');
+  return files;
+}
+
+// Saare providers ek saath — jo sabse pehle kaam kare wahi jeet ta hai
+export async function raceTeraFiles(link, timeout = 9000) {
+  const controller = new AbortController();
+  const attempts = TERA_PROVIDERS.map(async (source, provider) => {
+    const files = await fetchTeraFiles(source, link, timeout, controller.signal);
+    controller.abort(); // pehla winner mil gaya — baaki requests band
+    return { provider, files };
+  });
+  try {
+    return await Promise.any(attempts);
+  } catch {
+    return null;
+  }
+}

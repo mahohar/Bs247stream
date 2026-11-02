@@ -15,18 +15,20 @@ export default function useTeraBox(link) {
     try { url = teraboxLink(link); }
     catch (error) { setState({ ...EMPTY, phase: 'error', message: error.message }); return; }
     const active = (generation) => !c.stopped && c.generation === generation;
-    const attempt = async (provider, cycle, generation) => {
+    const attempt = async (provider, cycle, generation, race) => {
       if (!active(generation)) return;
       c.provider = provider; c.cycle = cycle; c.busy = true;
-      setState((previous) => ({ ...previous, phase: 'resolving', provider, cycle, files: [], message: `Trying API ${provider + 1}…` }));
+      setState((previous) => ({ ...previous, phase: 'resolving', provider, cycle, files: [], message: race ? 'Finding the fastest working source…' : `Trying API ${provider + 1}…` }));
       try {
-        const response = await base44.functions.invoke('teraboxResolve', { url, provider });
+        const response = await base44.functions.invoke('teraboxResolve', race ? { url } : { url, provider });
         if (!active(generation)) return;
         const result = response.data;
+        const used = Number.isInteger(result?.provider) ? result.provider : provider;
         if (result?.ok && result.files?.length && (!c.name || result.files.some((file) => file.name === c.name))) {
           c.busy = false;
+          c.provider = used;
           c.name = c.name || result.files[0].name;
-          setState({ phase: 'ready', provider, cycle, files: result.files, selectedName: c.name, message: '' });
+          setState({ phase: 'ready', provider: used, cycle, files: result.files, selectedName: c.name, message: '' });
           return;
         }
       } catch {
@@ -48,7 +50,7 @@ export default function useTeraBox(link) {
     c.retry = () => {
       clearTimeout(c.timer);
       c.stopped = false;
-      attempt(0, 1, ++c.generation);
+      attempt(0, 1, ++c.generation, true);
     };
     c.stop = () => {
       c.stopped = true; c.generation++;

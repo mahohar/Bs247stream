@@ -20,7 +20,7 @@ export default function useTeraBoxPlayback(file, onFailure, onProgress, getPosit
       setStatus('loading');
       video.src = sources[sourceIndex].url;
       video.load();
-      timer = setTimeout(fail, 25000);
+      timer = setTimeout(fail, 15000);
     };
     const waiting = () => {
       if (disposed || failed || video.paused || video.ended) return;

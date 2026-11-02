@@ -21,6 +21,8 @@ function normalizeItem(raw) {
     thumbnail_url: thumbnail.slice(0, 500),
     size: size.slice(0, 60),
     search_key: finalTitle.toLowerCase().slice(0, 300),
+    // title CSV se aaya to asli hai; warna background job link se asli naam laayega
+    title_real: !!title,
   };
 }
 

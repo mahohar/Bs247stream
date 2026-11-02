@@ -1,0 +1,60 @@
+{
+  "title": "TitleFixJob",
+  "type": "object",
+  "properties": {
+    "singleton": {
+      "type": "boolean",
+      "title": "Singleton"
+    },
+    "running": {
+      "type": "boolean",
+      "title": "Running"
+    },
+    "fixed": {
+      "type": "integer",
+      "title": "Titles Fixed"
+    },
+    "failed": {
+      "type": "integer",
+      "title": "Titles Unavailable"
+    },
+    "scanned": {
+      "type": "integer",
+      "title": "Records Scanned"
+    },
+    "last_error": {
+      "type": "string",
+      "title": "Last Error"
+    },
+    "last_run": {
+      "type": "string",
+      "title": "Last Run At"
+    }
+  },
+  "required": [
+    "singleton"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  },
+  "name": "TitleFixJob"
+}

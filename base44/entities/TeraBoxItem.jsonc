@@ -21,6 +21,14 @@
     "search_key": {
       "type": "string",
       "title": "Normalized Title"
+    },
+    "title_real": {
+      "type": "boolean",
+      "title": "Real Title Fetched"
+    },
+    "title_failed": {
+      "type": "boolean",
+      "title": "Real Title Unavailable"
     }
   },
   "required": [
