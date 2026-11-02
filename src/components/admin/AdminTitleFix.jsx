@@ -1,11 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { Loader2, Play, Pause, Tags, RefreshCw } from "lucide-react";
+import { Loader2, Play, Pause, Tags, RefreshCw, Zap } from "lucide-react";
 
 export default function AdminTitleFix() {
   const [job, setJob] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [fast, setFast] = useState(false);
   const [error, setError] = useState("");
+  const fastRef = useRef(false);
 
   const load = async () => {
     const page = await base44.entities.TitleFixJob.filter({ singleton: true }, { limit: 1 });
@@ -29,6 +31,32 @@ export default function AdminTitleFix() {
       setError("Save nahi hua — dobara try karo.");
     }
     setBusy(false);
+  };
+
+  // Fast run: jab tak tab khula hai, ek ke baad ek batch chalta rehta hai (5-min wait nahi)
+  const startFast = async () => {
+    if (fastRef.current) return;
+    fastRef.current = true;
+    setFast(true);
+    setError("");
+    try {
+      while (fastRef.current) {
+        const res = await base44.functions.invoke("teraboxTitleFix", {});
+        const data = res.data || {};
+        if (data.error) { setError(data.error); break; }
+        await load();
+        if (data.done || !data.running) break;
+      }
+    } catch (e) {
+      setError(e?.response?.data?.error || "Fast run ruk gaya — dobara try karo.");
+    }
+    fastRef.current = false;
+    setFast(false);
+  };
+
+  const stopFast = () => {
+    fastRef.current = false;
+    setFast(false);
   };
 
   const running = !!job?.running;
@@ -65,14 +93,27 @@ export default function AdminTitleFix() {
         </div>
       </div>
 
-      <button
-        onClick={() => toggle(!running)}
-        disabled={busy}
-        className={`inline-flex items-center gap-2 text-sm font-medium rounded-xl px-4 py-2.5 disabled:opacity-50 ${running ? "border border-slate-700 text-slate-300 hover:border-slate-500" : "bg-gradient-to-r from-sky-500 to-indigo-500 text-white"}`}
-      >
-        {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : running ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-        {running ? "Pause karo" : "Start karo"}
-      </button>
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          onClick={() => toggle(!running)}
+          disabled={busy}
+          className={`inline-flex items-center gap-2 text-sm font-medium rounded-xl px-4 py-2.5 disabled:opacity-50 ${running ? "border border-slate-700 text-slate-300 hover:border-slate-500" : "bg-gradient-to-r from-sky-500 to-indigo-500 text-white"}`}
+        >
+          {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : running ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+          {running ? "Pause karo" : "Start karo"}
+        </button>
+        {running && (
+          <button
+            onClick={fast ? stopFast : startFast}
+            className={`inline-flex items-center gap-2 text-sm font-medium rounded-xl px-4 py-2.5 ${fast ? "border border-slate-700 text-slate-300 hover:border-slate-500" : "bg-gradient-to-r from-emerald-500 to-teal-500 text-white"}`}
+          >
+            {fast ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
+            {fast ? "Fast run band karo" : "Fast run karo"}
+          </button>
+        )}
+      </div>
+
+      {fast && <p className="text-[11px] text-emerald-400/80">Fast run chal raha hai — tab khula rakho, batches back-to-back chalte hain.</p>}
 
       {job?.last_run && <p className="text-[11px] text-slate-600">Last run: {new Date(job.last_run).toLocaleString("en-IN")}</p>}
       {error && <p className="text-sm text-rose-400">{error}</p>}

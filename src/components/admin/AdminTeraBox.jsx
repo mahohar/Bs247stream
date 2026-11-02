@@ -3,6 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { Upload, Loader2, CheckCircle2, AlertTriangle, Download, FileJson, Database } from "lucide-react";
 import { parseTeraBoxFile } from "@/lib/teraboxData";
 import AdminTitleFix from "@/components/admin/AdminTitleFix";
+import AdminTitleRepair from "@/components/admin/AdminTitleRepair";
 import { enrichRows } from "@/lib/teraboxMeta";
 
 const BATCH = 500;
@@ -196,6 +197,8 @@ export default function AdminTeraBox() {
           par title/thumbnail fetch automatic band rehta hai (fast mode), warna 12 lakh ke liye mahine lag jayenge.
         </p>
       </div>
+
+      <AdminTitleRepair />
 
       <AdminTitleFix />
 
