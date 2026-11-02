@@ -1,4 +1,3 @@
-const SHARE_HOSTS = ['terabox.com', '1024terabox.com', 'teraboxapp.com', 'teraboxlink.com', 'teraboxshare.com', 'terasharelink.com', '1024tera.com', 'freeterabox.com', 'dubox.com', '4funbox.com', 'mirrobox.com', 'nephobox.com'];
 export const TERA_PROVIDERS = [
   { url: 'https://terabox-api-free.bollywoodfry01.workers.dev/', param: 'url' },
   { url: 'https://terabox-api-free2.bollywoodfry01.workers.dev/', param: 'url' },
@@ -7,15 +6,21 @@ export const TERA_PROVIDERS = [
   { url: 'https://tbox-abf.pages.dev/', param: 'link' },
 ];
 
+function isSharePath(url: URL) {
+  const path = url.pathname.toLowerCase();
+  return /^\/s\/[^/]+/.test(path) || path.startsWith('/sharing/link') || path.startsWith('/wap/share') || url.searchParams.has('surl');
+}
+
 export function parseShareLink(value) {
-  if (typeof value !== 'string' || value.length > 2048) return null;
+  if (typeof value !== 'string' || !value.trim()) return null;
+  const match = value.match(/https?:\/\/[^\s<>"'`]+/i);
+  if (!match) return null;
   try {
-    let url = new URL(value.trim());
-    if (url.hostname === 'tbox-abf.pages.dev') url = new URL(url.searchParams.get('link') || '');
-    const host = url.hostname.toLowerCase();
+    let url = new URL(match[0].replace(/[).,;!]+$/, ''));
+    if (url.hostname === 'tbox-abf.pages.dev') url = new URL(url.searchParams.get('link') || url.searchParams.get('url') || '');
+    if (url.href.length > 2048) return null;
     if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.port) return null;
-    if (!SHARE_HOSTS.some((allowed) => host === allowed || host.endsWith('.' + allowed))) return null;
-    if (!/^\/s\/[^/]+/.test(url.pathname) && !(url.pathname.startsWith('/sharing/link') && url.searchParams.has('surl'))) return null;
+    if (!isSharePath(url)) return null;
     url.protocol = 'https:';
     url.hash = '';
     return url.href;
@@ -33,16 +38,16 @@ function mediaUrl(value) {
 export function normalizeTeraFiles(payload) {
   if (!payload || payload.success === false || payload.ok === false || payload.status === false || payload.status === 'error') return [];
   const root = payload.data?.data || payload.data || payload;
-  const entries = Array.isArray(root) ? root : root.files || root.list || payload.files || [root];
+  const entries = Array.isArray(root) ? root : root.files || root.list || root.file_list || root.fileList || payload.files || payload.list || [root];
   if (!Array.isArray(entries)) return [];
   return entries.slice(0, 50).flatMap((file) => {
     if (!file || file.isDir === true || Number(file.isdir) === 1 || file.isVideo === false) return [];
     const name = String(file.name || file.server_filename || file.file_name || file.filename || file.title || payload.title || 'TeraBox video').slice(0, 300);
     const kind = String(file.file_type || file.category || '').toLowerCase();
     if (/\.(?:pdf|zip|rar|7z|jpg|jpeg|png|gif|mp3|txt|docx?)$/i.test(name) || ['document', 'image', 'audio', 'folder'].includes(kind)) return [];
-    const download = mediaUrl(file.downloadUrl || file.fastDownloadUrl || file.download_url || file.download_link || file.fast_download_link || file.direct_link || file.dlink);
-    const stream = mediaUrl(file.stream_url || file.rawStreamUrl || file.streamUrl || file.direct_link || file.dlink);
-    const hls = mediaUrl(file.rawStreamUrl || file.m3u8_url || file.hls_url || file.hlsUrl);
+    const download = mediaUrl(file.downloadUrl || file.fastDownloadUrl || file.downloadLink || file.fastDownloadLink || file.download_url || file.download_link || file.fast_download_link || file.direct_link || file.dlink || file.url);
+    const stream = mediaUrl(file.stream_url || file.rawStreamUrl || file.streamUrl || file.play_url || file.playUrl || file.playurl || file.video_url || file.videoUrl || file.file_url || file.direct_link || file.dlink);
+    const hls = mediaUrl(file.rawStreamUrl || file.m3u8_url || file.hls_url || file.hlsUrl || file.m3u8 || file.hls || file.streamHls);
     const streamIsHls = file.isHls === true || /\.m3u8(?:\?|$)|fast_stream|get_m3u8/i.test(stream);
     const sources = [];
     if (stream && !streamIsHls) sources.push({ url: stream, type: 'direct' });
