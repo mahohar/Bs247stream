@@ -1,6 +1,7 @@
 import { base44 } from "@/api/base44Client";
 
-const CHUNK = 12;
+const CHUNK = 18;
+const PARALLEL = 4;
 
 const fallbackTitle = (link) => {
   try {
@@ -16,20 +17,34 @@ export async function enrichRows(rows, onProgress) {
   if (!pending.length) return rows;
 
   const found = {};
-  for (let i = 0; i < pending.length; i += CHUNK) {
-    const chunk = pending.slice(i, i + CHUNK);
-    try {
-      const res = await base44.functions.invoke("teraboxEnrich", {
-        links: chunk.map((row) => row.link),
-      });
-      (res.data?.items || []).forEach((item) => {
-        if (item?.link) found[item.link] = item;
-      });
-    } catch {
-      // metadata na mile to link se hi aage badho
+  const chunks = [];
+  for (let i = 0; i < pending.length; i += CHUNK) chunks.push(pending.slice(i, i + CHUNK));
+
+  let done = 0;
+  let next = 0;
+
+  const worker = async () => {
+    while (next < chunks.length) {
+      const chunk = chunks[next];
+      next += 1;
+      try {
+        const res = await base44.functions.invoke("teraboxEnrich", {
+          links: chunk.map((row) => row.link),
+        });
+        (res.data?.items || []).forEach((item) => {
+          if (item?.link) found[item.link] = item;
+        });
+      } catch {
+        // metadata na mile to link se hi aage badho
+      }
+      done += chunk.length;
+      if (onProgress) onProgress(Math.min(done, pending.length), pending.length);
     }
-    if (onProgress) onProgress(Math.min(pending.length, i + chunk.length), pending.length);
-  }
+  };
+
+  await Promise.all(
+    Array.from({ length: Math.min(PARALLEL, chunks.length) }, () => worker())
+  );
 
   return rows.map((row) => {
     const meta = found[row.link] || {};

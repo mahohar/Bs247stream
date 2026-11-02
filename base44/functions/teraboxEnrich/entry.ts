@@ -1,9 +1,9 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 
-const MAX_LINKS = 15;
-const CONCURRENCY = 5;
+const MAX_LINKS = 18;
+const CONCURRENCY = 6;
 const MAX_HTML = 400000;
-const TIMEOUT_MS = 9000;
+const TIMEOUT_MS = 4000;
 
 function decodeEntities(value) {
   return value
