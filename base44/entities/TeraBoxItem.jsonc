@@ -29,6 +29,10 @@
     "title_failed": {
       "type": "boolean",
       "title": "Real Title Unavailable"
+    },
+    "title_tries": {
+      "type": "integer",
+      "title": "Title Fetch Attempts"
     }
   },
   "required": [

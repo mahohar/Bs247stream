@@ -1,10 +1,10 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { TERA_PROVIDERS, parseShareLink, fetchTeraFiles } from '../../shared/terabox.ts';
+import { TERA_PROVIDERS, parseShareLink } from '../../shared/terabox.ts';
 
 // Purane imported items me title link ka share-code pada hua hai — asli file name yahan se aata hai
 const CODE_TITLE = /^[A-Za-z0-9_-]{16,40}$/;
 const BATCH = 400;
-const CONCURRENCY = 25;
+const CONCURRENCY = 12;
 const DEADLINE_MS = 50000;
 
 function cleanName(value) {
@@ -13,18 +13,29 @@ function cleanName(value) {
   return name.replace(/\.(mp4|mkv|avi|mov|webm|flv|m4v|ts|wmv|mpg|mpeg|3gp|m3u8)$/i, '').slice(0, 300);
 }
 
-// Pehle 2 providers hi kaafi hain — 5 ko ek saath nahi maarna
+// Sirf title chahiye — isliye seedha JSON padhte hain (playable link zaroori nahi).
+// Server error / timeout = "retry" (link kharab nahi hai, provider busy hai).
 async function titleFor(link) {
-  for (const source of TERA_PROVIDERS.slice(0, 2)) {
-    try {
-      const files = await fetchTeraFiles(source, link, 8000);
-      const name = cleanName(files[0]?.name);
-      if (name) return { name, size: files[0]?.size || '' };
-    } catch {
-      // agla provider try karo
-    }
+  const source = TERA_PROVIDERS[0];
+  const endpoint = new URL(source.url);
+  endpoint.searchParams.set(source.param, link);
+  let response;
+  try {
+    response = await fetch(endpoint, { signal: AbortSignal.timeout(9000), redirect: 'follow', headers: { Accept: 'application/json' } });
+  } catch {
+    return { retry: true };
   }
-  return null;
+  if (!response.ok) return { retry: response.status >= 500 || response.status === 429 };
+  try {
+    const json = await response.json();
+    const root = json?.data?.data || json?.data || json;
+    const file = (Array.isArray(root?.files) ? root.files[0] : null) || root || {};
+    const name = cleanName(root?.title || file.name || file.server_filename || file.file_name || '');
+    if (!name || CODE_TITLE.test(name)) return {};
+    return { name, size: String(file.sizeFormatted || file.size_formatted || '') };
+  } catch {
+    return { retry: true };
+  }
 }
 
 export default async function (req) {
@@ -58,6 +69,7 @@ export default async function (req) {
     const updates = [];
     let fixed = 0;
     let failed = 0;
+    let retried = 0;
     let cursor = 0;
 
     const worker = async () => {
@@ -70,8 +82,8 @@ export default async function (req) {
           continue;
         }
         const link = parseShareLink(item.link);
-        const found = link ? await titleFor(link) : null;
-        if (found) {
+        const found = link ? await titleFor(link) : {};
+        if (found.name) {
           updates.push({
             id: item.id,
             title: found.name,
@@ -82,8 +94,12 @@ export default async function (req) {
           });
           fixed += 1;
         } else {
-          updates.push({ id: item.id, title_failed: true });
-          failed += 1;
+          // provider busy (5xx/timeout) ho to ek aur mauka; do try ke baad hi fail maano
+          const tries = Number(item.title_tries || 0) + 1;
+          const giveUp = !found.retry || tries >= 2;
+          updates.push({ id: item.id, title_tries: tries, ...(giveUp ? { title_failed: true } : {}) });
+          if (giveUp) failed += 1;
+          else retried += 1;
         }
       }
     };
@@ -99,7 +115,7 @@ export default async function (req) {
       last_error: '',
     };
     await Jobs.update(job.id, next);
-    return Response.json({ ok: true, running: true, ...next });
+    return Response.json({ ok: true, running: true, retried, ...next });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }
