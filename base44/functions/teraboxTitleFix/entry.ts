@@ -4,7 +4,7 @@ import { TERA_PROVIDERS, parseShareLink } from '../../shared/terabox.ts';
 // Purane imported items me title link ka share-code pada hua hai — asli file name yahan se aata hai
 const CODE_TITLE = /^[A-Za-z0-9_-]{16,40}$/;
 const BATCH = 400;
-const CONCURRENCY = 12;
+const CONCURRENCY = 8;
 const DEADLINE_MS = 50000;
 
 function cleanName(value) {
@@ -94,9 +94,9 @@ export default async function (req) {
           });
           fixed += 1;
         } else {
-          // provider busy (5xx/timeout) ho to ek aur mauka; do try ke baad hi fail maano
+          // provider busy/limit ho sakta hai — do try ke baad hi fail maano
           const tries = Number(item.title_tries || 0) + 1;
-          const giveUp = !found.retry || tries >= 2;
+          const giveUp = tries >= 2;
           updates.push({ id: item.id, title_tries: tries, ...(giveUp ? { title_failed: true } : {}) });
           if (giveUp) failed += 1;
           else retried += 1;
