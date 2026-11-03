@@ -1,6 +1,8 @@
 // External MTProto (Telethon) bridge se baat karne ka helper.
 // Bridge server-side credentials yahan se aate hain — browser ko kabhi nahi bheje jate.
 
+import { filebotReady, filebotStreamUrl } from './filebot.ts';
+
 export function normalizeUrl(raw) {
   let url = String(raw || "").trim();
   if (!url) return "";
@@ -57,4 +59,21 @@ export async function bridgeStreamUrl(cfg, ref) {
   const url = String(data.url || "");
   if (!res.ok || !url) throw new Error(data.error || `Bridge HTTP ${res.status}`);
   return url;
+}
+
+// Koi bhi stream source ready hai? (Filebot pehle, phir bridge)
+export function streamConfigured(cfg) {
+  return filebotReady(cfg) || bridgeReady(cfg);
+}
+
+export async function streamSourceUrl(cfg, ref) {
+  if (filebotReady(cfg)) {
+    try {
+      return { url: await filebotStreamUrl(cfg, ref), via: 'filebot' };
+    } catch (e) {}
+  }
+  if (bridgeReady(cfg)) {
+    return { url: await bridgeStreamUrl(cfg, ref), via: 'bridge' };
+  }
+  throw new Error('no_stream_source');
 }

@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { getSettings, getSettingsById } from '../../shared/telegram.ts';
-import { getBridgeConfig, bridgeReady, bridgeStreamUrl } from '../../shared/bridge.ts';
+import { getBridgeConfig, streamConfigured, streamSourceUrl } from '../../shared/bridge.ts';
 import { getShortlinkConfig, stageTimer, clicksOf, visibleRemaining } from '../../shared/shortlink.ts';
 
 // Video file ko site par play karne ka public embed link nikalta hai (public channel username zaroori hai)
@@ -59,14 +59,15 @@ export default async function(req) {
       playMode = playUrl ? 'embed' : '';
       if (fileInfo.isVideo && filePage) {
         try {
-          const bridge = await getBridgeConfig(base44);
-          if (bridgeReady(bridge) && bridge.last_status !== 'error') {
-            playUrl = await bridgeStreamUrl(bridge, {
+          const streamCfg = await getBridgeConfig(base44);
+          if (streamConfigured(streamCfg)) {
+            const source = await streamSourceUrl(streamCfg, {
               chat_id: filePage.chat_id,
               message_id: filePage.message_id,
               file_name: filePage.file_name,
             });
-            playMode = 'stream';
+            playUrl = source.url;
+            playMode = source.via === 'filebot' ? 'filebot' : 'stream';
           }
         } catch (e) {}
       }

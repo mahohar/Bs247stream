@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { getSettings } from '../../shared/telegram.ts';
-import { getBridgeConfig, bridgeReady } from '../../shared/bridge.ts';
+import { getBridgeConfig, streamConfigured } from '../../shared/bridge.ts';
 import { createStreamLink, streamUrls, appBaseUrl, isVideoFile } from '../../shared/tglinks.ts';
 
 // action=create → admin kisi indexed file ka stream/download link banata hai
@@ -32,7 +32,7 @@ export default async function (req) {
         ok: true,
         file_name: file.file_name,
         is_video: isVideoFile(file.file_name, file.media_type),
-        bridge_ready: bridgeReady(cfg),
+        bridge_ready: streamConfigured(cfg),
         expires_at: link.expires_at,
         ...streamUrls(appBaseUrl(req), link.token),
       });
@@ -50,7 +50,7 @@ export default async function (req) {
       ok: true,
       file_name: link.file_name,
       is_video: !!link.is_video,
-      bridge_ready: bridgeReady(cfg),
+      bridge_ready: streamConfigured(cfg),
       expires_at: link.expires_at,
       expired: link.expires_at ? new Date(link.expires_at) < new Date() : false,
       ...streamUrls(appBaseUrl(req), link.token),

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Loader2, Save, Link2, KeyRound, CheckCircle2, XCircle, Activity, Radio } from "lucide-react";
+import AdminFilebot from "@/components/admin/AdminFilebot";
 
 export default function AdminBridge() {
   const [cfg, setCfg] = useState(null);
@@ -74,6 +75,8 @@ export default function AdminBridge() {
 
   return (
     <div className="space-y-5">
+      <AdminFilebot />
+
       <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold flex items-center gap-2"><Radio className="w-4 h-4 text-sky-400" /> MTProto Bridge</h2>

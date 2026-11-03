@@ -29,6 +29,51 @@
     "last_error": {
       "type": "string",
       "title": "Last Error"
+    },
+    "filebot_url": {
+      "type": "string",
+      "title": "Filebot Service URL (Heroku)"
+    },
+    "filebot_token": {
+      "type": "string",
+      "title": "Filebot Bot Token"
+    },
+    "filebot_username": {
+      "type": "string",
+      "title": "Filebot Bot Username"
+    },
+    "filebot_status": {
+      "type": "string",
+      "title": "Filebot Status"
+    },
+    "filebot_checked_at": {
+      "type": "string",
+      "title": "Filebot Last Checked At"
+    },
+    "filebot_error": {
+      "type": "string",
+      "title": "Filebot Last Error"
+    },
+    "filebot_channels": {
+      "type": "array",
+      "title": "Filebot Channel Access",
+      "items": {
+        "type": "object",
+        "properties": {
+          "chat_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "string"
+          }
+        }
+      }
     }
   },
   "required": [

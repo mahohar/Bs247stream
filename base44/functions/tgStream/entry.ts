@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { getBridgeConfig, bridgeReady, bridgeStreamUrl } from '../../shared/bridge.ts';
+import { getBridgeConfig, streamSourceUrl } from '../../shared/bridge.ts';
 
 // Telegram file ko browser me stream / download karne ka endpoint.
 // Bridge (MTProto) se playback URL lete hain aur bytes ko Range support ke saath aage bhejte hain.
@@ -31,15 +31,16 @@ export default async function (req) {
     }
 
     const cfg = await getBridgeConfig(base44);
-    if (!bridgeReady(cfg)) {
-      return Response.json({ error: 'bridge_not_configured' }, { status: 503 });
+    let src = "";
+    try {
+      src = (await streamSourceUrl(cfg, {
+        chat_id: link.chat_id,
+        message_id: link.message_id,
+        file_name: link.file_name,
+      })).url;
+    } catch (e) {
+      return Response.json({ error: 'stream_not_configured' }, { status: 503 });
     }
-
-    const src = await bridgeStreamUrl(cfg, {
-      chat_id: link.chat_id,
-      message_id: link.message_id,
-      file_name: link.file_name,
-    });
 
     const range = req.headers.get("range");
     // Streaming body ke liye timeout nahi lagate — warna lambi video beech me kat jati hai

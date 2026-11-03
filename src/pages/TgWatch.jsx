@@ -69,7 +69,8 @@ export default function TgWatch() {
           <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3">
             <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0 text-amber-400" />
             <p className="text-xs text-amber-200/80">
-              The streaming bridge is not connected yet. Set the Bridge URL and key in the admin panel and run Test — this link will work after that.
+              The streaming service is not connected yet. Add your filebot URL and bot token in the admin panel and
+              run Test — this link will work after that.
             </p>
           </div>
         ) : data.is_video ? (

@@ -91,7 +91,7 @@ export default function UnlockResult({ data, token }) {
       ) : showPlayer && data.play_url ? (
         <div className="space-y-2.5">
           <div className="relative w-full overflow-hidden rounded-xl border border-stone-300 bg-black">
-            {data.play_mode === "stream" ? (
+            {data.play_mode === "stream" || data.play_mode === "filebot" ? (
               <video src={data.play_url} controls controlsList="nodownload" playsInline className="w-full aspect-video bg-black" />
             ) : (
               <iframe src={data.play_url} title="Player" className="w-full aspect-video" allowFullScreen frameBorder="0" />
@@ -116,6 +116,13 @@ export default function UnlockResult({ data, token }) {
                 <span className="block text-[11px] text-stone-500">Watch in the site player</span>
               </span>
             </button>
+          )}
+
+          {data.is_video && !data.play_url && (
+            <p className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-[11px] leading-relaxed text-amber-800">
+              Playback is not connected yet — the filebot service has no stream API or the bot is not in the source
+              channel. You can still get the file on Telegram.
+            </p>
           )}
 
           {botLink ? (
