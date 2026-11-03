@@ -157,6 +157,7 @@ export default function AdminBridge() {
 
       <div className="text-xs text-slate-500 leading-relaxed border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-1.5 [overflow-wrap:anywhere]">
         <p className="font-medium text-slate-400">Bridge server par ye do endpoints chahiye</p>
+        <p className="text-slate-400">Ready-made bridge code repo ke <span className="font-mono text-slate-300">bridge/</span> folder me hai — Render par deploy karke yahan URL + key daal do.</p>
         <p><span className="font-mono text-slate-300">GET /health</span> → <span className="font-mono">{`{ "ok": true, "account": "@username" }`}</span></p>
         <p><span className="font-mono text-slate-300">POST /stream</span> → body <span className="font-mono">{`{ chat_id, message_id }`}</span>, reply <span className="font-mono">{'{ "url": "https://..." }'}</span></p>
         <p>Dono requests me header <span className="font-mono text-slate-300">X-Bridge-Key</span> aayega — isi key ko yahan save karo. Stream URL short-lived rakho.</p>
