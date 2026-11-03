@@ -33,6 +33,14 @@
     "title_tries": {
       "type": "integer",
       "title": "Title Fetch Attempts"
+    },
+    "thumb_tries": {
+      "type": "integer",
+      "title": "Thumbnail Fetch Attempts"
+    },
+    "thumb_failed": {
+      "type": "boolean",
+      "title": "Thumbnail Unavailable"
     }
   },
   "required": [

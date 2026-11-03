@@ -14,6 +14,10 @@
       "type": "integer",
       "title": "Titles Fixed"
     },
+    "thumbs": {
+      "type": "integer",
+      "title": "Thumbnails Added"
+    },
     "failed": {
       "type": "integer",
       "title": "Titles Unavailable"
