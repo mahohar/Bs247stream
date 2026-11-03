@@ -24,6 +24,7 @@ export default function AdminChatExport() {
   const [savedJobs, setSavedJobs] = useState(() => listIncomplete());
   const [reading, setReading] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [speed, setSpeed] = useState(2);
   const [progress, setProgress] = useState(0);
   const [result, setResult] = useState(null);
 
@@ -90,19 +91,56 @@ export default function AdminChatExport() {
       const info = await base44.functions.invoke("setupBot", {});
       const key = info.data && info.data.import_key;
       if (!key) throw new Error("Import key nahi mili — Setup tab se bot save karo.");
-      for (let i = startAt; i < rows.length; i += BATCH) {
-        const batch = rows.slice(i, i + BATCH);
-        const res = await base44.functions.invoke("bulkImport", { key, files: batch });
-        if (res.data && res.data.error) throw new Error(res.data.error);
-        inserted += (res.data && res.data.inserted) || 0;
-        processed = Math.min(rows.length, i + batch.length);
+
+      const batches = [];
+      for (let i = startAt; i < rows.length; i += BATCH) batches.push(rows.slice(i, i + BATCH));
+      const doneFlags = new Array(batches.length).fill(false);
+
+      // Sirf suru se lagataar khatam hui batches tak hi aage badhte hain,
+      // warna resume par kuch files chhoot jayengi
+      const sync = () => {
+        let n = 0;
+        while (n < doneFlags.length && doneFlags[n]) n += 1;
+        processed = Math.min(rows.length, startAt + n * BATCH);
         setProgress(Math.round((processed / rows.length) * 100));
-        saveProgress(fingerprint, {
-          name: fileName,
-          processed,
-          total: rows.length,
-        });
-      }
+        saveProgress(fingerprint, { name: fileName, processed, total: rows.length });
+      };
+
+      let next = 0;
+      let stopped = false;
+      let lastError = null;
+      const workers = Math.max(1, Math.min(speed, batches.length));
+
+      const worker = async () => {
+        while (next < batches.length && !stopped) {
+          const index = next;
+          next += 1;
+          const batch = batches[index];
+          let ok = false;
+          for (let attempt = 0; attempt < 3 && !stopped; attempt += 1) {
+            try {
+              const res = await base44.functions.invoke("bulkImport", { key, files: batch });
+              if (res.data && res.data.error) throw new Error(res.data.error);
+              inserted += (res.data && res.data.inserted) || 0;
+              ok = true;
+              break;
+            } catch (err) {
+              lastError = err;
+              if (attempt < 2) await new Promise((r) => setTimeout(r, 2500 * (attempt + 1)));
+            }
+          }
+          if (ok) {
+            doneFlags[index] = true;
+            sync();
+          } else {
+            stopped = true;
+          }
+        }
+      };
+
+      await Promise.all(Array.from({ length: workers }, () => worker()));
+      if (stopped && lastError) throw lastError;
+      sync();
       clearProgress(fingerprint);
       setResumeAt(0);
       setSavedJobs(listIncomplete());
@@ -204,7 +242,7 @@ export default function AdminChatExport() {
                 <div className="h-full bg-sky-400 transition-all" style={{ width: `${progress}%` }} />
               </div>
               <p className="text-[11px] text-slate-500">
-                {progress}% complete
+                {progress}% complete · {speed}x
                 {resumeAt > 0 && !importing
                   ? ` · ${resumeAt.toLocaleString("en-IN")} files ho chuki, ${remaining.toLocaleString("en-IN")} bachi`
                   : ""}
@@ -221,6 +259,23 @@ export default function AdminChatExport() {
               </p>
             </div>
           )}
+
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] text-slate-500">Speed</span>
+            {[1, 2, 3, 4].map((s) => (
+              <button
+                key={s}
+                onClick={() => setSpeed(s)}
+                disabled={importing}
+                className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium disabled:opacity-50 ${
+                  speed === s ? "border-sky-400 bg-sky-500 text-white" : "border-slate-700 text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                {s}x
+              </button>
+            ))}
+            <span className="text-[11px] text-slate-600">4x sabse tez — server limit ke andar rehta hai</span>
+          </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <button

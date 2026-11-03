@@ -6,7 +6,7 @@ import { fetchTeraMeta } from '../../shared/teraboxMeta.ts';
 // Dono yahan API se bharte hain: pehle titles, titles khatam ho to thumbnails.
 const CODE_TITLE = /^[A-Za-z0-9_-]{16,40}$/;
 const BATCH = 40;
-const CONCURRENCY = 6;
+const CONCURRENCY = 10;
 const MAX_TRIES = 3;
 const DEADLINE_MS = 45000;
 
@@ -31,25 +31,19 @@ export default async function (req) {
     if (!job.running) return Response.json({ ok: true, running: false, ...counters });
 
     const Items = base44.asServiceRole.entities.TeraBoxItem;
-    let phase = 'title';
-    let page = await Items.filter(
-      { title_real: { $ne: true }, title_failed: { $ne: true }, title_tries: { $lt: MAX_TRIES } },
-      { sort: 'created_date', limit: BATCH }
-    );
-    let items = page.items || [];
 
-    if (!items.length) {
-      phase = 'thumb';
-      page = await Items.filter(
-        {
-          thumbnail_url: '',
-          thumb_failed: { $ne: true },
-          $or: [{ thumb_tries: { $lt: MAX_TRIES } }, { thumb_tries: { $exists: false } }],
-        },
-        { sort: '-created_date', limit: BATCH }
-      );
-      items = page.items || [];
-    }
+    // Ek hi queue: jise title chahiye YA thumbnail chahiye — naye records pehle,
+    // taaki jo library me sabse upar dikhte hain wahi pehle theek hon
+    const NEEDS_META = {
+      $or: [
+        { title_real: { $ne: true }, title_failed: { $ne: true }, title_tries: { $lt: MAX_TRIES } },
+        { thumbnail_url: '', thumb_failed: { $ne: true }, thumb_tries: { $lt: MAX_TRIES } },
+        { thumbnail_url: '', thumb_failed: { $ne: true }, thumb_tries: { $exists: false } },
+      ],
+    };
+
+    const page = await Items.filter(NEEDS_META, { sort: '-created_date', limit: BATCH });
+    const items = page.items || [];
 
     if (!items.length) {
       await Jobs.update(job.id, { running: false, last_run: new Date().toISOString(), last_error: '' });
@@ -119,13 +113,13 @@ export default async function (req) {
     const next = {
       fixed: counters.fixed + fixed,
       thumbs: counters.thumbs + thumbs,
-      failed: counters.failed + (phase === 'title' ? failed : 0),
+      failed: counters.failed + failed,
       scanned: counters.scanned + updates.length,
       last_run: new Date().toISOString(),
       last_error: '',
     };
     await Jobs.update(job.id, next);
-    return Response.json({ ok: true, running: true, phase, ...next });
+    return Response.json({ ok: true, running: true, ...next });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

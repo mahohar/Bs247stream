@@ -2,15 +2,16 @@ import { Link } from "react-router-dom";
 import { Image } from "@/components/ui/image";
 import { Film, Play } from "lucide-react";
 
-export default function TeraBoxDataCard({ item }) {
+export default function TeraBoxDataCard({ item, thumb }) {
+  const imageUrl = item.thumbnail_url || thumb || "";
   return (
     <Link
       to={`/terabox?url=${encodeURIComponent(item.link)}`}
       className="group overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-foreground/40"
     >
       <div className="relative aspect-video bg-muted">
-        {item.thumbnail_url ? (
-          <Image src={item.thumbnail_url} alt={item.title} className="h-full w-full" fittingType="fill" />
+        {imageUrl ? (
+          <Image src={imageUrl} alt={item.title} className="h-full w-full" fittingType="fill" />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-muted-foreground">
             <Film className="h-6 w-6" />

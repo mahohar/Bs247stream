@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { ArrowLeft, Film, Loader2, Search } from "lucide-react";
@@ -19,6 +19,33 @@ export default function TeraBoxData() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [total, setTotal] = useState(null);
+  const [thumbs, setThumbs] = useState({});
+  const triedRef = useRef(new Set());
+
+  // Jo cards screen par hain unke thumbnail turant laao (record me save ho chuke hote hain to seedha dikhte hain)
+  useEffect(() => {
+    const missing = items
+      .filter((it) => !it.thumbnail_url && !thumbs[it.link] && !triedRef.current.has(it.link))
+      .slice(0, 24)
+      .map((it) => it.link);
+    if (!missing.length) return;
+    missing.forEach((link) => triedRef.current.add(link));
+    let alive = true;
+    base44.functions
+      .invoke("teraboxPreview", { links: missing })
+      .then((res) => {
+        if (!alive) return;
+        const found = {};
+        (res.data?.items || []).forEach((meta) => {
+          if (meta?.link && meta.thumbnail_url) found[meta.link] = meta.thumbnail_url;
+        });
+        if (Object.keys(found).length) setThumbs((prev) => ({ ...prev, ...found }));
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [items, thumbs]);
 
   useEffect(() => {
     const id = setTimeout(() => setTerm(query.trim()), 350);
@@ -120,7 +147,7 @@ export default function TeraBoxData() {
             <>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 {items.map((item) => (
-                  <TeraBoxDataCard key={item.id} item={item} />
+                  <TeraBoxDataCard key={item.id} item={item} thumb={thumbs[item.link]} />
                 ))}
               </div>
 

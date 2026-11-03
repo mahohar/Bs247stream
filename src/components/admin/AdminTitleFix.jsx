@@ -65,7 +65,7 @@ export default function AdminTitleFix() {
     <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold flex items-center gap-2 text-sm sm:text-base">
-          <Tags className="w-4 h-4 shrink-0 text-sky-400" /> Purane titles fix karo
+          <Tags className="w-4 h-4 shrink-0 text-sky-400" /> Purane titles + thumbnails fix karo
         </h2>
         <button onClick={() => load().catch(() => {})} className="inline-flex items-center gap-1.5 text-[11px] text-slate-400 hover:text-slate-200">
           <RefreshCw className="w-3 h-3" /> Refresh
@@ -73,15 +73,20 @@ export default function AdminTitleFix() {
       </div>
 
       <p className="text-sm text-slate-400 leading-relaxed">
-        Pehle import hui entries me title link ka code pada hai. Ye background me har 5 minute me ek batch ka{" "}
-        <span className="text-slate-200">asli file name</span> fetch karke title aur search key update karta hai — tab bot
-        search me bhi sahi naam aate hain. Tab khula rakhne ki zaroorat nahi; rokna ho to Pause dabao.
+        Pehle import hui entries me title link ka code pada hai aur thumbnail khaali hota hai. Ye background me har 5 minute
+        me ek batch ka <span className="text-slate-200">asli file name aur thumbnail</span> TeraBox API se laa kar save karta
+        hai — titles khatam hone ke baad thumbnails bharne lagta hai. Tab khula rakhne ki zaroorat nahi; rokna ho to Pause
+        dabao.
       </p>
 
-      <div className="grid grid-cols-3 gap-2 text-center">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
         <div className="bg-slate-950/60 border border-slate-800 rounded-xl px-2 py-2">
           <div className="text-sm font-semibold text-emerald-400">{(job?.fixed || 0).toLocaleString("en-IN")}</div>
-          <div className="text-[10px] text-slate-500">fix ho gaye</div>
+          <div className="text-[10px] text-slate-500">title fix</div>
+        </div>
+        <div className="bg-slate-950/60 border border-slate-800 rounded-xl px-2 py-2">
+          <div className="text-sm font-semibold text-sky-400">{(job?.thumbs || 0).toLocaleString("en-IN")}</div>
+          <div className="text-[10px] text-slate-500">thumbnail aaye</div>
         </div>
         <div className="bg-slate-950/60 border border-slate-800 rounded-xl px-2 py-2">
           <div className="text-sm font-semibold text-rose-400">{(job?.failed || 0).toLocaleString("en-IN")}</div>
