@@ -91,7 +91,7 @@ export default function SiteFooter({ variant = "light" }) {
               Blog
             </Link>
             <Link to="/admin" className={`font-medium transition-colors ${dark ? "hover:text-white" : "hover:text-stone-900"}`}>
-              Admin
+              2026
             </Link>
           </div>
           <p className={muted}>TeleFilter · Unlock gateway + file index</p>
