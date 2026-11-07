@@ -39,28 +39,28 @@ export default function Admin() {
 
   return (
     <AdminGate>
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen text-foreground">
       <div className="fixed inset-0 pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-[30rem] h-[30rem] bg-sky-500/10 rounded-full blur-[120px]" />
-        <div className="absolute top-1/2 -right-40 w-[26rem] h-[26rem] bg-indigo-600/10 rounded-full blur-[120px]" />
+        <div className="absolute -top-40 -left-40 w-[30rem] h-[30rem] bg-primary/10 rounded-full blur-[120px]" />
+        <div className="absolute top-1/2 -right-40 w-[26rem] h-[26rem] bg-accent/10 rounded-full blur-[120px]" />
       </div>
 
       <div className="relative max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
         <div className="flex items-center justify-between mb-6 sm:mb-9">
           <div className="min-w-0">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Admin Panel</h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">Bot control center — setup, monetization, stats</p>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Admin <span className="neon-gradient-text">Panel</span></h1>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1">Bot control center — setup, monetization, stats</p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <Link
               to="/analytics"
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-slate-600 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-muted-foreground hover:border-primary/40 hover:text-primary transition-colors"
             >
               <BarChart3 className="w-3.5 h-3.5" /> Analytics
             </Link>
             <Link
               to="/ad-settings"
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-slate-600 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-muted-foreground hover:border-accent/40 hover:text-accent transition-colors"
             >
               <Megaphone className="w-3.5 h-3.5" /> Ads
             </Link>
@@ -74,8 +74,8 @@ export default function Admin() {
               onClick={() => setTab(t.id)}
               className={`flex shrink-0 items-center gap-1.5 sm:gap-2 whitespace-nowrap text-xs sm:text-sm rounded-full px-3.5 sm:px-5 py-2 sm:py-2.5 border transition-colors ${
                 tab === t.id
-                  ? "bg-sky-500/15 border-sky-500/50 text-sky-300"
-                  : "border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-600"
+                  ? "bg-primary/15 border-primary/50 text-primary shadow-neon"
+                  : "border-white/10 text-muted-foreground hover:text-foreground hover:border-primary/40"
               }`}
             >
               <t.icon className="w-4 h-4" /> {t.label}

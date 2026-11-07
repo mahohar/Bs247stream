@@ -62,6 +62,10 @@ module.exports = {
   				ring: 'hsl(var(--sidebar-ring))'
   			}
   		},
+  		boxShadow: {
+  			neon: '0 0 44px -16px hsl(var(--primary) / 0.7)',
+  			'neon-violet': '0 0 44px -16px hsl(var(--accent) / 0.7)'
+  		},
   		fontFamily: {
   			heading: ['var(--font-heading)'],
   			body: ['var(--font-body)'],

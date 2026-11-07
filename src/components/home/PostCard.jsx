@@ -6,35 +6,35 @@ export default function PostCard({ post, featured = false }) {
   return (
     <Link
       to={`/blog/${post.slug}`}
-      className={`group flex flex-col overflow-hidden rounded-2xl border border-stone-300 bg-white hover:border-stone-900 transition-colors ${
+      className={`neon-card group flex flex-col overflow-hidden hover:-translate-y-0.5 ${
         featured ? "sm:col-span-2" : ""
       }`}
     >
       {post.cover_image && (
-        <div className={`overflow-hidden bg-stone-100 ${featured ? "aspect-[16/7]" : "aspect-[16/9]"}`}>
+        <div className={`overflow-hidden bg-white/[0.03] ${featured ? "aspect-[16/7]" : "aspect-[16/9]"}`}>
           <Image
             src={post.cover_image}
             alt={post.title}
-            className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
+            className="h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-[1.03] group-hover:opacity-100"
           />
         </div>
       )}
-      <div className="p-5 flex flex-col gap-2 flex-1">
-        <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-stone-500">
-          {post.tag && <span>{post.tag}</span>}
-          {post.tag && post.read_minutes ? <span className="text-stone-300">·</span> : null}
+      <div className="flex flex-1 flex-col gap-2 p-5">
+        <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+          {post.tag && <span className="text-primary">{post.tag}</span>}
+          {post.tag && post.read_minutes ? <span className="text-white/20">·</span> : null}
           {post.read_minutes ? (
             <span className="inline-flex items-center gap-1 normal-case tracking-normal">
-              <Clock className="w-3 h-3" /> {post.read_minutes} min
+              <Clock className="h-3 w-3" /> {post.read_minutes} min
             </span>
           ) : null}
         </div>
-        <h3 className={`font-semibold tracking-tight text-stone-900 ${featured ? "text-xl sm:text-2xl" : "text-lg"}`}>
+        <h3 className={`font-semibold tracking-tight text-foreground ${featured ? "text-xl sm:text-2xl" : "text-lg"}`}>
           {post.title}
         </h3>
-        {post.excerpt && <p className="text-sm leading-relaxed text-stone-600 line-clamp-3">{post.excerpt}</p>}
-        <span className="mt-auto pt-3 inline-flex items-center gap-1 text-sm font-medium text-stone-900">
-          Padho <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+        {post.excerpt && <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{post.excerpt}</p>}
+        <span className="mt-auto inline-flex items-center gap-1 pt-3 text-sm font-medium text-primary">
+          Padho <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </span>
       </div>
     </Link>

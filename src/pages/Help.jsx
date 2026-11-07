@@ -49,31 +49,31 @@ const SECTIONS = [
 
 export default function Help() {
   return (
-    <div className="min-h-screen bg-stone-50 text-stone-900">
+    <div className="min-h-screen text-foreground">
       <div className="mx-auto w-full max-w-4xl px-4 sm:px-6">
-        <header className="flex items-center justify-between py-5 border-b border-stone-200">
+        <header className="flex items-center justify-between py-4 border-b border-white/[0.07]">
           <Link to="/" className="flex items-center gap-2.5">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-stone-900 text-stone-50">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-primary to-accent text-primary-foreground neon-glow">
               <Sparkles className="h-4 w-4" />
             </span>
-            <span className="text-[15px] font-semibold tracking-tight">TeleFilter</span>
+            <span className="font-heading text-[15px] font-semibold tracking-tight">TeleFilter</span>
           </Link>
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 rounded-full border border-stone-300 px-3.5 py-2 text-xs font-medium text-stone-700 transition-colors hover:border-stone-900"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-2 text-xs font-medium text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary"
           >
             Home <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </header>
 
         <section className="pb-10 pt-12 sm:pt-16">
-          <span className="inline-flex items-center gap-2 rounded-full border border-stone-300 px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-stone-500">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
             Help center
           </span>
           <h1 className="mt-5 max-w-2xl text-[2.1rem] font-semibold leading-[1.08] tracking-tight sm:text-5xl">
-            Three steps from search to screen.
+            Three steps from <span className="neon-gradient-text">search to screen</span>.
           </h1>
-          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-stone-600">
+          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
             Short instructions for searching the index, finishing the unlock and playing your file without
             errors.
           </p>
@@ -84,23 +84,23 @@ export default function Help() {
             <section
               key={s.id}
               id={s.id}
-              className="scroll-mt-6 rounded-3xl border border-stone-300 bg-white p-5 sm:p-7"
+              className="neon-card scroll-mt-6 p-5 sm:p-7"
             >
               <div className="flex items-start gap-4">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-stone-900 text-stone-50">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary/25 to-accent/25 text-primary">
                   <s.icon className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[11px] uppercase tracking-[0.18em] text-stone-400">Step {s.step}</p>
+                  <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Step {s.step}</p>
                   <h2 className="mt-1 text-lg font-semibold tracking-tight sm:text-xl">{s.title}</h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-stone-600">{s.text}</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{s.text}</p>
                 </div>
               </div>
 
-              <ol className="mt-5 space-y-2.5 border-t border-stone-200 pt-5">
+              <ol className="mt-5 space-y-2.5 border-t border-white/[0.07] pt-5">
                 {s.steps.map((line, i) => (
-                  <li key={i} className="flex gap-3 text-sm leading-relaxed text-stone-700">
-                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-stone-100 text-[11px] font-semibold text-stone-500">
+                  <li key={i} className="flex gap-3 text-sm leading-relaxed text-foreground/80">
+                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.05] text-[11px] font-semibold text-primary">
                       {i + 1}
                     </span>
                     {line}
@@ -110,7 +110,7 @@ export default function Help() {
 
               <Link
                 to={s.action.to}
-                className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-stone-900 px-4 py-2.5 text-xs font-semibold text-stone-50 transition-colors hover:bg-stone-800"
+                className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-primary to-accent px-4 py-2.5 text-xs font-semibold text-primary-foreground transition-transform hover:scale-[1.03]"
               >
                 {s.action.label} <ArrowRight className="h-3.5 w-3.5" />
               </Link>
@@ -118,13 +118,14 @@ export default function Help() {
           ))}
         </div>
 
-        <section className="mb-14 rounded-3xl bg-stone-900 p-7 text-stone-100 sm:p-9">
-          <h2 className="text-lg font-semibold tracking-tight sm:text-xl">Still stuck?</h2>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-stone-400">
+        <section className="relative mb-14 overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] p-7 sm:p-9">
+          <div className="pointer-events-none absolute -right-20 -top-20 h-52 w-52 rounded-full bg-accent/20 blur-3xl" />
+          <h2 className="relative text-lg font-semibold tracking-tight sm:text-xl">Still stuck?</h2>
+          <p className="relative mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
             If a timer does not finish, reload the unlock page once and keep the tab open. Bot not replying?
             Start a fresh chat with it and send the file name again.
           </p>
-          <div className="mt-5 flex flex-wrap gap-4 text-xs text-stone-400">
+          <div className="relative mt-5 flex flex-wrap gap-4 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <Timer className="h-3.5 w-3.5" /> Keep the tab open
             </span>

@@ -35,35 +35,35 @@ export default function ShortenBar({ botUsername = "" }) {
     <div className="w-full">
       <form
         onSubmit={submit}
-        className="flex flex-col sm:flex-row gap-2.5 bg-white border border-stone-300 rounded-2xl p-2.5 shadow-[0_18px_40px_-24px_rgba(28,25,23,0.45)]"
+        className="flex flex-col gap-2.5 rounded-2xl border border-white/10 bg-white/[0.04] p-2.5 backdrop-blur-xl transition-shadow focus-within:border-primary/40 focus-within:shadow-neon sm:flex-row"
       >
-        <div className="flex items-center gap-2.5 flex-1 px-2.5">
-          <Link2 className="w-4 h-4 text-stone-400 shrink-0" />
+        <div className="flex flex-1 items-center gap-2.5 px-2.5">
+          <Link2 className="h-4 w-4 shrink-0 text-primary" />
           <input
             value={value}
             onChange={(e) => { setValue(e.target.value); setError(""); }}
             placeholder="Paste the unlock link from the bot here…"
-            className="w-full bg-transparent text-[15px] text-stone-900 placeholder:text-stone-400 outline-none py-2.5"
+            className="w-full bg-transparent py-2.5 text-[15px] text-foreground placeholder:text-muted-foreground/70 outline-none"
           />
         </div>
         <button
           type="submit"
-          className="inline-flex items-center justify-center gap-1.5 bg-stone-900 hover:bg-stone-800 text-stone-50 text-sm font-semibold rounded-xl px-6 py-3 transition-colors"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-primary to-accent px-6 py-3 text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.02]"
         >
-          Unlock <ArrowRight className="w-4 h-4" />
+          Unlock <ArrowRight className="h-4 w-4" />
         </button>
       </form>
 
       {error ? (
-        <p className="mt-2.5 flex items-center gap-1.5 text-xs text-rose-700">
-          <AlertCircle className="w-3.5 h-3.5" /> {error}
+        <p className="mt-2.5 flex items-center gap-1.5 text-xs text-rose-300">
+          <AlertCircle className="h-3.5 w-3.5" /> {error}
         </p>
       ) : (
-        <p className="mt-2.5 text-xs text-stone-500">
+        <p className="mt-2.5 text-xs text-muted-foreground">
           {botUsername ? (
             <>
               No link yet?{" "}
-              <a href={`https://t.me/${botUsername}`} target="_blank" rel="noopener noreferrer" className="text-stone-900 underline underline-offset-2">
+              <a href={`https://t.me/${botUsername}`} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">
                 @{botUsername}
               </a>{" "}
               search for the file — the bot will send you the link.

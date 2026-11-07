@@ -41,67 +41,67 @@ export default function ReferralDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-50 text-stone-900">
+    <div className="min-h-screen text-foreground">
       <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
-        <header className="flex items-center justify-between py-5 border-b border-stone-200">
+        <header className="flex items-center justify-between py-4 border-b border-white/[0.07]">
           <Link to="/" className="flex items-center gap-2.5">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-stone-900 text-stone-50">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-primary to-accent text-primary-foreground neon-glow">
               <Sparkles className="h-4 w-4" />
             </span>
-            <span className="text-[15px] font-semibold tracking-tight">TeleFilter</span>
+            <span className="font-heading text-[15px] font-semibold tracking-tight">TeleFilter</span>
           </Link>
           <Link
             to="/referral-activity"
-            className="inline-flex items-center gap-1.5 rounded-full border border-stone-300 px-3.5 py-2 text-xs font-medium text-stone-700 transition-colors hover:border-stone-900"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-2 text-xs font-medium text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary"
           >
             Rewards activity <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </header>
 
         <section className="pb-8 pt-12 sm:pt-14">
-          <span className="inline-flex items-center gap-2 rounded-full border border-stone-300 px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-stone-500">
-            <Gift className="h-3 w-3" /> Referral dashboard
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+            <Gift className="h-3 w-3 text-primary" /> Referral dashboard
           </span>
           <h1 className="mt-5 text-[2rem] font-semibold leading-[1.1] tracking-tight sm:text-4xl">
-            Invite a friend, earn {amount} free unlock{amount > 1 ? "s" : ""}.
+            Invite a friend, earn <span className="neon-gradient-text">{amount} free unlock{amount > 1 ? "s" : ""}</span>.
           </h1>
-          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-stone-600">
+          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
             Share your link. When your friend completes their first unlock, your credits land here
             automatically.
           </p>
         </section>
 
         {!state ? (
-          <div className="flex justify-center rounded-3xl border border-stone-200 bg-white py-16">
-            <Loader2 className="h-5 w-5 animate-spin text-stone-400" />
+          <div className="flex justify-center rounded-3xl border border-white/[0.07] bg-white/[0.03] py-16">
+            <Loader2 className="h-5 w-5 animate-spin text-primary" />
           </div>
         ) : state.error ? (
-          <p className="rounded-3xl border border-dashed border-stone-300 py-12 text-center text-sm text-stone-500">
+          <p className="rounded-3xl border border-dashed border-white/10 bg-white/[0.02] py-12 text-center text-sm text-muted-foreground">
             Could not load your referral details. Please refresh the page.
           </p>
         ) : state.enabled === false ? (
-          <p className="rounded-3xl border border-dashed border-stone-300 py-12 text-center text-sm text-stone-500">
+          <p className="rounded-3xl border border-dashed border-white/10 bg-white/[0.02] py-12 text-center text-sm text-muted-foreground">
             The referral program is paused right now. Please check back later.
           </p>
         ) : (
           <>
-            <section className="rounded-3xl border border-stone-300 bg-white p-5 sm:p-7">
-              <p className="text-[11px] uppercase tracking-[0.18em] text-stone-500">Your referral link</p>
+            <section className="neon-panel p-5 sm:p-7">
+              <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Your referral link</p>
               <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-                <div className="min-w-0 flex-1 truncate rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-3 text-sm text-stone-700">
+                <div className="min-w-0 flex-1 truncate rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-3 text-sm text-foreground/80">
                   {link}
                 </div>
                 <div className="flex gap-2">
                   <button
                     onClick={copy}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-stone-900 px-4 py-3 text-sm font-semibold text-stone-50 transition-colors hover:bg-stone-800 sm:flex-none"
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-primary to-accent px-4 py-3 text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.02] sm:flex-none"
                   >
                     {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                     {copied ? "Copied" : "Copy"}
                   </button>
                   <button
                     onClick={share}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-300 px-4 py-3 text-sm font-semibold text-stone-700 transition-colors hover:border-stone-900"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm font-semibold text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary"
                   >
                     <Share2 className="h-4 w-4" /> Share
                   </button>
@@ -118,19 +118,19 @@ export default function ReferralDashboard() {
                   <div
                     key={s.label}
                     className={`rounded-2xl border px-3.5 py-3 ${
-                      s.accent ? "border-emerald-300 bg-emerald-50" : "border-stone-200 bg-stone-50"
+                      s.accent ? "border-primary/40 bg-primary/10" : "border-white/[0.07] bg-white/[0.03]"
                     }`}
                   >
                     <p
                       className={`inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.14em] ${
-                        s.accent ? "text-emerald-700" : "text-stone-500"
+                        s.accent ? "text-primary" : "text-muted-foreground"
                       }`}
                     >
                       <s.icon className="h-3 w-3" /> {s.label}
                     </p>
                     <p
                       className={`mt-1 text-xl font-semibold tracking-tight ${
-                        s.accent ? "text-emerald-800" : "text-stone-900"
+                        s.accent ? "text-primary" : "text-foreground"
                       }`}
                     >
                       {s.value}
@@ -140,12 +140,12 @@ export default function ReferralDashboard() {
               </div>
 
               {state.referred_by_status === "pending" && (
-                <p className="mt-4 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
+                <p className="mt-4 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3.5 py-2.5 text-xs text-amber-200">
                   You joined through a friend's link. Their reward is released after your first unlock.
                 </p>
               )}
 
-              <p className="mt-4 text-xs leading-relaxed text-stone-500">
+              <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
                 Use your credits on the unlock page — one credit skips both sponsor stages.
               </p>
             </section>
@@ -153,13 +153,13 @@ export default function ReferralDashboard() {
             <div className="mt-4 flex flex-wrap gap-2 pb-16">
               <Link
                 to="/referral-activity"
-                className="inline-flex items-center gap-1.5 rounded-full bg-stone-900 px-4 py-2.5 text-xs font-semibold text-stone-50 transition-colors hover:bg-stone-800"
+                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-primary to-accent px-4 py-2.5 text-xs font-semibold text-primary-foreground transition-transform hover:scale-[1.03]"
               >
                 View rewards activity <ArrowRight className="h-3.5 w-3.5" />
               </Link>
               <Link
                 to="/files"
-                className="inline-flex items-center gap-1.5 rounded-full border border-stone-300 px-4 py-2.5 text-xs font-semibold text-stone-700 transition-colors hover:border-stone-900"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2.5 text-xs font-semibold text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary"
               >
                 Search files
               </Link>

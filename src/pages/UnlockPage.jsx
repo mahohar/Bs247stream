@@ -193,27 +193,32 @@ export default function UnlockPage() {
   const isMovie = data?.target_type === "movie";
 
   return (
-    <div className="min-h-screen bg-stone-50 text-stone-900">
+    <div className="min-h-screen text-foreground">
       <div className="mx-auto w-full max-w-xl px-4 sm:px-6 py-8 sm:py-12">
         <div className="flex items-center justify-between mb-7">
-          <Link to="/" className="text-sm font-semibold tracking-tight text-stone-900">TeleFilter</Link>
-          <span className="inline-flex items-center gap-1.5 text-[11px] text-stone-500">
-            <ShieldCheck className="w-3.5 h-3.5" /> Secure unlock
+          <Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight">
+            <span className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-primary to-accent text-primary-foreground">
+              <Lock className="h-3.5 w-3.5" />
+            </span>
+            TeleFilter
+          </Link>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] text-muted-foreground">
+            <ShieldCheck className="w-3.5 h-3.5 text-primary" /> Secure unlock
           </span>
         </div>
 
         {loading && (
-          <div className="flex flex-col items-center py-20 text-stone-500">
-            <Loader2 className="w-7 h-7 animate-spin text-stone-900" />
+          <div className="flex flex-col items-center py-20 text-muted-foreground">
+            <Loader2 className="w-7 h-7 animate-spin text-primary" />
             <p className="mt-4 text-sm">Checking the link…</p>
           </div>
         )}
 
         {!loading && error && (
-          <div className="rounded-2xl border border-stone-300 bg-white p-8 text-center">
-            <XCircle className="w-9 h-9 text-rose-600 mx-auto mb-3" />
-            <p className="text-sm text-stone-700">{error}</p>
-            <Link to="/" className="mt-5 inline-block text-sm font-medium text-stone-900 underline underline-offset-2">
+          <div className="neon-panel p-8 text-center">
+            <XCircle className="w-9 h-9 text-rose-400 mx-auto mb-3" />
+            <p className="text-sm text-foreground/90">{error}</p>
+            <Link to="/" className="mt-5 inline-block text-sm font-medium text-primary underline underline-offset-4">
               Back to Home
             </Link>
           </div>
@@ -222,15 +227,15 @@ export default function UnlockPage() {
         {!loading && data && !error && (
           <div className="space-y-4">
             {/* Target card */}
-            <div className="flex items-center gap-3.5 rounded-2xl border border-stone-300 bg-white p-4">
-              <div className="w-11 h-11 shrink-0 rounded-xl bg-stone-900 flex items-center justify-center">
-                {isMovie ? <Film className="w-5 h-5 text-stone-50" /> : <FileVideo className="w-5 h-5 text-stone-50" />}
+            <div className="flex items-center gap-3.5 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary to-accent text-primary-foreground">
+                {isMovie ? <Film className="w-5 h-5" /> : <FileVideo className="w-5 h-5" />}
               </div>
               <div className="min-w-0">
-                <div className="text-[10px] uppercase tracking-[0.18em] text-stone-500">
+                <div className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
                   {isMovie ? (data.movie_type === "tv" ? "Series" : "Movie") : "Your file"}
                 </div>
-                <div className="truncate text-sm sm:text-base font-semibold text-stone-900">{data.file_name}</div>
+                <div className="truncate text-sm font-semibold sm:text-base">{data.file_name}</div>
               </div>
             </div>
 
@@ -241,8 +246,8 @@ export default function UnlockPage() {
                 const active = stage === n - 1;
                 return (
                   <div key={n} className="flex-1">
-                    <div className={`h-1.5 rounded-full ${done ? "bg-emerald-500" : active ? "bg-stone-900" : "bg-stone-200"}`} />
-                    <div className={`mt-1.5 text-[11px] ${done || active ? "text-stone-700" : "text-stone-400"}`}>
+                    <div className={`h-1.5 rounded-full ${done ? "bg-emerald-400" : active ? "bg-gradient-to-r from-primary to-accent" : "bg-white/10"}`} />
+                    <div className={`mt-1.5 text-[11px] ${done || active ? "text-foreground/80" : "text-muted-foreground"}`}>
                       Stage {n}
                     </div>
                   </div>
@@ -301,8 +306,8 @@ export default function UnlockPage() {
               </StageCard>
             )}
 
-            <div className="flex items-start gap-2 rounded-xl bg-stone-100 px-4 py-3 text-[11px] leading-relaxed text-stone-600">
-              <Lock className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+            <div className="flex items-start gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-[11px] leading-relaxed text-muted-foreground">
+              <Lock className="w-3.5 h-3.5 mt-0.5 shrink-0 text-primary" />
               Each stage has two sponsor visits: the first opens the ad, the second confirms it. The unlock itself is verified on the server.
             </div>
           </div>
@@ -313,13 +318,13 @@ export default function UnlockPage() {
         <DialogContent className="max-w-md rounded-2xl">
           <DialogHeader>
             <DialogTitle className="text-base font-semibold">Stay a few seconds on the sponsor page</DialogTitle>
-            <DialogDescription className="text-sm leading-relaxed text-stone-600">
+            <DialogDescription className="text-sm leading-relaxed text-muted-foreground">
               This is the second sponsor visit for this stage. The sponsor page opens in a new tab — stay
               there a few seconds, then come back here. Verification finishes in the background and the
               stage unlocks by itself.
             </DialogDescription>
           </DialogHeader>
-          <div className="rounded-xl bg-stone-100 px-3.5 py-3 text-xs leading-relaxed text-stone-700">
+          <div className="rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-3 text-xs leading-relaxed text-foreground/80">
             1. Press the sponsor link button — the page opens in a new tab
             <br />
             2. Stay on that page for a few seconds
@@ -329,7 +334,7 @@ export default function UnlockPage() {
           <DialogFooter>
             <Button
               onClick={() => setNoteOpen(false)}
-              className="w-full rounded-xl bg-stone-900 text-stone-50 hover:bg-stone-800"
+              className="w-full rounded-xl bg-gradient-to-r from-primary to-accent text-primary-foreground hover:opacity-95"
             >
               Got it
             </Button>

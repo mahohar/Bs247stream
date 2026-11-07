@@ -14,30 +14,30 @@ export default function FileCard({ item, busy, onUnlock }) {
   const { label, Icon } = kindOf(item.file_name, item.media_type);
 
   return (
-    <div className="group flex items-center gap-3 sm:gap-4 rounded-2xl border border-stone-300 bg-white p-3 sm:p-4 transition-colors hover:border-stone-400">
-      <div className="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-xl bg-stone-900 flex items-center justify-center">
-        <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-stone-50" />
+    <div className="group flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-3 transition-colors hover:border-primary/35 hover:bg-white/[0.05] sm:gap-4 sm:p-4">
+      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary/25 to-accent/25 text-primary sm:h-11 sm:w-11">
+        <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] sm:text-sm font-semibold leading-snug text-stone-900 line-clamp-2 break-words">
+        <p className="line-clamp-2 break-words text-[13px] font-semibold leading-snug text-foreground sm:text-sm">
           {item.file_name}
         </p>
-        <p className="mt-0.5 text-[11px] uppercase tracking-[0.14em] text-stone-500">{label}</p>
+        <p className="mt-0.5 text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{label}</p>
       </div>
 
       <button
         onClick={() => onUnlock(item)}
         disabled={busy}
-        className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-stone-900 px-3.5 sm:px-4 py-2 text-xs font-medium text-stone-50 hover:bg-stone-800 disabled:opacity-60 transition-colors"
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-primary to-accent px-3.5 py-2 text-xs font-semibold text-primary-foreground transition-transform hover:scale-[1.03] disabled:opacity-60 sm:px-4"
       >
         {busy ? (
           <>
-            <Loader2 className="w-3.5 h-3.5 animate-spin" /> <span className="hidden sm:inline">Opening…</span>
+            <Loader2 className="h-3.5 w-3.5 animate-spin" /> <span className="hidden sm:inline">Opening…</span>
           </>
         ) : (
           <>
-            <Lock className="w-3.5 h-3.5" /> Unlock
+            <Lock className="h-3.5 w-3.5" /> Unlock
           </>
         )}
       </button>

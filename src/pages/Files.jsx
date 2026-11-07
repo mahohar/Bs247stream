@@ -81,21 +81,21 @@ export default function Files() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-50 text-stone-900">
+    <div className="min-h-screen text-foreground">
       <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        <header className="flex items-center justify-between gap-4 py-5 border-b border-stone-200">
+        <header className="flex items-center justify-between gap-4 py-4 border-b border-white/[0.07]">
           <Link to="/" className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-lg bg-stone-900 text-stone-50 flex items-center justify-center">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-primary to-accent text-primary-foreground neon-glow">
               <Sparkles className="w-4 h-4" />
             </span>
-            <span className="font-semibold tracking-tight text-[15px]">TeleFilter</span>
+            <span className="font-heading font-semibold tracking-tight text-[15px]">TeleFilter</span>
           </Link>
           <nav className="flex items-center gap-1.5 sm:gap-2 text-sm">
             <a
               href={botUsername ? `https://t.me/${botUsername}` : "/"}
               target={botUsername ? "_blank" : undefined}
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 bg-stone-900 hover:bg-stone-800 text-stone-50 rounded-full px-4 py-2 font-medium transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-primary to-accent px-4 py-2 font-semibold text-primary-foreground transition-transform hover:scale-[1.03]"
             >
               <Send className="w-3.5 h-3.5" /> Bot
             </a>
@@ -103,31 +103,31 @@ export default function Files() {
         </header>
 
         <section className="pt-10 sm:pt-14 pb-6">
-          <span className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-stone-500 border border-stone-300 rounded-full px-3 py-1">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
             Site search
           </span>
-          <h1 className="mt-4 text-[1.9rem] leading-[1.12] sm:text-[2.6rem] sm:leading-[1.08] font-semibold tracking-tight">
+          <h1 className="mt-4 text-[1.9rem] font-semibold leading-[1.12] tracking-tight sm:text-[2.6rem] sm:leading-[1.08]">
             Find a file,
             <br />
-            <span className="text-stone-400">unlock it after two ads.</span>
+            <span className="neon-gradient-text">unlock it after two ads.</span>
           </h1>
-          <p className="mt-3 text-[15px] text-stone-600 max-w-xl leading-relaxed">
+          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
             Only the files indexed in the bot can be searched here. After unlocking, the file arrives
             directly in the Telegram bot — and videos also play right here, loading in small 4 MB chunks
             instead of downloading the whole file first.
           </p>
 
           <form onSubmit={submit} className="relative mt-6">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
             <input
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Type a movie, series or document name…"
-              className="w-full rounded-full border border-stone-300 bg-white pl-11 pr-24 sm:pr-28 py-3.5 text-sm placeholder:text-stone-400 focus:outline-none focus:border-stone-900 transition-colors"
+              className="w-full rounded-full border border-white/10 bg-white/[0.04] py-3.5 pl-11 pr-24 text-sm text-foreground placeholder:text-muted-foreground/70 transition-colors focus:border-primary/50 focus:shadow-neon focus:outline-none sm:pr-28"
             />
             <button
               type="submit"
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full bg-stone-900 hover:bg-stone-800 text-stone-50 text-xs font-semibold px-4 py-2.5 transition-colors"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-primary to-accent px-4 py-2.5 text-xs font-semibold text-primary-foreground transition-transform hover:scale-[1.03]"
             >
               Search
             </button>
@@ -138,7 +138,7 @@ export default function Files() {
               <button
                 onClick={() => apply({ q: query, lang: "all" })}
                 className={`shrink-0 rounded-full border px-3.5 h-8 text-[11px] font-semibold uppercase tracking-wide transition-colors ${
-                  lang === "all" ? "bg-stone-900 text-stone-50 border-stone-900" : "border-stone-300 text-stone-600 hover:border-stone-400"
+                  lang === "all" ? "bg-primary/20 text-primary border-primary/50" : "border-white/10 text-muted-foreground hover:border-primary/40 hover:text-foreground"
                 }`}
               >
                 All ({data.all_total})
@@ -148,7 +148,7 @@ export default function Files() {
                   key={l.code}
                   onClick={() => apply({ q: query, lang: l.code })}
                   className={`shrink-0 rounded-full border px-3.5 h-8 text-[11px] font-semibold uppercase tracking-wide transition-colors ${
-                    lang === l.code ? "bg-stone-900 text-stone-50 border-stone-900" : "border-stone-300 text-stone-600 hover:border-stone-400"
+                    lang === l.code ? "bg-primary/20 text-primary border-primary/50" : "border-white/10 text-muted-foreground hover:border-primary/40 hover:text-foreground"
                   }`}
                 >
                   {l.label} ({l.count})
@@ -160,7 +160,7 @@ export default function Files() {
 
         <section className="pb-16">
           {error && (
-            <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 mb-4 text-sm text-rose-700">
+            <div className="mb-4 flex items-start gap-2 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
               <Info className="w-4 h-4 mt-0.5 shrink-0" /> {error}
             </div>
           )}
@@ -168,28 +168,28 @@ export default function Files() {
           {loading ? (
             <div className="space-y-2.5">
               {[0, 1, 2, 3, 4].map((i) => (
-                <div key={i} className="h-[72px] rounded-2xl border border-stone-200 bg-stone-100 animate-pulse" />
+                <div key={i} className="h-[72px] animate-pulse rounded-2xl border border-white/[0.06] bg-white/[0.03]" />
               ))}
             </div>
           ) : !query.trim() ? (
-            <div className="rounded-2xl border border-dashed border-stone-300 py-16 text-center">
-              <FolderOpen className="w-8 h-8 text-stone-400 mx-auto mb-3" />
-              <p className="text-sm text-stone-600">Type a name in the search box above.</p>
-              <p className="mt-1 text-xs text-stone-400">Example: movie name, series name, PDF name.</p>
+            <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] py-16 text-center">
+              <FolderOpen className="mx-auto mb-3 h-8 w-8 text-primary/70" />
+              <p className="text-sm text-foreground/80">Type a name in the search box above.</p>
+              <p className="mt-1 text-xs text-muted-foreground">Example: movie name, series name, PDF name.</p>
             </div>
           ) : data.items.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-stone-300 py-16 text-center">
-              <p className="text-sm text-stone-700">No results for "{query}".</p>
-              <p className="mt-1 text-xs text-stone-500">Check the spelling or try a shorter name.</p>
+            <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] py-16 text-center">
+              <p className="text-sm text-foreground/80">No results for "{query}".</p>
+              <p className="mt-1 text-xs text-muted-foreground">Check the spelling or try a shorter name.</p>
             </div>
           ) : (
             <>
               <div className="flex items-center justify-between gap-3 mb-3">
-                <p className="text-sm text-stone-600">
-                  <span className="font-semibold text-stone-900">{data.total}</span> result{data.total === 1 ? "" : "s"}
+                <p className="text-sm text-muted-foreground">
+                  <span className="font-semibold text-primary">{data.total}</span> result{data.total === 1 ? "" : "s"}
                   {lang !== "all" && " in this language"}
                 </p>
-                <p className="text-xs text-stone-400">Page {data.page} / {data.pages}</p>
+                <p className="text-xs text-muted-foreground">Page {data.page} / {data.pages}</p>
               </div>
 
               <div className="space-y-2.5">
@@ -203,15 +203,15 @@ export default function Files() {
                   <button
                     onClick={() => apply({ q: query, lang, page: data.page - 1 })}
                     disabled={data.page <= 1}
-                    className="inline-flex items-center gap-1 rounded-full border border-stone-300 px-3.5 py-2 text-xs font-medium text-stone-700 hover:border-stone-900 disabled:opacity-40 transition-colors"
+                    className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-2 text-xs font-medium text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary disabled:opacity-40"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" /> Previous
                   </button>
-                  <span className="px-2 text-xs text-stone-500">{data.page} / {data.pages}</span>
+                  <span className="px-2 text-xs text-muted-foreground">{data.page} / {data.pages}</span>
                   <button
                     onClick={() => apply({ q: query, lang, page: data.page + 1 })}
                     disabled={data.page >= data.pages}
-                    className="inline-flex items-center gap-1 rounded-full border border-stone-300 px-3.5 py-2 text-xs font-medium text-stone-700 hover:border-stone-900 disabled:opacity-40 transition-colors"
+                    className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-2 text-xs font-medium text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary disabled:opacity-40"
                   >
                     Next <ChevronRight className="w-3.5 h-3.5" />
                   </button>

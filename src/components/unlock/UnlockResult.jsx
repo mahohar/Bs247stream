@@ -24,11 +24,16 @@ export default function UnlockResult({ data, token }) {
     }
   };
 
+  const secondary =
+    "flex items-center justify-center gap-1.5 rounded-lg border border-white/10 py-2.5 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground";
+  const primary =
+    "flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent py-3.5 text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.01]";
+
   return (
-    <div className="rounded-2xl border border-stone-300 bg-white p-5 sm:p-6 space-y-4">
-      <div className="flex items-center justify-center gap-2 text-emerald-700">
-        <CheckCircle2 className="w-5 h-5" />
-        <span className="font-semibold text-sm">Both stages complete — unlocked</span>
+    <div className="neon-panel space-y-4 p-5 sm:p-6">
+      <div className="flex items-center justify-center gap-2 text-emerald-300">
+        <CheckCircle2 className="h-5 w-5" />
+        <span className="text-sm font-semibold">Both stages complete — unlocked</span>
       </div>
 
       {isMovie ? (
@@ -36,39 +41,33 @@ export default function UnlockResult({ data, token }) {
           {data.direct_play && data.direct_play_url && (
             showDirect ? (
               <div className="space-y-2.5">
-                <div className="relative w-full overflow-hidden rounded-xl border border-stone-300 bg-black">
+                <div className="relative w-full overflow-hidden rounded-xl border border-white/10 bg-black">
                   <iframe
                     src={data.direct_play_url}
                     title="Direct player"
-                    className="w-full aspect-video"
+                    className="aspect-video w-full"
                     allowFullScreen
                     frameBorder="0"
                     allow="autoplay; fullscreen; encrypted-media"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <button
-                    onClick={() => setShowDirect(false)}
-                    className="flex items-center justify-center gap-1.5 rounded-lg border border-stone-300 py-2.5 text-xs text-stone-600 hover:text-stone-900 hover:border-stone-400 transition-colors"
-                  >
-                    <X className="w-3.5 h-3.5" /> Close player
+                  <button onClick={() => setShowDirect(false)} className={secondary}>
+                    <X className="h-3.5 w-3.5" /> Close player
                   </button>
                   <a
                     href={data.direct_play_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-1.5 rounded-lg bg-stone-900 py-2.5 text-xs font-medium text-stone-50 hover:bg-stone-800 transition-colors"
+                    className="flex items-center justify-center gap-1.5 rounded-lg bg-white/[0.08] py-2.5 text-xs font-medium text-foreground transition-colors hover:bg-white/[0.12]"
                   >
-                    <Play className="w-3.5 h-3.5" /> Open direct URL
+                    <Play className="h-3.5 w-3.5" /> Open direct URL
                   </a>
                 </div>
               </div>
             ) : (
-              <button
-                onClick={() => setShowDirect(true)}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-stone-900 py-3.5 text-sm font-semibold text-stone-50 hover:bg-stone-800 transition-colors"
-              >
-                <Play className="w-4 h-4" /> Direct Play — open player
+              <button onClick={() => setShowDirect(true)} className={primary}>
+                <Play className="h-4 w-4" /> Direct Play — open player
               </button>
             )
           )}
@@ -76,29 +75,29 @@ export default function UnlockResult({ data, token }) {
           {data.stream_path ? (
             <Link
               to={data.stream_path}
-              className={`flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-semibold transition-colors ${
+              className={
                 data.direct_play
-                  ? "border border-stone-300 text-stone-900 hover:border-stone-900"
-                  : "bg-stone-900 text-stone-50 hover:bg-stone-800"
-              }`}
+                  ? "flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 py-3.5 text-sm font-semibold text-foreground transition-colors hover:border-primary/40"
+                  : primary
+              }
             >
-              <Film className="w-4 h-4" /> Open movie player
+              <Film className="h-4 w-4" /> Open movie player
             </Link>
           ) : !data.direct_play_url ? (
-            <p className="text-center text-sm text-stone-500">Movie link is not available — please try again from the bot.</p>
+            <p className="text-center text-sm text-muted-foreground">Movie link is not available — please try again from the bot.</p>
           ) : null}
         </div>
       ) : showPlayer && data.play_url ? (
         <div className="space-y-2.5">
-          <div className="relative w-full overflow-hidden rounded-xl border border-stone-300 bg-black">
+          <div className="relative w-full overflow-hidden rounded-xl border border-white/10 bg-black">
             {data.play_mode === "stream" || data.play_mode === "filebot" ? (
-              <video src={data.play_url} controls controlsList="nodownload" playsInline className="w-full aspect-video bg-black" />
+              <video src={data.play_url} controls controlsList="nodownload" playsInline className="aspect-video w-full bg-black" />
             ) : (
-              <iframe src={data.play_url} title="Player" className="w-full aspect-video" allowFullScreen frameBorder="0" />
+              <iframe src={data.play_url} title="Player" className="aspect-video w-full" allowFullScreen frameBorder="0" />
             )}
           </div>
-          <button onClick={() => setShowPlayer(false)} className="flex w-full items-center justify-center gap-1.5 py-1 text-xs text-stone-500 hover:text-stone-900">
-            <X className="w-3.5 h-3.5" /> Close player
+          <button onClick={() => setShowPlayer(false)} className="flex w-full items-center justify-center gap-1.5 py-1 text-xs text-muted-foreground hover:text-foreground">
+            <X className="h-3.5 w-3.5" /> Close player
           </button>
         </div>
       ) : (
@@ -106,30 +105,27 @@ export default function UnlockResult({ data, token }) {
           {data.is_video && data.play_url && (
             <button
               onClick={() => setShowPlayer(true)}
-              className="flex w-full items-center gap-3 rounded-xl border border-stone-300 px-4 py-3.5 text-left hover:border-stone-900 transition-colors"
+              className="flex w-full items-center gap-3 rounded-xl border border-white/10 px-4 py-3.5 text-left transition-colors hover:border-primary/40"
             >
-              <span className="w-9 h-9 shrink-0 rounded-lg bg-stone-900 flex items-center justify-center">
-                <Play className="w-4 h-4 text-stone-50" />
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-primary to-accent text-primary-foreground">
+                <Play className="h-4 w-4" />
               </span>
               <span className="min-w-0">
-                <span className="block text-sm font-semibold text-stone-900">Play here</span>
-                <span className="block text-[11px] text-stone-500">Watch in the site player</span>
+                <span className="block text-sm font-semibold text-foreground">Play here</span>
+                <span className="block text-[11px] text-muted-foreground">Watch in the site player</span>
               </span>
             </button>
           )}
 
           {data.is_video && data.watch_path && (
-            <Link
-              to={data.watch_path}
-              className="flex items-center justify-center gap-1.5 rounded-lg border border-stone-300 py-2.5 text-xs text-stone-600 hover:text-stone-900 hover:border-stone-400 transition-colors"
-            >
-              <Film className="w-3.5 h-3.5" /> Open full player
-              <span className="text-[10px] text-stone-400">direct media stream</span>
+            <Link to={data.watch_path} className={secondary}>
+              <Film className="h-3.5 w-3.5" /> Open full player
+              <span className="text-[10px] text-muted-foreground/70">direct media stream</span>
             </Link>
           )}
 
           {data.is_video && !data.play_url && (
-            <p className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-[11px] leading-relaxed text-amber-800">
+            <p className="rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-[11px] leading-relaxed text-amber-200">
               Playback is not connected yet — the filebot service has no stream API or the bot is not in the source
               channel. You can still get the file on Telegram.
             </p>
@@ -139,35 +135,32 @@ export default function UnlockResult({ data, token }) {
             <>
               <a
                 href={botLink}
-                className="flex w-full items-center gap-3 rounded-xl border border-stone-300 px-4 py-3.5 hover:border-stone-900 transition-colors"
+                className="flex w-full items-center gap-3 rounded-xl border border-white/10 px-4 py-3.5 transition-colors hover:border-primary/40"
               >
-                <span className="w-9 h-9 shrink-0 rounded-lg bg-stone-100 border border-stone-200 flex items-center justify-center">
-                  <Send className="w-4 h-4 text-stone-900" />
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/[0.05] text-primary">
+                  <Send className="h-4 w-4" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-stone-900">Send on Telegram</span>
-                  <span className="block text-[11px] text-stone-500">Receive the file in the bot chat</span>
+                  <span className="block text-sm font-semibold text-foreground">Send on Telegram</span>
+                  <span className="block text-[11px] text-muted-foreground">Receive the file in the bot chat</span>
                 </span>
               </a>
               <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={copyLink}
-                  className="flex items-center justify-center gap-1.5 rounded-lg border border-stone-300 py-2.5 text-xs text-stone-600 hover:text-stone-900 hover:border-stone-400 transition-colors"
-                >
-                  <Copy className="w-3.5 h-3.5" /> {copied ? "Copied" : "Copy link"}
+                <button onClick={copyLink} className={secondary}>
+                  <Copy className="h-3.5 w-3.5" /> {copied ? "Copied" : "Copy link"}
                 </button>
                 <a
                   href={botLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-1.5 rounded-lg bg-stone-900 py-2.5 text-xs font-medium text-stone-50 hover:bg-stone-800 transition-colors"
+                  className="flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-accent py-2.5 text-xs font-semibold text-primary-foreground"
                 >
-                  <Download className="w-3.5 h-3.5" /> Get File
+                  <Download className="h-3.5 w-3.5" /> Get File
                 </a>
               </div>
             </>
           ) : (
-            <p className="text-center text-sm text-stone-500">The bot username is not set — ask the admin to finish the setup.</p>
+            <p className="text-center text-sm text-muted-foreground">The bot username is not set — ask the admin to finish the setup.</p>
           )}
         </div>
       )}

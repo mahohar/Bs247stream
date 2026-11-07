@@ -3,15 +3,15 @@ import AdCode from "@/components/ads/AdCode";
 
 // Ek ad slot — Adsterra script/code, image banner, ya khaali (kuch nahi)
 export default function BannerSlot({ banner, label = "Advertisement", className = "" }) {
-  const frame = "relative block w-full overflow-hidden rounded-xl border border-stone-300 bg-stone-100";
+  const frame = "relative block w-full overflow-hidden rounded-xl border border-white/10 bg-white/[0.03]";
 
   if (!banner) return null;
 
   if (banner.mode === "code") {
     if (!banner.code) return null;
     return (
-      <div className={`relative w-full overflow-hidden rounded-xl border border-stone-300 bg-stone-100 ${className}`}>
-        <span className="absolute top-1.5 left-2 z-10 text-[9px] uppercase tracking-[0.18em] text-stone-500/80 bg-white/70 px-1.5 py-0.5 rounded">
+      <div className={`relative w-full overflow-hidden rounded-xl border border-white/10 bg-white/[0.03] ${className}`}>
+        <span className="absolute top-1.5 left-2 z-10 rounded bg-black/50 px-1.5 py-0.5 text-[9px] uppercase tracking-[0.18em] text-white/60">
           {label}
         </span>
         <AdCode code={banner.code} height={banner.height} />
@@ -29,7 +29,7 @@ export default function BannerSlot({ banner, label = "Advertisement", className 
         className="w-full h-auto block"
         fittingType="fill"
       />
-      <span className="absolute top-1.5 left-2 text-[9px] uppercase tracking-[0.18em] text-stone-500/80 bg-white/70 px-1.5 py-0.5 rounded">
+      <span className="absolute top-1.5 left-2 rounded bg-black/50 px-1.5 py-0.5 text-[9px] uppercase tracking-[0.18em] text-white/60">
         {label}
       </span>
     </>
