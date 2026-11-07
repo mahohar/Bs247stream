@@ -1,0 +1,48 @@
+{
+  "title": "SiteVisit",
+  "type": "object",
+  "properties": {
+    "browser_id": {
+      "type": "string",
+      "title": "Browser ID"
+    },
+    "path": {
+      "type": "string",
+      "title": "Last Path"
+    },
+    "first_seen": {
+      "type": "string",
+      "title": "First Seen"
+    },
+    "last_seen": {
+      "type": "string",
+      "title": "Last Seen"
+    }
+  },
+  "required": [
+    "browser_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  },
+  "name": "SiteVisit"
+}

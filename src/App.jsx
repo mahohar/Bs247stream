@@ -19,6 +19,12 @@ import TgWatch from '@/pages/TgWatch';
 import TeraBox from '@/pages/TeraBox';
 import TeraBoxData from '@/pages/TeraBoxData';
 import Admin from '@/pages/Admin';
+import Help from '@/pages/Help';
+import ReferralDashboard from '@/pages/ReferralDashboard';
+import ReferralActivity from '@/pages/ReferralActivity';
+import Analytics from '@/pages/Analytics';
+import AdSettings from '@/pages/AdSettings';
+import VisitorPing from '@/components/VisitorPing';
 import Login from '@/pages/Login';
 import Register from '@/pages/Register';
 import ForgotPassword from '@/pages/ForgotPassword';
@@ -60,8 +66,13 @@ const AuthenticatedApp = () => {
       <Route path="/watch" element={<TgWatch />} />
       <Route path="/terabox" element={<TeraBox />} />
       <Route path="/terabox-data" element={<TeraBoxData />} />
+      <Route path="/help" element={<Help />} />
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
         <Route path="/admin" element={<Admin />} />
+        <Route path="/analytics" element={<Analytics />} />
+        <Route path="/ad-settings" element={<AdSettings />} />
+        <Route path="/referral-dashboard" element={<ReferralDashboard />} />
+        <Route path="/referral-activity" element={<ReferralActivity />} />
       </Route>
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
@@ -80,6 +91,7 @@ function App() {
       <QueryClientProvider client={queryClientInstance}>
         <Router>
           <ScrollToTop />
+          <VisitorPing />
           <AuthenticatedApp />
         </Router>
         <Toaster />

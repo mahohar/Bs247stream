@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Settings2, SlidersHorizontal, BarChart3, Megaphone, Upload, Send, Copy, TrendingUp, Database, FileText, Radio, FileJson, Link2 } from "lucide-react";
 import AdminSetup from "@/components/admin/AdminSetup";
 import AdminSettingsTab from "@/components/admin/AdminSettingsTab";
@@ -49,6 +50,20 @@ export default function Admin() {
           <div className="min-w-0">
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Admin Panel</h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">Bot control center — setup, monetization, stats</p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <Link
+              to="/analytics"
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-slate-600 transition-colors"
+            >
+              <BarChart3 className="w-3.5 h-3.5" /> Analytics
+            </Link>
+            <Link
+              to="/ad-settings"
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-slate-600 transition-colors"
+            >
+              <Megaphone className="w-3.5 h-3.5" /> Ads
+            </Link>
           </div>
         </div>
 

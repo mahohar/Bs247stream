@@ -6,6 +6,20 @@ export function normalizeCode(value: unknown) {
   return String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
 }
 
+// Referred friends ko anonymous label — asli naam/email kabhi expose nahi hota
+const ALIAS_ONE = ['Quick', 'Silent', 'Bright', 'Clever', 'Swift', 'Brave', 'Lucky', 'Calm', 'Bold', 'Misty'];
+const ALIAS_TWO = ['Falcon', 'Otter', 'Panda', 'Tiger', 'Comet', 'Willow', 'Raven', 'Koala', 'Fox', 'Heron'];
+
+export function aliasFor(seed: unknown) {
+  const text = String(seed || '');
+  let hash = 0;
+  for (let i = 0; i < text.length; i++) hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
+  const one = ALIAS_ONE[hash % ALIAS_ONE.length];
+  const two = ALIAS_TWO[(hash >>> 4) % ALIAS_TWO.length];
+  const num = ((hash >>> 8) % 900) + 100;
+  return `${one} ${two} ${num}`;
+}
+
 function makeCode() {
   const bytes = new Uint8Array(6);
   crypto.getRandomValues(bytes);

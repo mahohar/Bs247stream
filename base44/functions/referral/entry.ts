@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { getProfile, joinReferral, referralSettings } from '../../shared/referral.ts';
+import { getProfile, joinReferral, referralSettings, aliasFor } from '../../shared/referral.ts';
 
 // Referral: apna code/stats, referral join, aur free-unlock credit se unlock
 export default async function(req: Request): Promise<Response> {
@@ -69,6 +69,27 @@ export default async function(req: Request): Promise<Response> {
         stage2_at: ur.stage2_at || new Date().toISOString(),
       });
       return Response.json({ ok: true, unlocked: true, balance });
+    }
+
+    if (action === 'activity') {
+      if (!user) return Response.json({ error: 'login_required' }, { status: 401 });
+      const profile = await getProfile(base44, user);
+      const page = await base44.asServiceRole.entities.AppReferral.filter(
+        { referrer_user_id: user.id, status: 'completed' },
+        { sort: '-completed_at', limit: 50 }
+      );
+      const items = (page.items || []).map((r: any) => ({
+        id: r.id,
+        alias: aliasFor(r.id),
+        amount: Number(r.reward_amount) || settings.amount,
+        date: r.completed_at || r.updated_date || r.created_date,
+      }));
+      return Response.json({
+        ok: true,
+        completed: profile.completed || 0,
+        balance: profile.balance || 0,
+        items,
+      });
     }
 
     return Response.json({ error: 'unknown_action' }, { status: 400 });

@@ -1,0 +1,67 @@
+import { Trash2, Image as ImageIcon } from "lucide-react";
+import { Image } from "@/components/ui/image";
+import { placementLabel } from "@/lib/adPlacements";
+
+export default function BannerList({ banners, onToggle, onEdit, onDelete, loading }) {
+  if (loading) {
+    return (
+      <div className="space-y-2">
+        {[0, 1].map((i) => (
+          <div key={i} className="h-[74px] animate-pulse rounded-xl border border-slate-800 bg-slate-900/50" />
+        ))}
+      </div>
+    );
+  }
+
+  if (banners.length === 0) {
+    return (
+      <p className="rounded-2xl border border-dashed border-slate-800 py-10 text-center text-xs text-slate-500">
+        No banners yet — add your first one above.
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      {banners.map((b) => (
+        <div key={b.id} className="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/70 p-2.5">
+          <div className="h-14 w-24 shrink-0 overflow-hidden rounded-lg border border-slate-800 bg-slate-950">
+            {b.image_url ? (
+              <Image src={b.image_url} alt={b.name} className="h-full w-full object-cover" />
+            ) : (
+              <span className="grid h-full w-full place-items-center text-slate-700">
+                <ImageIcon className="h-4 w-4" />
+              </span>
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium">{b.name}</p>
+            <p className="truncate text-[11px] text-slate-500">
+              {placementLabel(b.placement)}
+              {b.target_url ? " · link set" : ""}
+            </p>
+          </div>
+          <button
+            onClick={() => onToggle(b)}
+            className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
+              b.enabled !== false
+                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+                : "border-slate-700 text-slate-500"
+            }`}
+          >
+            {b.enabled !== false ? "On" : "Off"}
+          </button>
+          <button onClick={() => onEdit(b)} className="shrink-0 px-1 text-xs text-slate-400 hover:text-slate-200">
+            Edit
+          </button>
+          <button
+            onClick={() => onDelete(b.id)}
+            className="shrink-0 p-2 text-slate-500 transition-colors hover:text-rose-400"
+          >
+            <Trash2 className="h-4 w-4" />
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
