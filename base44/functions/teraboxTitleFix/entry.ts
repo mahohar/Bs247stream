@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { parseShareLink } from '../../shared/terabox.ts';
 import { fetchTeraMeta } from '../../shared/teraboxMeta.ts';
+import { getTeraApis } from '../../shared/teraboxApis.ts';
 
 // Purane imported items me title link ka share-code hota hai aur thumbnail khaali.
 // Dono yahan API se bharte hain: pehle titles, titles khatam ho to thumbnails.
@@ -51,6 +52,7 @@ export default async function (req) {
     }
 
     const startedAt = Date.now();
+    const providers = await getTeraApis(base44);
     const updates = [];
     let fixed = 0;
     let thumbs = 0;
@@ -62,7 +64,7 @@ export default async function (req) {
         const item = items[cursor];
         cursor += 1;
         const link = parseShareLink(item.link);
-        const meta = link ? await fetchTeraMeta(link, 9000) : null;
+        const meta = link ? await fetchTeraMeta(link, 9000, providers) : null;
 
         const current = String(item.title || '').trim();
         const titleMissing = !item.title_real || !current || CODE_TITLE.test(current);

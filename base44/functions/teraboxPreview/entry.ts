@@ -1,5 +1,7 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { parseShareLink } from '../../shared/terabox.ts';
 import { fetchTeraMeta } from '../../shared/teraboxMeta.ts';
+import { getTeraApis } from '../../shared/teraboxApis.ts';
 
 // Public: browse page par jo cards dikh rahe hain unke title + thumbnail turant laata hai.
 // Kuch save nahi karta — sirf dikhane ke liye metadata deta hai.
@@ -23,6 +25,7 @@ export default async function (req) {
     if (!links.length) return Response.json({ items: [] }, { headers: { 'Cache-Control': 'no-store' } });
 
     const startedAt = Date.now();
+    const providers = await getTeraApis(createClientFromRequest(req));
     const items: { link: string; title: string; thumbnail_url: string; size: string }[] = [];
     let cursor = 0;
 
@@ -30,7 +33,7 @@ export default async function (req) {
       while (cursor < links.length && Date.now() - startedAt < DEADLINE_MS) {
         const link = links[cursor];
         cursor += 1;
-        const meta = await fetchTeraMeta(link, 10000);
+        const meta = await fetchTeraMeta(link, 10000, providers);
         if (meta) items.push({ link, title: meta.title, thumbnail_url: meta.thumbnail, size: meta.size });
       }
     };

@@ -5,6 +5,7 @@ import { TERA_PROVIDER_COUNT } from '@/lib/teraboxLink';
 
 export default function TeraBoxPanel({ link, player }) {
   const loading = player.phase === 'resolving' || player.phase === 'cooldown';
+  const total = Math.max(1, player.total || TERA_PROVIDER_COUNT);
   return (
     <section className="mt-8 pb-12" aria-label="TeraBox player">
       {player.phase === 'idle' ? (
@@ -14,7 +15,7 @@ export default function TeraBoxPanel({ link, player }) {
       ) : (
         <>
           <div className="mb-4 flex flex-wrap items-center gap-2 text-xs">
-            {Array.from({ length: TERA_PROVIDER_COUNT }, (_, index) => index).map((provider) => <span key={provider} className={`rounded-full border px-3 py-1.5 ${provider === player.provider ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-muted-foreground'}`}>API {provider + 1}</span>)}
+            {Array.from({ length: total }, (_, index) => index).map((provider) => <span key={provider} className={`rounded-full border px-3 py-1.5 ${provider === player.provider ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-muted-foreground'}`}>API {provider + 1}</span>)}
             {player.cycle > 1 && <span className="text-muted-foreground">Cycle {player.cycle}</span>}
           </div>
           {player.files.length > 1 && <label className="mb-4 block text-sm">Video<select value={player.selectedName} onChange={(event) => player.select(event.target.value)} className="mt-2 w-full rounded-xl border border-input bg-card p-3 text-base">{player.files.map((file) => <option key={file.name} value={file.name}>{file.name}</option>)}</select></label>}

@@ -133,9 +133,11 @@ export async function fetchTeraFiles(source, link, timeout = 10000, signal) {
 }
 
 // Saare providers ek saath — jo sabse pehle kaam kare wahi jeet ta hai
-export async function raceTeraFiles(link, timeout = 9000) {
+// providers admin panel se aati hain; na mile to built-in list.
+export async function raceTeraFiles(link, timeout = 9000, providers = TERA_PROVIDERS) {
   const controller = new AbortController();
-  const attempts = TERA_PROVIDERS.map(async (source, provider) => {
+  const list = providers && providers.length ? providers : TERA_PROVIDERS;
+  const attempts = list.map(async (source, provider) => {
     const files = await fetchTeraFiles(source, link, timeout, controller.signal);
     controller.abort(); // pehla winner mil gaya — baaki requests band
     return { provider, files };

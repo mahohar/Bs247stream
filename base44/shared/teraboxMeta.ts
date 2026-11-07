@@ -66,8 +66,13 @@ async function fromProvider(source: { url: string; param: string }, link: string
 }
 
 // Pehle 3 providers ek saath — jo sabse pehle sahi data de wahi jeet ta hai
-export async function fetchTeraMeta(link: string, timeout = 12000): Promise<TeraMeta | null> {
-  const attempts = TERA_PROVIDERS.slice(0, 3).map((source) => fromProvider(source, link, timeout));
+export async function fetchTeraMeta(
+  link: string,
+  timeout = 12000,
+  providers: { url: string; param: string }[] = TERA_PROVIDERS
+): Promise<TeraMeta | null> {
+  const list = providers && providers.length ? providers : TERA_PROVIDERS;
+  const attempts = list.slice(0, 3).map((source) => fromProvider(source, link, timeout));
   try {
     return await Promise.any(attempts);
   } catch {

@@ -1,0 +1,56 @@
+{
+  "title": "TeraBoxApi",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Label"
+    },
+    "url": {
+      "type": "string",
+      "title": "API URL"
+    },
+    "param": {
+      "type": "string",
+      "title": "Query Parameter",
+      "default": "url"
+    },
+    "order": {
+      "type": "integer",
+      "title": "Order",
+      "default": 0
+    },
+    "enabled": {
+      "type": "boolean",
+      "title": "Enabled",
+      "default": true
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "name",
+    "url"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  },
+  "name": "TeraBoxApi"
+}

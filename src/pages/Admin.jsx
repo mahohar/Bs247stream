@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Settings2, SlidersHorizontal, BarChart3, Megaphone, Upload, Send, Copy, TrendingUp, Database, FileText, Radio, FileJson, Link2 } from "lucide-react";
+import { Settings2, SlidersHorizontal, BarChart3, Megaphone, Upload, Send, Copy, TrendingUp, Database, FileText, Radio, FileJson, Link2, Server } from "lucide-react";
 import AdminSetup from "@/components/admin/AdminSetup";
 import AdminSettingsTab from "@/components/admin/AdminSettingsTab";
 import AdminStats from "@/components/admin/AdminStats";
@@ -15,6 +15,7 @@ import AdminChatExport from "@/components/admin/AdminChatExport";
 import AdminBridge from "@/components/admin/AdminBridge";
 import AdminShortener from "@/components/admin/AdminShortener";
 import AdminTeraBox from "@/components/admin/AdminTeraBox";
+import AdminTeraBoxApis from "@/components/admin/AdminTeraBoxApis";
 import AdminGate from "@/components/AdminGate";
 
 const TABS = [
@@ -28,6 +29,7 @@ const TABS = [
   { id: "importfiles", label: "Import Files", icon: FileText },
   { id: "chatexport", label: "Chat Export", icon: FileJson },
   { id: "terabox", label: "TeraBox Data", icon: FileText },
+  { id: "apis", label: "TeraBox APIs", icon: Server },
   { id: "broadcast", label: "Broadcast", icon: Megaphone },
   { id: "import", label: "Telethon Script", icon: Upload },
   { id: "forward", label: "Forward All", icon: Send },
@@ -93,6 +95,7 @@ export default function Admin() {
         {tab === "importfiles" && <AdminImportFiles />}
         {tab === "chatexport" && <AdminChatExport />}
         {tab === "terabox" && <AdminTeraBox />}
+        {tab === "apis" && <AdminTeraBoxApis />}
         {tab === "broadcast" && <AdminBroadcast />}
         {tab === "import" && <AdminImport />}
         {tab === "forward" && <AdminForward />}
