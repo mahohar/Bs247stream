@@ -150,6 +150,55 @@ export default async function (req) {
       });
     }
 
+    if (action === 'genres') {
+      const [m, t] = await Promise.all([get('/genre/movie/list'), get('/genre/tv/list')]);
+      return Response.json({
+        movie: (m.genres || []).map((g) => ({ id: g.id, name: g.name })),
+        tv: (t.genres || []).map((g) => ({ id: g.id, name: g.name })),
+      });
+    }
+
+    // Browse: type + genre (naam se) + sort — genre id movie aur tv me alag hoti hai
+    if (action === 'discover') {
+      const requested = String(body.type || 'all');
+      const type = requested === 'tv' ? 'tv' : requested === 'movie' ? 'movie' : 'all';
+      const page = Math.min(Math.max(Number(body.page) || 1, 1), 10);
+      const sortKey = String(body.sort || 'popularity.desc');
+      const genreName = String(body.genre || '').trim().slice(0, 40);
+      const types = type === 'all' ? ['movie', 'tv'] : [type];
+
+      const chunks = await Promise.all(
+        types.map(async (t) => {
+          const params = {
+            sort_by: sortKey === 'primary_release_date.desc'
+              ? (t === 'tv' ? 'first_air_date.desc' : 'primary_release_date.desc')
+              : sortKey,
+            page,
+            include_adult: 'false',
+          };
+          if (sortKey === 'vote_average.desc') params['vote_count.gte'] = '200';
+          if (genreName) {
+            const list = await get(`/genre/${t}/list`);
+            const found = (list.genres || []).find(
+              (g) => String(g.name).toLowerCase() === genreName.toLowerCase()
+            );
+            if (!found) return [];
+            params.with_genres = String(found.id);
+          }
+          const data = await get(`/discover/${t}`, params);
+          return trimCards(data.results).slice(0, 20).map((r) => ({ ...r, media_type: t }));
+        })
+      );
+
+      // Do liston ko baari-baari milao taaki browse mixed lage
+      const merged = [];
+      const max = Math.max(...chunks.map((c) => c.length), 0);
+      for (let i = 0; i < max; i++) {
+        for (const chunk of chunks) if (chunk[i]) merged.push(chunk[i]);
+      }
+      return Response.json({ page, results: merged.slice(0, 30) });
+    }
+
     return Response.json({ error: 'unknown_action' }, { status: 400 });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

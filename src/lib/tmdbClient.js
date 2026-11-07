@@ -19,3 +19,5 @@ export const getHome = () => call({ action: "home" });
 export const searchMedia = (query, page = 1) => call({ action: "search", query, page });
 export const getDetails = (type, id) => call({ action: "details", type, id });
 export const getSeason = (id, season) => call({ action: "season", id, season });
+export const getGenres = () => call({ action: "genres" });
+export const discoverMedia = (opts = {}) => call({ action: "discover", ...opts });

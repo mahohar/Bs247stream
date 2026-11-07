@@ -55,6 +55,14 @@
     "unlock_enabled": {
       "type": "boolean",
       "title": "Unlock Enabled"
+    },
+    "referral_enabled": {
+      "type": "boolean",
+      "title": "Referral Program Enabled"
+    },
+    "referral_rewards": {
+      "type": "integer",
+      "title": "Free Unlocks per Referral"
     }
   },
   "required": [

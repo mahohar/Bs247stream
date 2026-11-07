@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { Loader2, XCircle, FileVideo, Film, Lock, ShieldCheck } from "lucide-react";
 import StageCard from "@/components/unlock/StageCard";
 import UnlockResult from "@/components/unlock/UnlockResult";
+import CreditUnlock from "@/components/unlock/CreditUnlock";
 import BannerSlot from "@/components/home/BannerSlot";
 import SiteFooter from "@/components/SiteFooter";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
@@ -248,6 +249,13 @@ export default function UnlockPage() {
                 );
               })}
             </div>
+
+            {!data.unlocked && (
+              <CreditUnlock
+                token={token}
+                onUnlocked={() => setData((prev) => ({ ...prev, stage: 2, unlocked: true }))}
+              />
+            )}
 
             {data.unlocked ? (
               <UnlockResult data={data} token={token} />

@@ -1,14 +1,24 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Search, Loader2, Play, Film, Info, Star } from "lucide-react";
-import { getHome, searchMedia, img } from "@/lib/tmdbClient";
+import { Search, Loader2, Play, Film, Info, Star, Compass } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+import { getHome, searchMedia, discoverMedia, getGenres, img } from "@/lib/tmdbClient";
+import { listContinueWatching, listWatchlist } from "@/lib/watchStore";
+import { useAuth } from "@/lib/AuthContext";
 import MediaRow from "@/components/stream/MediaRow";
 import MediaCard from "@/components/stream/MediaCard";
+import ContinueWatching from "@/components/stream/ContinueWatching";
+import DiscoveryBar from "@/components/stream/DiscoveryBar";
+import ReferralCard from "@/components/referral/ReferralCard";
 import SiteFooter from "@/components/SiteFooter";
+
+const REF_KEY = "telefilter_ref";
 
 export default function Stream() {
   const [params, setParams] = useSearchParams();
   const query = params.get("q") || "";
+  const { user } = useAuth();
+
   const [home, setHome] = useState(null);
   const [results, setResults] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -16,9 +26,44 @@ export default function Stream() {
   const [error, setError] = useState("");
   const [text, setText] = useState(query);
 
+  const [genres, setGenres] = useState([]);
+  const [type, setType] = useState("all");
+  const [genre, setGenre] = useState("");
+  const [sort, setSort] = useState("popularity.desc");
+  const [browse, setBrowse] = useState([]);
+  const [browseLoading, setBrowseLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [moreLoading, setMoreLoading] = useState(false);
+
+  const [continueItems, setContinueItems] = useState([]);
+  const [myList, setMyList] = useState([]);
+
   useEffect(() => {
     setText(query);
   }, [query]);
+
+  // Referral link → code save karo, URL se hata do
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const code = sp.get("ref");
+    if (!code) return;
+    localStorage.setItem(REF_KEY, code.trim().toUpperCase());
+    sp.delete("ref");
+    const next = sp.toString();
+    window.history.replaceState({}, "", `${window.location.pathname}${next ? `?${next}` : ""}`);
+    setParams(sp, { replace: true });
+  }, []);
+
+  // Login ke baad pending referral claim karo
+  useEffect(() => {
+    if (!user) return;
+    const code = localStorage.getItem(REF_KEY);
+    if (!code) return;
+    base44.functions
+      .invoke("referral", { action: "join", code })
+      .then(() => localStorage.removeItem(REF_KEY))
+      .catch(() => {});
+  }, [user?.id]);
 
   useEffect(() => {
     setLoading(true);
@@ -27,7 +72,44 @@ export default function Stream() {
       .then(setHome)
       .catch((e) => setError(e.code === "not_configured" ? "TMDB key is not configured — ask the admin to add it." : e.message))
       .finally(() => setLoading(false));
+
+    getGenres()
+      .then((d) => {
+        const names = new Set();
+        [...(d.movie || []), ...(d.tv || [])].forEach((g) => names.add(g.name));
+        setGenres([...names].sort().map((name) => ({ id: name, name })));
+      })
+      .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setContinueItems([]);
+      setMyList([]);
+      return;
+    }
+    listContinueWatching(12).then(setContinueItems).catch(() => {});
+    listWatchlist(24).then(setMyList).catch(() => {});
+  }, [user?.id]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setBrowseLoading(true);
+    setPage(1);
+    discoverMedia({ type, genre, sort, page: 1 })
+      .then((d) => {
+        if (!cancelled) setBrowse(d.results || []);
+      })
+      .catch(() => {
+        if (!cancelled) setBrowse([]);
+      })
+      .finally(() => {
+        if (!cancelled) setBrowseLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [type, genre, sort]);
 
   useEffect(() => {
     if (!query.trim()) {
@@ -46,8 +128,12 @@ export default function Stream() {
         if (cancelled) return;
         setError(e.code === "not_configured" ? "TMDB key is not configured — ask the admin to add it." : e.message);
       })
-      .finally(() => { if (!cancelled) setSearching(false); });
-    return () => { cancelled = true; };
+      .finally(() => {
+        if (!cancelled) setSearching(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [query]);
 
   const submit = (e) => {
@@ -56,7 +142,26 @@ export default function Stream() {
     setParams(q ? { q } : {});
   };
 
+  const loadMore = async () => {
+    const next = page + 1;
+    setMoreLoading(true);
+    try {
+      const d = await discoverMedia({ type, genre, sort, page: next });
+      setBrowse((prev) => [...prev, ...(d.results || [])]);
+      setPage(next);
+    } catch (e) {}
+    setMoreLoading(false);
+  };
+
   const hero = home?.trending?.[0];
+  const listItems = myList.map((r) => ({
+    id: r.media_id,
+    media_type: r.media_type,
+    title: r.title,
+    poster_path: r.poster_path,
+    vote_average: r.vote_average || 0,
+    release_date: r.release_date || "",
+  }));
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
@@ -73,6 +178,12 @@ export default function Stream() {
               <Film className="w-4 h-4 text-white" />
             </div>
             <span className="font-semibold tracking-tight">Stream</span>
+          </Link>
+          <Link
+            to="/files"
+            className="text-xs font-medium text-slate-400 hover:text-white transition-colors"
+          >
+            File index
           </Link>
         </nav>
 
@@ -145,6 +256,54 @@ export default function Stream() {
                 </div>
               </section>
             )}
+
+            <ContinueWatching items={continueItems} />
+            {listItems.length > 0 && <MediaRow title="My List" items={listItems} />}
+
+            <ReferralCard />
+
+            {/* Browse */}
+            <section className="space-y-5">
+              <div className="flex items-center gap-2">
+                <Compass className="w-4 h-4 text-sky-400" />
+                <h2 className="text-lg sm:text-xl font-semibold tracking-tight">Browse</h2>
+              </div>
+
+              <DiscoveryBar
+                type={type}
+                onType={setType}
+                genre={genre}
+                onGenre={setGenre}
+                sort={sort}
+                onSort={setSort}
+                genres={genres}
+              />
+
+              {browseLoading ? (
+                <div className="flex items-center gap-2 text-sm text-slate-500 py-10 justify-center">
+                  <Loader2 className="w-4 h-4 animate-spin" /> Loading titles…
+                </div>
+              ) : browse.length === 0 ? (
+                <p className="text-sm text-slate-500">Nothing found for this filter. Try another genre.</p>
+              ) : (
+                <>
+                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
+                    {browse.map((item) => (
+                      <MediaCard key={`${item.media_type}-${item.id}`} item={item} />
+                    ))}
+                  </div>
+                  <div className="flex justify-center">
+                    <button
+                      onClick={loadMore}
+                      disabled={moreLoading}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 px-5 py-2.5 text-xs font-semibold text-slate-300 hover:border-slate-600 hover:text-white disabled:opacity-50 transition-colors"
+                    >
+                      {moreLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Load more
+                    </button>
+                  </div>
+                </>
+              )}
+            </section>
 
             <MediaRow title="Trending This Week" items={home?.trending} />
             <MediaRow title="Popular Movies" items={home?.movies} />

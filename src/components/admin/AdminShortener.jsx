@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { Link2, Image as ImageIcon, FileText, Lock } from "lucide-react";
+import { Link2, Image as ImageIcon, FileText, Lock, Gift } from "lucide-react";
 import AdminUnlockStages from "@/components/admin/AdminUnlockStages";
 import AdminBanners from "@/components/admin/AdminBanners";
 import AdminBlogPosts from "@/components/admin/AdminBlogPosts";
+import AdminReferrals from "@/components/admin/AdminReferrals";
 
 const SUB_TABS = [
   { id: "stages", label: "Unlock stages", icon: Lock },
+  { id: "referrals", label: "Referrals", icon: Gift },
   { id: "banners", label: "Banner ads", icon: ImageIcon },
   { id: "posts", label: "Blog posts", icon: FileText },
 ];
@@ -43,6 +45,7 @@ export default function AdminShortener() {
       </div>
 
       {sub === "stages" && <AdminUnlockStages />}
+      {sub === "referrals" && <AdminReferrals />}
       {sub === "banners" && <AdminBanners />}
       {sub === "posts" && <AdminBlogPosts />}
     </div>

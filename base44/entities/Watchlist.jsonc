@@ -1,0 +1,58 @@
+{
+  "title": "Watchlist",
+  "type": "object",
+  "properties": {
+    "media_type": {
+      "type": "string",
+      "title": "Media Type",
+      "enum": [
+        "movie",
+        "tv"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ]
+    },
+    "media_id": {
+      "type": "string",
+      "title": "TMDB ID"
+    },
+    "title": {
+      "type": "string",
+      "title": "Title"
+    },
+    "poster_path": {
+      "type": "string",
+      "title": "Poster Path"
+    },
+    "vote_average": {
+      "type": "number",
+      "title": "Rating"
+    },
+    "release_date": {
+      "type": "string",
+      "title": "Release Date"
+    }
+  },
+  "required": [
+    "media_type",
+    "media_id",
+    "title"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  },
+  "name": "Watchlist"
+}

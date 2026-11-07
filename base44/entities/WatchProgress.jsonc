@@ -1,0 +1,62 @@
+{
+  "title": "WatchProgress",
+  "type": "object",
+  "properties": {
+    "media_type": {
+      "type": "string",
+      "title": "Media Type",
+      "enum": [
+        "movie",
+        "tv"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ]
+    },
+    "media_id": {
+      "type": "string",
+      "title": "TMDB ID"
+    },
+    "title": {
+      "type": "string",
+      "title": "Title"
+    },
+    "poster_path": {
+      "type": "string",
+      "title": "Poster Path"
+    },
+    "season": {
+      "type": "integer",
+      "title": "Season"
+    },
+    "episode": {
+      "type": "integer",
+      "title": "Episode"
+    },
+    "episode_name": {
+      "type": "string",
+      "title": "Episode Name"
+    }
+  },
+  "required": [
+    "media_type",
+    "media_id",
+    "title"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  },
+  "name": "WatchProgress"
+}
