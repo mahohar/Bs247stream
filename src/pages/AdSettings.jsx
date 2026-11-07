@@ -5,18 +5,21 @@ import { base44 } from "@/api/base44Client";
 import AdminGate from "@/components/AdminGate";
 import BannerForm, { EMPTY_BANNER } from "@/components/ads/BannerForm";
 import BannerList from "@/components/ads/BannerList";
+import AdGuide from "@/components/ads/AdGuide";
 
 export default function AdSettings() {
   const [banners, setBanners] = useState([]);
   const [form, setForm] = useState(EMPTY_BANNER);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const load = async () => {
     try {
       const page = await base44.entities.AdBanner.filter({}, { sort: "-created_date", limit: 50 });
       setBanners(page.items || []);
+      setError("");
     } catch (e) {
-      setBanners([]);
+      setError("Could not load your banners. Please refresh.");
     }
     setLoading(false);
   };
@@ -27,14 +30,24 @@ export default function AdSettings() {
 
   const toggle = async (banner) => {
     const enabled = banner.enabled === false;
-    await base44.entities.AdBanner.update(banner.id, { enabled });
-    setBanners((list) => list.map((b) => (b.id === banner.id ? { ...b, enabled } : b)));
+    try {
+      await base44.entities.AdBanner.update(banner.id, { enabled });
+      setBanners((list) => list.map((b) => (b.id === banner.id ? { ...b, enabled } : b)));
+      setError("");
+    } catch (e) {
+      setError("Could not update that banner. Please try again.");
+    }
   };
 
   const remove = async (id) => {
-    await base44.entities.AdBanner.delete(id);
-    setBanners((list) => list.filter((b) => b.id !== id));
-    if (form.id === id) setForm(EMPTY_BANNER);
+    try {
+      await base44.entities.AdBanner.delete(id);
+      setBanners((list) => list.filter((b) => b.id !== id));
+      if (form.id === id) setForm(EMPTY_BANNER);
+      setError("");
+    } catch (e) {
+      setError("Could not delete that banner. Please try again.");
+    }
   };
 
   return (
@@ -56,9 +69,15 @@ export default function AdSettings() {
             <Megaphone className="h-5 w-5 text-sky-400" /> Ad management
           </h1>
           <p className="mt-1 text-xs text-slate-500 sm:text-sm">
-            Upload banners, set target links and switch each placement on or off. Images are stored publicly
-            — anyone with the link can open them.
+            Paste Adsterra ad codes or upload banners, then switch each placement on or off. Uploaded images are
+            stored publicly — anyone with the link can open them.
           </p>
+
+          {error && (
+            <p className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200">
+              {error}
+            </p>
+          )}
 
           <div className="mt-6 space-y-4">
             <BannerForm form={form} setForm={setForm} onSaved={load} />
@@ -69,6 +88,7 @@ export default function AdSettings() {
               onEdit={(b) => setForm({ ...EMPTY_BANNER, ...b })}
               onDelete={remove}
             />
+            <AdGuide />
           </div>
         </div>
       </div>

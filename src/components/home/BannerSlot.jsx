@@ -1,16 +1,25 @@
 import { Image } from "@/components/ui/image";
+import AdCode from "@/components/ads/AdCode";
 
-// Ek ad banner slot — Adsterra banner ya custom image banner
+// Ek ad slot — Adsterra script/code, image banner, ya khaali (kuch nahi)
 export default function BannerSlot({ banner, label = "Advertisement", className = "" }) {
   const frame = "relative block w-full overflow-hidden rounded-xl border border-stone-300 bg-stone-100";
 
-  if (!banner || !banner.image_url) {
+  if (!banner) return null;
+
+  if (banner.mode === "code") {
+    if (!banner.code) return null;
     return (
-      <div className={`${frame} border-dashed flex items-center justify-center min-h-[92px] ${className}`}>
-        <span className="text-[11px] uppercase tracking-[0.2em] text-stone-400">Ad space</span>
+      <div className={`relative w-full overflow-hidden rounded-xl border border-stone-300 bg-stone-100 ${className}`}>
+        <span className="absolute top-1.5 left-2 z-10 text-[9px] uppercase tracking-[0.18em] text-stone-500/80 bg-white/70 px-1.5 py-0.5 rounded">
+          {label}
+        </span>
+        <AdCode code={banner.code} height={banner.height} />
       </div>
     );
   }
+
+  if (!banner.image_url) return null;
 
   const content = (
     <>

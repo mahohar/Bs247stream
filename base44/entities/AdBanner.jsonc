@@ -6,9 +6,30 @@
       "type": "string",
       "title": "Banner Name"
     },
+    "mode": {
+      "type": "string",
+      "title": "Ad Type",
+      "enum": [
+        "image",
+        "code"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "image"
+    },
     "image_url": {
       "type": "string",
       "title": "Image URL"
+    },
+    "code": {
+      "type": "string",
+      "title": "Ad Code (HTML / Script)"
+    },
+    "height": {
+      "type": "integer",
+      "title": "Ad Frame Height (px)"
     },
     "target_url": {
       "type": "string",
@@ -32,8 +53,7 @@
     }
   },
   "required": [
-    "name",
-    "image_url"
+    "name"
   ],
   "rls": {
     "read": {},
