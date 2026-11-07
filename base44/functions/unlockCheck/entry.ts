@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { getSettings, getSettingsById } from '../../shared/telegram.ts';
 import { getBridgeConfig, streamConfigured, streamSourceUrl } from '../../shared/bridge.ts';
 import { getShortlinkConfig, stageTimer, clicksOf, visibleRemaining } from '../../shared/shortlink.ts';
+import { ensureStreamLink, streamUrls, appBaseUrl } from '../../shared/tglinks.ts';
 
 // Video file ko site par play karne ka public embed link nikalta hai (public channel username zaroori hai)
 function buildPlayInfo(settings, filePage) {
@@ -51,6 +52,7 @@ export default async function(req) {
     let fileInfo = { isVideo: false, playUrl: "" };
     let playUrl = "";
     let playMode = "";
+    let watchPath = "";
 
     if (targetType === 'file' && ur.file_index_id) {
       filePage = await base44.asServiceRole.entities.FileIndex.get(ur.file_index_id).catch(() => null);
@@ -69,6 +71,16 @@ export default async function(req) {
             playUrl = source.url;
             playMode = source.via === 'filebot' ? 'filebot' : 'stream';
           }
+        } catch (e) {}
+      }
+
+      // Unlock ke baad file site par hi chhote chunks me stream hoti hai
+      if (fileInfo.isVideo && filePage && ur.unlocked) {
+        try {
+          const link = await ensureStreamLink(base44, settings, filePage);
+          playUrl = streamUrls(appBaseUrl(req), link.token).stream_url;
+          playMode = 'stream';
+          watchPath = `/watch?t=${link.token}`;
         } catch (e) {}
       }
     }
@@ -118,6 +130,7 @@ export default async function(req) {
       is_video: fileInfo.isVideo,
       play_url: playUrl,
       play_mode: playMode,
+      watch_path: watchPath,
     });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

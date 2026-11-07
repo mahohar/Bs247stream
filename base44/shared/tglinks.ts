@@ -24,6 +24,19 @@ export function streamUrls(baseUrl, token) {
   };
 }
 
+// Wahi file ek hi baar link banti hai — dobara unlock par purana valid link hi milta hai
+export async function ensureStreamLink(base44, settings, file) {
+  if (file && file.id) {
+    const page = await base44.asServiceRole.entities.StreamLink.filter(
+      { file_index_id: file.id },
+      { sort: '-created_date', limit: 1 }
+    );
+    const found = (page.items || [])[0];
+    if (found && (!found.expires_at || new Date(found.expires_at) > new Date())) return found;
+  }
+  return await createStreamLink(base44, settings, file);
+}
+
 export async function createStreamLink(base44, settings, file) {
   const token = crypto.randomUUID().replace(/-/g, "");
   return await base44.asServiceRole.entities.StreamLink.create({

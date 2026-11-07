@@ -4,8 +4,17 @@ import { Link } from "react-router-dom";
 import { Loader2, Download, ArrowLeft, Film, AlertTriangle, Copy } from "lucide-react";
 import SiteFooter from "@/components/SiteFooter";
 
+function formatSize(bytes) {
+  const n = Number(bytes) || 0;
+  if (!n) return "";
+  if (n >= 1024 ** 3) return `${(n / 1024 ** 3).toFixed(2)} GB`;
+  if (n >= 1024 ** 2) return `${(n / 1024 ** 2).toFixed(1)} MB`;
+  return `${Math.round(n / 1024)} KB`;
+}
+
 export default function TgWatch() {
   const [data, setData] = useState(null);
+  const [meta, setMeta] = useState(null);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState("");
   const token = new URLSearchParams(window.location.search).get("t") || "";
@@ -20,6 +29,21 @@ export default function TgWatch() {
       })
       .catch(() => setError("Could not load the file info."));
   }, [token]);
+
+  // Chunk info — kitne MB ke tukdon me stream hoga
+  useEffect(() => {
+    if (!data?.is_video || !data?.stream_url) return;
+    let cancelled = false;
+    fetch(`${data.stream_url}${data.stream_url.includes("?") ? "&" : "?"}info=1`)
+      .then((r) => r.json())
+      .then((m) => {
+        if (!cancelled && m && m.ok) setMeta(m);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [data?.stream_url, data?.is_video]);
 
   const copy = async (value, key) => {
     try {
@@ -74,15 +98,22 @@ export default function TgWatch() {
             </p>
           </div>
         ) : data.is_video ? (
-          <div className="mt-4 overflow-hidden rounded-2xl border border-slate-800 bg-black">
-            <video
-              src={data.stream_url}
-              controls
-              playsInline
-              preload="metadata"
-              className="w-full aspect-video bg-black"
-            />
-          </div>
+          <>
+            <div className="mt-4 overflow-hidden rounded-2xl border border-slate-800 bg-black">
+              <video
+                src={data.stream_url}
+                controls
+                playsInline
+                preload="metadata"
+                className="w-full aspect-video bg-black"
+              />
+            </div>
+            <p className="mt-2 text-[11px] text-slate-500">
+              {meta?.size ? `${formatSize(meta.size)} file · ` : ""}
+              loads in {formatSize(meta?.chunk || 4 * 1024 * 1024)} chunks while playing — the whole file is
+              never downloaded at once.
+            </p>
+          </>
         ) : (
           <div className="mt-4 flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 px-4 py-5">
             <Film className="w-5 h-5 text-sky-400 shrink-0" />

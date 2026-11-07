@@ -118,6 +118,16 @@ export default function UnlockResult({ data, token }) {
             </button>
           )}
 
+          {data.is_video && data.watch_path && (
+            <Link
+              to={data.watch_path}
+              className="flex items-center justify-center gap-1.5 rounded-lg border border-stone-300 py-2.5 text-xs text-stone-600 hover:text-stone-900 hover:border-stone-400 transition-colors"
+            >
+              <Film className="w-3.5 h-3.5" /> Open full player
+              <span className="text-[10px] text-stone-400">streams in 4 MB chunks</span>
+            </Link>
+          )}
+
           {data.is_video && !data.play_url && (
             <p className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-[11px] leading-relaxed text-amber-800">
               Playback is not connected yet — the filebot service has no stream API or the bot is not in the source

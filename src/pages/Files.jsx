@@ -113,7 +113,8 @@ export default function Files() {
           </h1>
           <p className="mt-3 text-[15px] text-stone-600 max-w-xl leading-relaxed">
             Only the files indexed in the bot can be searched here. After unlocking, the file arrives
-            directly in the Telegram bot.
+            directly in the Telegram bot — and videos also play right here, loading in small 4 MB chunks
+            instead of downloading the whole file first.
           </p>
 
           <form onSubmit={submit} className="relative mt-6">
