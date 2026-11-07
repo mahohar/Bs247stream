@@ -26,19 +26,26 @@ export function chunkRange(header, chunk = CHUNK_BYTES) {
 // Bot API se file ka direct URL — sirf 20 MB tak ke files ke liye
 export async function botApiFileUrl(settings, ref) {
   const token = String(settings?.bot_token || "").trim();
-  if (!token) throw new Error("no_bot_token");
+  if (!token) throw new Error("The indexing bot is not configured.");
+  const fileId = String(ref.file_id || "").trim();
+  if (!fileId) throw new Error("This legacy index has no Telegram file ID. Telegram getFile cannot retrieve a file using a channel ID and message number; a working streaming service with access to the source channel is required.");
+  if (Number(ref.file_size) > BOT_API_LIMIT) {
+    const error = new Error("Telegram's standard bot download API is limited to 20 MB. This file needs a working streaming service with access to its source channel.");
+    error.code = "file_too_big";
+    throw error;
+  }
 
   const res = await fetch(`https://api.telegram.org/bot${token}/getFile`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chat_id: String(ref.chat_id), message_id: Number(ref.message_id) }),
+    body: JSON.stringify({ file_id: fileId }),
     signal: AbortSignal.timeout(15000),
   });
   const data = await res.json().catch(() => ({}));
   if (!data.ok) {
     const desc = String(data.description || "getFile failed");
     if (/too big|too large/i.test(desc)) {
-      const err = new Error("file_too_big");
+      const err = new Error("Telegram's standard bot download API cannot download this file because it exceeds 20 MB. Restore the streaming service to download large files.");
       err.code = "file_too_big";
       throw err;
     }

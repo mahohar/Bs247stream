@@ -851,7 +851,10 @@ async function indexChannelPost(base44, settings, post) {
     { settings_id: settings.id, chat_id: String(post.chat.id), message_id: post.message_id },
     { limit: 1 }
   );
-  if (dup.items.length) return;
+  if (dup.items.length) {
+    await base44.asServiceRole.entities.FileIndex.update(dup.items[0].id, { file_id: media.file_id || '', file_size: Number(media.file_size) || 0 });
+    return;
+  }
   const { normalizedName, keywords } = normalizeFileName(name);
   await base44.asServiceRole.entities.FileIndex.create({
     settings_id: settings.id,
@@ -861,6 +864,8 @@ async function indexChannelPost(base44, settings, post) {
     chat_id: String(post.chat.id),
     message_id: post.message_id,
     media_type: media.mime_type || (post.video ? "video" : "document"),
+    file_id: media.file_id || '',
+    file_size: Number(media.file_size) || 0,
     source: "auto",
   });
   await sendLog(settings, `📁 New file indexed\n<b>${shortName(name)}</b>\n${post.chat.title || post.chat.id}`);
@@ -887,7 +892,10 @@ async function indexManual(base44, settings, msg) {
     { settings_id: settings.id, chat_id: chatId, message_id: messageId },
     { limit: 1 }
   );
-  if (dup.items.length) return { ok: false, already: true, name, reason: "Ye file pehle se index hai." };
+  if (dup.items.length) {
+    await base44.asServiceRole.entities.FileIndex.update(dup.items[0].id, { file_id: media.file_id || '', file_size: Number(media.file_size) || 0 });
+    return { ok: true, already: true, name };
+  }
   const { normalizedName, keywords } = normalizeFileName(name);
   await base44.asServiceRole.entities.FileIndex.create({
     settings_id: settings.id,
@@ -897,6 +905,8 @@ async function indexManual(base44, settings, msg) {
     chat_id: chatId,
     message_id: messageId,
     media_type: media.mime_type || (source.video ? "video" : "document"),
+    file_id: media.file_id || '',
+    file_size: Number(media.file_size) || 0,
     source: "manual",
   });
   return { ok: true, name };

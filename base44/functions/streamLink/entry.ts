@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { getSettings } from '../../shared/telegram.ts';
-import { getBridgeConfig, streamConfigured } from '../../shared/bridge.ts';
+import { getSettings, getSettingsById } from '../../shared/telegram.ts';
+import { playableSource } from '../../shared/tgsource.ts';
 import { createStreamLink, streamUrls, appBaseUrl, isVideoFile } from '../../shared/tglinks.ts';
 
 // action=create → admin kisi indexed file ka stream/download link banata hai
@@ -24,20 +24,25 @@ export default async function (req) {
         .catch((e) => (e.status === 404 ? null : Promise.reject(e)));
       if (!file) return Response.json({ error: 'file_not_found' }, { status: 404 });
 
-      const settings = await getSettings(base44);
+      const source = await playableSource(base44, file);
+      const settings = file.settings_id ? await getSettingsById(base44, file.settings_id) : await getSettings(base44);
       const link = await createStreamLink(base44, settings, file);
-      const cfg = await getBridgeConfig(base44);
 
       return Response.json({
         ok: true,
         file_name: file.file_name,
         is_video: isVideoFile(file.file_name, file.media_type),
-        bridge_ready: streamConfigured(cfg),
+        bridge_ready: source.via !== 'botapi',
+        stream_ready: true,
+        via: source.via,
+        size: source.size,
+        mime: source.mime,
         expires_at: link.expires_at,
         ...streamUrls(appBaseUrl(req), link.token),
       });
     }
 
+    if (action !== 'resolve') return Response.json({ error: 'unknown_action' }, { status: 400 });
     const token = String(body.token || '').trim();
     if (!token) return Response.json({ error: 'missing_token' }, { status: 400 });
 
@@ -45,17 +50,24 @@ export default async function (req) {
     const link = page.items[0];
     if (!link) return Response.json({ error: 'invalid_token' }, { status: 404 });
 
-    const cfg = await getBridgeConfig(base44);
+    if (link.expires_at && new Date(link.expires_at) < new Date()) {
+      return Response.json({ error: 'expired', message: 'This link has expired. Generate a new link from the index or the bot.' }, { status: 410 });
+    }
+    const source = await playableSource(base44, link);
     return Response.json({
       ok: true,
       file_name: link.file_name,
       is_video: !!link.is_video,
-      bridge_ready: streamConfigured(cfg),
+      bridge_ready: source.via !== 'botapi',
+      stream_ready: true,
+      via: source.via,
+      size: source.size,
+      mime: source.mime,
       expires_at: link.expires_at,
       expired: link.expires_at ? new Date(link.expires_at) < new Date() : false,
       ...streamUrls(appBaseUrl(req), link.token),
     });
   } catch (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+    return Response.json({ error: error.code || 'stream_error', message: error.message }, { status: error.status || 500 });
   }
 }

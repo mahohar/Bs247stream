@@ -55,7 +55,7 @@ export async function filebotStreamUrl(cfg, ref) {
   });
   const data = await res.json().catch(() => ({}));
   const url = String(data.url || "");
-  if (!res.ok || !url) throw new Error(data.error || `Filebot HTTP ${res.status}`);
+  if (!res.ok || !/^https?:\/\//i.test(url)) throw new Error(`Filebot ${res.ok ? 'did not return a playable media URL' : `returned HTTP ${res.status}`}. Check its streaming API and source-channel access.`);
   return url;
 }
 

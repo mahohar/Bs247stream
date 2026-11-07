@@ -3,6 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { Link } from "react-router-dom";
 import { Loader2, Download, ArrowLeft, Film, AlertTriangle, Copy } from "lucide-react";
 import SiteFooter from "@/components/SiteFooter";
+import TelegramFilePlayer from "@/components/stream/TelegramFilePlayer";
 
 function formatSize(bytes) {
   const n = Number(bytes) || 0;
@@ -14,36 +15,25 @@ function formatSize(bytes) {
 
 export default function TgWatch() {
   const [data, setData] = useState(null);
-  const [meta, setMeta] = useState(null);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState("");
   const token = new URLSearchParams(window.location.search).get("t") || "";
 
   useEffect(() => {
     if (!token) { setError("The link is incomplete."); return; }
-    base44.functions.invoke("streamLink", { action: "resolve", token })
-      .then((res) => {
-        const d = res.data || {};
-        if (d.error) setError(d.error);
-        else setData(d);
-      })
-      .catch(() => setError("Could not load the file info."));
-  }, [token]);
-
-  // Chunk info — kitne MB ke tukdon me stream hoga
-  useEffect(() => {
-    if (!data?.is_video || !data?.stream_url) return;
     let cancelled = false;
-    fetch(`${data.stream_url}${data.stream_url.includes("?") ? "&" : "?"}info=1`)
-      .then((r) => r.json())
-      .then((m) => {
-        if (!cancelled && m && m.ok) setMeta(m);
+    setData(null);
+    setError('');
+    base44.functions.invoke('streamLink', { action: 'resolve', token })
+      .then((res) => {
+        if (cancelled) return;
+        const result = res.data || {};
+        if (result.error) setError(result.message || result.error);
+        else setData(result);
       })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [data?.stream_url, data?.is_video]);
+      .catch((e) => { if (!cancelled) setError(e?.response?.data?.message || 'Could not load this file. Check the streaming service and source-channel access.'); });
+    return () => { cancelled = true; };
+  }, [token]);
 
   const copy = async (value, key) => {
     try {
@@ -73,7 +63,7 @@ export default function TgWatch() {
     );
   }
 
-  const notReady = !data.bridge_ready;
+  const notReady = !data.stream_ready;
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
@@ -93,25 +83,16 @@ export default function TgWatch() {
           <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3">
             <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0 text-amber-400" />
             <p className="text-xs text-amber-200/80">
-              The streaming service is not connected yet. Add your filebot URL and bot token in the admin panel and
-              run Test — this link will work after that.
+              The media source is unavailable. The admin must restore the streaming service and give its
+              Telegram account access to the original source channel.
             </p>
           </div>
         ) : data.is_video ? (
           <>
-            <div className="mt-4 overflow-hidden rounded-2xl border border-slate-800 bg-black">
-              <video
-                src={data.stream_url}
-                controls
-                playsInline
-                preload="metadata"
-                className="w-full aspect-video bg-black"
-              />
-            </div>
+            <TelegramFilePlayer key={data.stream_url} src={data.stream_url} />
             <p className="mt-2 text-[11px] text-slate-500">
-              {meta?.size ? `${formatSize(meta.size)} file · ` : ""}
-              loads in {formatSize(meta?.chunk || 4 * 1024 * 1024)} chunks while playing — the whole file is
-              never downloaded at once.
+              {data.size ? `${formatSize(data.size)} file · ` : ''}
+              {data.via === 'botapi' ? 'Delivered securely from Telegram.' : 'Delivered directly by the streaming service with seeking handled by that service.'}
             </p>
           </>
         ) : (

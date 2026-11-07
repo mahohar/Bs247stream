@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Loader2, RefreshCw, Database, Search, Wrench, AlertTriangle, CheckCircle2, Link2, Copy } from "lucide-react";
 import AdminDedupe from "@/components/admin/AdminDedupe";
+import AdminStreamLinks from "@/components/admin/AdminStreamLinks";
 
 export default function AdminIndexTools() {
   const [overview, setOverview] = useState(null);
@@ -13,7 +14,6 @@ export default function AdminIndexTools() {
   const [test, setTest] = useState(null);
   const [links, setLinks] = useState(null);
   const [linkBusy, setLinkBusy] = useState("");
-  const [copied, setCopied] = useState("");
 
   const makeLinks = async (fileId) => {
     setLinkBusy(fileId);
@@ -21,19 +21,11 @@ export default function AdminIndexTools() {
     try {
       const res = await base44.functions.invoke("streamLink", { action: "create", file_index_id: fileId });
       if (res.data && !res.data.error) setLinks(res.data);
-      else setLinks({ error: res.data.error || "Link nahi bana." });
+      else setLinks({ error: res.data?.error || 'stream_error', message: res.data?.message || 'The streaming service could not provide this file.' });
     } catch (e) {
-      setLinks({ error: "Link nahi bana — dobara try karo." });
+      setLinks({ error: e?.response?.data?.error || 'stream_error', message: e?.response?.data?.message || 'Could not connect to the streaming service. Check its deployment and source-channel access.' });
     }
     setLinkBusy("");
-  };
-
-  const copyLink = async (value, key) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(key);
-      setTimeout(() => setCopied(""), 2000);
-    } catch (e) {}
   };
 
   const load = async () => {
@@ -185,36 +177,7 @@ export default function AdminIndexTools() {
               </div>
             )}
 
-            {links && (
-              <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-2">
-                {links.error ? (
-                  <p className="text-xs text-rose-400">{links.error}</p>
-                ) : (
-                  <>
-                    <p className="text-xs text-slate-300 truncate">{links.file_name}</p>
-                    {[
-                      { key: "watch", label: "Watch page", value: links.watch_url },
-                      { key: "stream", label: "Stream link", value: links.stream_url },
-                      { key: "download", label: "Download link", value: links.download_url },
-                    ].map((row) => (
-                      <div key={row.key} className="flex items-center gap-2">
-                        <span className="text-[10px] text-slate-500 w-24 shrink-0">{row.label}</span>
-                        <code className="flex-1 truncate text-[11px] text-sky-300">{row.value}</code>
-                        <button
-                          onClick={() => copyLink(row.value, row.key)}
-                          className="shrink-0 text-[10px] border border-slate-700 rounded-md px-2 py-1 text-slate-400 hover:text-white"
-                        >
-                          <Copy className="w-3 h-3" /> {copied === row.key ? "Copied" : ""}
-                        </button>
-                      </div>
-                    ))}
-                    {!links.bridge_ready && (
-                      <p className="text-[11px] text-amber-400">Bridge configured nahi hai — link ban gaya, par play/download tabhi chalega jab Bridge set ho.</p>
-                    )}
-                  </>
-                )}
-              </div>
-            )}
+            <AdminStreamLinks links={links} />
           </div>
 
           <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6">

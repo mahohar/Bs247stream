@@ -57,7 +57,8 @@ export async function bridgeStreamUrl(cfg, ref) {
   });
   const data = await res.json().catch(() => ({}));
   const url = String(data.url || "");
-  if (!res.ok || !url) throw new Error(data.error || `Bridge HTTP ${res.status}`);
+  if (res.status === 405) throw new Error("The configured service rejects POST /stream (HTTP 405). A native file2link server with /watch links is not the bridge API this app requires; connect a compatible adapter instead of its homepage.");
+  if (!res.ok || !/^https?:\/\//i.test(url)) throw new Error(`MTProto bridge ${res.ok ? 'did not return a playable media URL' : `returned HTTP ${res.status}`}. Check the service deployment, bridge key and source-channel access.`);
   return url;
 }
 
@@ -66,14 +67,21 @@ export function streamConfigured(cfg) {
   return filebotReady(cfg) || bridgeReady(cfg);
 }
 
-export async function streamSourceUrl(cfg, ref) {
+export async function streamSourceUrl(cfg, ref, validate = null) {
+  const errors = [];
   if (filebotReady(cfg)) {
     try {
-      return { url: await filebotStreamUrl(cfg, ref), via: 'filebot' };
-    } catch (e) {}
+      const url = await filebotStreamUrl(cfg, ref);
+      return { ...(validate ? await validate(url) : { url }), via: 'filebot' };
+    } catch (e) { errors.push(String(e.message)); }
+  } else if (cfg?.filebot_url) {
+    errors.push('The saved filebot connection has not passed its stream-adapter check.');
   }
   if (bridgeReady(cfg)) {
-    return { url: await bridgeStreamUrl(cfg, ref), via: 'bridge' };
+    try {
+      const url = await bridgeStreamUrl(cfg, ref);
+      return { ...(validate ? await validate(url) : { url }), via: 'bridge' };
+    } catch (e) { errors.push(String(e.message)); }
   }
-  throw new Error('no_stream_source');
+  throw new Error(errors.join(' ') || 'No streaming service is connected. Configure a running MTProto bridge with access to the source channel.');
 }

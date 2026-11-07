@@ -124,7 +124,7 @@ export default function UnlockResult({ data, token }) {
               className="flex items-center justify-center gap-1.5 rounded-lg border border-stone-300 py-2.5 text-xs text-stone-600 hover:text-stone-900 hover:border-stone-400 transition-colors"
             >
               <Film className="w-3.5 h-3.5" /> Open full player
-              <span className="text-[10px] text-stone-400">streams in 4 MB chunks</span>
+              <span className="text-[10px] text-stone-400">direct media stream</span>
             </Link>
           )}
 

@@ -226,9 +226,11 @@ async def serve_file(request):
         start, end = 0, size - 1
     else:
         start = rng.start or 0
-        end = (rng.stop - 1) if rng.stop is not None else size - 1
+        if start < 0:
+            start = max(0, size + start)
+        end = min(rng.stop - 1, size - 1) if rng.stop is not None else size - 1
 
-    if start < 0 or end >= size or end < start:
+    if start < 0 or start >= size or end < start:
         return web.Response(
             status=416,
             body=b"416: range not satisfiable",
@@ -239,18 +241,20 @@ async def serve_file(request):
     first_cut = start - offset
     last_cut = end % CHUNK + 1
     length = end - start + 1
-    part_count = math.ceil(end / CHUNK) - math.floor(offset / CHUNK)
+    part_count = end // CHUNK - offset // CHUNK + 1
     ranged = request.headers.get("Range") is not None
 
     name = (info["name"] or f"{message_id}.bin").replace('"', "")
     headers = {
         "Content-Type": info["mime"],
         "Content-Length": str(length),
-        "Content-Range": f"bytes {start}-{end}/{size}",
         "Accept-Ranges": "bytes",
         "Content-Disposition": f'attachment; filename="{name}"',
         "Cache-Control": "private, max-age=0",
     }
+
+    if ranged:
+        headers["Content-Range"] = f"bytes {start}-{end}/{size}"
 
     if request.method == "HEAD":
         return web.Response(status=206 if ranged else 200, headers=headers)
@@ -285,8 +289,8 @@ def main():
     server = web.Application(client_max_size=1024 ** 2)
     server.router.add_get("/health", health)
     server.router.add_post("/stream", create_stream)
+    # aiohttp add_get already registers HEAD; adding it again crashes startup.
     server.router.add_get("/v/{token}", serve_file)
-    server.router.add_head("/v/{token}", serve_file)
     server.on_startup.append(on_startup)
     server.on_cleanup.append(on_cleanup)
 

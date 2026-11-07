@@ -1,5 +1,6 @@
 {
   "title": "FileIndex",
+  "name": "FileIndex",
   "type": "object",
   "properties": {
     "settings_id": {
@@ -36,6 +37,14 @@
     "source": {
       "type": "string",
       "title": "Source"
+    },
+    "file_id": {
+      "type": "string",
+      "title": "Telegram File ID"
+    },
+    "file_size": {
+      "type": "number",
+      "title": "File Size in Bytes"
     }
   },
   "required": [
@@ -44,6 +53,5 @@
     "keywords",
     "chat_id",
     "message_id"
-  ],
-  "name": "FileIndex"
+  ]
 }
