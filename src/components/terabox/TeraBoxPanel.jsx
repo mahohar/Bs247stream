@@ -21,6 +21,7 @@ export default function TeraBoxPanel({ link, player }) {
           {player.file ? <>
             <div className="mb-3"><h2 className="break-words text-base font-semibold">{player.file.name}</h2>{player.file.size && <p className="mt-1 text-xs text-muted-foreground">{player.file.size}</p>}</div>
             <TeraBoxVideo key={`${player.provider}-${player.cycle}-${player.file.name}`} file={player.file} onFailure={player.fail} onProgress={player.progress} getPosition={player.getPosition} />
+            {player.file.download_url && <a href={player.file.download_url} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground">Download / open file</a>}
           </> : <div role="status" className="flex aspect-video flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-muted px-6 text-center text-muted-foreground">{loading && <Loader2 className="h-7 w-7 animate-spin" />}<p className="max-w-sm text-sm">{player.message}</p></div>}
           <TeraBoxControls link={link} phase={player.phase} onRetry={player.retry} onStop={player.stop} />
         </>

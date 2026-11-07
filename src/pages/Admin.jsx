@@ -14,6 +14,7 @@ import AdminChatExport from "@/components/admin/AdminChatExport";
 import AdminBridge from "@/components/admin/AdminBridge";
 import AdminShortener from "@/components/admin/AdminShortener";
 import AdminTeraBox from "@/components/admin/AdminTeraBox";
+import AdminGate from "@/components/AdminGate";
 
 const TABS = [
   { id: "setup", label: "Setup", icon: Settings2 },
@@ -36,6 +37,7 @@ export default function Admin() {
   const [tab, setTab] = useState("setup");
 
   return (
+    <AdminGate>
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute -top-40 -left-40 w-[30rem] h-[30rem] bg-sky-500/10 rounded-full blur-[120px]" />
@@ -82,5 +84,6 @@ export default function Admin() {
         {tab === "clones" && <AdminClones />}
       </div>
     </div>
+    </AdminGate>
   );
 }

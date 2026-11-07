@@ -59,7 +59,7 @@ export function normalizeTeraFiles(payload) {
 }
 
 // Ek provider se files — fail hone par throw (race ke liye)
-export async function fetchTeraFiles(source, link, timeout = 10000, signal) {
+async function fetchOnce(source, link, timeout, signal) {
   const endpoint = new URL(source.url);
   endpoint.searchParams.set(source.param, link);
   const response = await fetch(endpoint, {
@@ -73,6 +73,18 @@ export async function fetchTeraFiles(source, link, timeout = 10000, signal) {
   const files = normalizeTeraFiles(JSON.parse(text));
   if (!files.length) throw new Error('empty');
   return files;
+}
+
+// Ye worker kabhi kabhi ek request fail karta hai aur agli par chalta hai —
+// isliye turant haar maane bina ek extra try (total time budget ke andar).
+export async function fetchTeraFiles(source, link, timeout = 10000, signal) {
+  const startedAt = Date.now();
+  try {
+    return await fetchOnce(source, link, timeout, signal);
+  } catch (error) {
+    if (signal?.aborted || Date.now() - startedAt > 4000) throw error;
+    return fetchOnce(source, link, timeout, signal);
+  }
 }
 
 // Saare providers ek saath — jo sabse pehle kaam kare wahi jeet ta hai

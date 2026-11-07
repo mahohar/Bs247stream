@@ -8,7 +8,7 @@ export default function useTeraBox(link) {
   const [state, setState] = useState(EMPTY);
   const controller = useRef(null);
   useEffect(() => {
-    const c = { generation: 0, busy: false, stopped: false, timer: null, provider: 0, cycle: 1, name: '', position: 0 };
+    const c = { generation: 0, busy: false, stopped: false, timer: null, provider: 0, cycle: 1, name: '', position: 0, sameTries: 0 };
     controller.current = c;
     let url;
     if (!link) { setState(EMPTY); return; }
@@ -38,6 +38,7 @@ export default function useTeraBox(link) {
     };
     c.next = () => {
       if (c.stopped) return;
+      c.sameTries = 0;
       clearTimeout(c.timer);
       const generation = ++c.generation;
       const wrapped = c.provider === TERA_PROVIDER_COUNT - 1;
@@ -47,9 +48,15 @@ export default function useTeraBox(link) {
       setState((previous) => ({ ...previous, files: [], phase: wrapped ? 'cooldown' : 'resolving', message: wrapped ? `All ${TERA_PROVIDER_COUNT} sources failed. Retrying from API 1 in 15 seconds…` : `Source unavailable. Switching to API ${provider + 1}…` }));
       c.timer = setTimeout(() => attempt(provider, cycle, generation), wrapped ? 15000 : 750);
     };
+    // Playback fail hua to pehle usi API se naya link, phir hi agla API
+    c.refresh = () => {
+      clearTimeout(c.timer);
+      attempt(c.provider, c.cycle, ++c.generation, false);
+    };
     c.retry = () => {
       clearTimeout(c.timer);
       c.stopped = false;
+      c.sameTries = 0;
       attempt(0, 1, ++c.generation, true);
     };
     c.stop = () => {
@@ -63,7 +70,14 @@ export default function useTeraBox(link) {
 
   const fail = useCallback(() => {
     const c = controller.current;
-    if (c && !c.stopped && !c.busy) c.next?.();
+    if (!c || c.stopped || c.busy) return;
+    if ((c.sameTries || 0) < 1) {
+      c.sameTries = 1;
+      c.refresh?.();
+      return;
+    }
+    c.sameTries = 0;
+    c.next?.();
   }, []);
   const retry = useCallback(() => controller.current?.retry?.(), []);
   const stop = useCallback(() => controller.current?.stop?.(), []);

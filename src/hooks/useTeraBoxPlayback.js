@@ -20,7 +20,8 @@ export default function useTeraBoxPlayback(file, onFailure, onProgress, getPosit
       setStatus('loading');
       video.src = sources[sourceIndex].url;
       video.load();
-      timer = setTimeout(fail, 15000);
+      // Fresh TeraBox link resolve hone me 15s se zyada lag sakta hai — jaldi na haaro
+      timer = setTimeout(fail, 22000);
     };
     const waiting = () => {
       if (disposed || failed || video.paused || video.ended) return;
