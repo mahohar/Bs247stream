@@ -1,4 +1,4 @@
-export const TERA_PROVIDER_COUNT = 5;
+export const TERA_PROVIDER_COUNT = 7;
 
 const URL_IN_TEXT = /https?:\/\/[^\s<>"'`]+/i;
 

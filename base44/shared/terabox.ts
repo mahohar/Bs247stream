@@ -4,7 +4,43 @@ export const TERA_PROVIDERS = [
   { url: 'https://terabox-api-free3.bollywoodfry01.workers.dev/', param: 'url' },
   { url: 'https://teraboxapipaid.bollywoodfry01.workers.dev/', param: 'url' },
   { url: 'https://tbox-abf.pages.dev/', param: 'link' },
+  { url: 'https://samratbdownload.krishnalucky193.workers.dev/', param: 'url' },
+  { url: 'https://samrateradownload.smpost-tempmail.workers.dev/', param: 'url' },
 ];
+
+// TeraBox ke saare public share domains — kisi bhi domain ka link aaye,
+// providers ko ek hi canonical link bheji jaati hai.
+const TERA_HOSTS = [
+  'terabox.com', 'terabox.app', 'terabox.club', 'terabox.link', 'terabox.online', 'terabox.site',
+  'terabox.tech', 'terabox.space', 'terabox.website', 'terabox.download', 'teraboxdrive.com',
+  'teraboxapp.com', 'teraboxshare.com', 'teraboxlink.com', 'teraboxlink.net', 'teraboxsharefile.com',
+  'teraboxdownloader.com', 'teraboxdownload.com', '1024terabox.com', '1024tera.com', '4funbox.com',
+  'freeterabox.com', 'terasharefile.com', 'terafileshare.com', 'terafile.io', 'mirrobox.com',
+  'nephobox.com', 'momerybox.com', 'tibibox.com', 'puterbox.com', 'turboterabox.com',
+];
+
+const bareHost = (host: string) => host.toLowerCase().replace(/^(www|m|web)\./, '');
+
+export function isTeraHost(host: string) {
+  const h = bareHost(host || '');
+  return TERA_HOSTS.includes(h) || h.includes('terabox');
+}
+
+// Koi bhi TeraBox domain → canonical 1024terabox.com share link (path + surl wahi rehte hain)
+export function canonicalTeraLink(link: string) {
+  try {
+    const url = new URL(link);
+    if (!isTeraHost(url.hostname)) return link;
+    const path = url.pathname.toLowerCase();
+    const sharePath = /^\/s\/[^/]+/.test(path) || path.startsWith('/sharing/link') || path.startsWith('/wap/share') || url.searchParams.has('surl');
+    if (!sharePath) return link;
+    const out = new URL(`https://1024terabox.com${url.pathname}`);
+    url.searchParams.forEach((value, key) => out.searchParams.set(key, value));
+    return out.href;
+  } catch {
+    return link;
+  }
+}
 
 function isSharePath(url: URL) {
   const path = url.pathname.toLowerCase();
@@ -78,12 +114,21 @@ async function fetchOnce(source, link, timeout, signal) {
 // Ye worker kabhi kabhi ek request fail karta hai aur agli par chalta hai —
 // isliye turant haar maane bina ek extra try (total time budget ke andar).
 export async function fetchTeraFiles(source, link, timeout = 10000, signal) {
+  const canonical = canonicalTeraLink(link);
   const startedAt = Date.now();
   try {
-    return await fetchOnce(source, link, timeout, signal);
+    return await fetchOnce(source, canonical, timeout, signal);
   } catch (error) {
     if (signal?.aborted || Date.now() - startedAt > 4000) throw error;
-    return fetchOnce(source, link, timeout, signal);
+    // Canonical domain par na chale to user ka original domain ek baar try karo
+    if (canonical !== link) {
+      try {
+        return await fetchOnce(source, link, timeout, signal);
+      } catch {
+        throw error;
+      }
+    }
+    return fetchOnce(source, canonical, timeout, signal);
   }
 }
 

@@ -1,4 +1,4 @@
-import { TERA_PROVIDERS } from './terabox.ts';
+import { TERA_PROVIDERS, canonicalTeraLink } from './terabox.ts';
 
 // TeraBox share page server IP ko block karta hai, lekin API workers se
 // title + size + thumbnail mil jate hain. Yahi ek jagah parse hota hai.
@@ -51,7 +51,7 @@ export function parseTeraMeta(text: string): TeraMeta | null {
 
 async function fromProvider(source: { url: string; param: string }, link: string, timeout: number) {
   const endpoint = new URL(source.url);
-  endpoint.searchParams.set(source.param, link);
+  endpoint.searchParams.set(source.param, canonicalTeraLink(link));
   const res = await fetch(endpoint, {
     signal: AbortSignal.timeout(timeout),
     redirect: 'follow',

@@ -1,4 +1,4 @@
-import { TERA_PROVIDERS, parseShareLink, normalizeTeraFiles, raceTeraFiles } from '../../shared/terabox.ts';
+import { TERA_PROVIDERS, parseShareLink, normalizeTeraFiles, raceTeraFiles, canonicalTeraLink } from '../../shared/terabox.ts';
 
 export default async function(req) {
   if (req.method !== 'POST') return Response.json({ error: 'Method not allowed' }, { status: 405 });
@@ -21,7 +21,7 @@ export default async function(req) {
   try {
     const source = TERA_PROVIDERS[provider];
     const endpoint = new URL(source.url);
-    endpoint.searchParams.set(source.param, link);
+    endpoint.searchParams.set(source.param, canonicalTeraLink(link));
     const response = await fetch(endpoint, { signal: AbortSignal.timeout(12000), redirect: 'follow', headers: { Accept: 'application/json' } });
     if (!response.ok) return Response.json({ ok: false, provider, error: 'This source is unavailable.' }, { headers });
     const text = await response.text();
