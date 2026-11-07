@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { getSettings } from '../../shared/telegram.ts';
 import { searchIndex, searchScope } from '../../shared/search.ts';
 import { languageOptions, byLanguage } from '../../shared/botSearch.ts';
+import { memo } from '../../shared/cache.ts';
 
 const PAGE_SIZE = 20;
 
@@ -15,7 +16,8 @@ export default async function(req) {
       return Response.json({ ok: true, items: [], total: 0, all_total: 0, page: 1, pages: 1, langs: [] });
     }
 
-    const settings = await getSettings(base44);
+    // Settings har search par DB se nahi padhte — 20s cache (bot username waghairah)
+    const settings = await memo('fileSearch:settings', 20000, () => getSettings(base44));
     const results = await searchIndex(base44, searchScope(settings), query, 200);
     const lang = String(body.lang || 'all');
     const view = byLanguage(results, lang);

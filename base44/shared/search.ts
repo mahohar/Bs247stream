@@ -1,4 +1,5 @@
 import { normalizeFileName } from './telegram.ts';
+import { memo } from './cache.ts';
 
 const EXT_RE = /\.[a-z0-9]{1,5}$/i;
 
@@ -135,15 +136,18 @@ async function candidates(base44, settingsId, query, tokens, limit) {
   return collected;
 }
 
+// Ek hi query (site aur bot dono) 60 second tak cache se milti hai —
+// popular searches par DB call zero, isliye zyada traffic par bhi slow nahi padta.
 export async function searchIndex(base44, settingsId, query, limit = 60) {
-  const tokens = queryTokens(query);
-  const files = await candidates(base44, settingsId, query, tokens, limit);
-  return rankFiles(files, query).results;
+  const key = `search:${settingsId}|${limit}|${String(query || '').toLowerCase().trim()}`;
+  return await memo(key, 60000, async () => {
+    const tokens = queryTokens(query);
+    const files = await candidates(base44, settingsId, query, tokens, limit);
+    return rankFiles(files, query).results;
+  });
 }
 
-export async function closeMatches(base44, settingsId, query, limit = 5) {
-  const head = cleanQuery(query).slice(0, 3).replace(/[^a-z0-9]/g, '');
-  if (head.length < 3) return [];
+async function closeMatchesRaw(base44, settingsId, head, limit) {
   const scope = settingsId ? { settings_id: settingsId } : {};
   try {
     const page = await base44.asServiceRole.entities.FileIndex.filter(
@@ -164,4 +168,13 @@ export async function closeMatches(base44, settingsId, query, limit = 5) {
   } catch (e) {
     return [];
   }
+}
+
+// "Kya matlab tha" wale suggestions bhi cache hote hain
+export async function closeMatches(base44, settingsId, query, limit = 5) {
+  const head = cleanQuery(query).slice(0, 3).replace(/[^a-z0-9]/g, '');
+  if (head.length < 3) return [];
+  return await memo(`close:${settingsId}|${limit}|${head}`, 120000, () =>
+    closeMatchesRaw(base44, settingsId, head, limit)
+  );
 }

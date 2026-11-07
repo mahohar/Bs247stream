@@ -41,6 +41,24 @@ async function resolveSource(base44, link) {
   return { url: bot.url, via: "botapi" };
 }
 
+// Ek video ke 100+ chunk requests aate hain — token ek hi baar DB se padha jata hai
+const linkCache = new Map();
+const LINK_TTL = 5 * 60 * 1000;
+
+async function loadLink(base44, token) {
+  const now = Date.now();
+  const hit = linkCache.get(token);
+  if (hit && hit.exp > now) return hit.link;
+
+  const page = await base44.asServiceRole.entities.StreamLink.filter({ token }, { limit: 1 });
+  const link = page.items[0] || null;
+  if (link) {
+    if (linkCache.size > 500) linkCache.clear();
+    linkCache.set(token, { link, exp: now + LINK_TTL });
+  }
+  return link;
+}
+
 export default async function (req) {
   try {
     const url = new URL(req.url);
@@ -50,8 +68,7 @@ export default async function (req) {
     if (!token) return Response.json({ error: 'missing_token' }, { status: 400 });
 
     const base44 = createClientFromRequest(req);
-    const page = await base44.asServiceRole.entities.StreamLink.filter({ token }, { limit: 1 });
-    const link = page.items[0];
+    const link = await loadLink(base44, token);
     if (!link) return Response.json({ error: 'invalid_token' }, { status: 404 });
     if (link.expires_at && new Date(link.expires_at) < new Date()) {
       return Response.json({ error: 'expired' }, { status: 410 });

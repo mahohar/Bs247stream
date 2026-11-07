@@ -74,8 +74,9 @@ export default async function(req) {
         } catch (e) {}
       }
 
-      // Unlock ke baad file site par hi chhote chunks me stream hoti hai
-      if (fileInfo.isVideo && filePage && ur.unlocked) {
+      // Direct stream server nahi hai to site ka chunk proxy (Bot API, 20 MB tak).
+      // Direct source hone par browser seedha wahan se chunks maangta hai — Base44 par load zero.
+      if (fileInfo.isVideo && filePage && ur.unlocked && !playUrl) {
         try {
           const link = await ensureStreamLink(base44, settings, filePage);
           playUrl = streamUrls(appBaseUrl(req), link.token).stream_url;
