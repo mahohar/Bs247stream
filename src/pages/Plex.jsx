@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { Search, Loader2, Play, Clapperboard, Info, Star, FolderOpen, ArrowLeft } from "lucide-react";
-import { getPlexShelves, searchPlex } from "@/lib/plexClient";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Search, Loader2, Info, Clapperboard, FolderOpen, ArrowLeft, Flame, CalendarClock, Trophy } from "lucide-react";
+import { getPlexShelves } from "@/lib/plexClient";
 import PlexRow from "@/components/plex/PlexRow";
-import PlexCard from "@/components/plex/PlexCard";
-import { Image } from "@/components/ui/image";
+import PlexHero from "@/components/plex/PlexHero";
+import PlexSearchResults from "@/components/plex/PlexSearchResults";
 import SiteFooter from "@/components/SiteFooter";
 
 const TABS = [
@@ -15,51 +15,48 @@ const TABS = [
 
 export default function Plex() {
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
   const query = params.get("q") || "";
   const tab = params.get("tab") || "all";
 
-  const [rows, setRows] = useState([]);
+  const [data, setData] = useState({ rows: [], comingSoon: [], hero: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [results, setResults] = useState(null);
-  const [searching, setSearching] = useState(false);
   const [text, setText] = useState(query);
 
   useEffect(() => setText(query), [query]);
 
   useEffect(() => {
     setLoading(true);
-    setError("");
     getPlexShelves()
-      .then((d) => setRows(d.rows || []))
+      .then((d) => setData({ rows: d.rows || [], comingSoon: d.comingSoon || [], hero: d.hero || [] }))
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
   }, []);
 
-  useEffect(() => {
-    if (!query.trim()) {
-      setResults(null);
-      return;
+  const topRated = useMemo(() => {
+    const seen = new Set();
+    const all = [];
+    for (const row of data.rows) {
+      for (const item of row.items) {
+        if (seen.has(item.id) || !item.rating) continue;
+        seen.add(item.id);
+        all.push(item);
+      }
     }
-    let cancelled = false;
-    setSearching(true);
-    searchPlex(query.trim(), 1, tab)
-      .then((d) => {
-        if (!cancelled) setResults(d.items || []);
-      })
-      .catch((e) => {
-        if (!cancelled) {
-          setResults([]);
-          setError(e.message);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setSearching(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [query, tab]);
+    return all.sort((a, b) => b.rating - a.rating).slice(0, 18);
+  }, [data.rows]);
+
+  const jumpTo = (id) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const surprise = () => {
+    const pool = data.rows.flatMap((r) => r.items);
+    if (!pool.length) return;
+    navigate(`/plex/${pool[Math.floor(Math.random() * pool.length)].id}`);
+  };
 
   const submit = (e) => {
     e.preventDefault();
@@ -67,16 +64,17 @@ export default function Plex() {
     setParams(q ? { q, tab } : {});
   };
 
-  const pickTab = (id) => {
-    if (query) setParams({ q: query, tab: id });
-    else setParams({ tab: id });
-  };
+  const pickTab = (id) => setParams(query ? { q: query, tab: id } : { tab: id });
 
-  const hero = rows[0]?.items?.[0];
+  const quickLinks = [
+    { id: "sec-top", label: "Top rated", icon: Trophy },
+    ...data.rows.slice(0, 6).map((row, i) => ({ id: `sec-${i}`, label: row.title })),
+    ...(data.comingSoon.length ? [{ id: "sec-soon", label: "Coming soon", icon: CalendarClock }] : []),
+  ];
 
   return (
     <div className="min-h-screen text-foreground">
-      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 pb-14">
+      <div className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6">
         <header className="flex flex-wrap items-center justify-between gap-3 py-4">
           <Link to="/plex" className="flex items-center gap-2.5">
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-primary to-accent text-primary-foreground neon-glow">
@@ -93,7 +91,7 @@ export default function Plex() {
           </nav>
         </header>
 
-        <form onSubmit={submit} className="relative mb-4">
+        <form onSubmit={submit} className="relative mb-3">
           <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
             value={text}
@@ -101,15 +99,12 @@ export default function Plex() {
             placeholder="Search a movie or series…"
             className="w-full rounded-2xl border border-white/10 bg-white/[0.03] py-3.5 pl-11 pr-24 text-sm outline-none placeholder:text-muted-foreground focus:border-primary/50"
           />
-          <button
-            type="submit"
-            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-xl bg-gradient-to-r from-primary to-accent px-4 py-2 text-xs font-semibold text-primary-foreground"
-          >
+          <button type="submit" className="absolute right-2 top-1/2 -translate-y-1/2 rounded-xl bg-gradient-to-r from-primary to-accent px-4 py-2 text-xs font-semibold text-primary-foreground">
             Search
           </button>
         </form>
 
-        <div className="mb-6 flex flex-wrap gap-1.5">
+        <div className="mb-5 flex flex-wrap gap-1.5">
           {TABS.map((t) => (
             <button
               key={t.id}
@@ -134,26 +129,14 @@ export default function Plex() {
         {query ? (
           <section className="space-y-4">
             <div className="flex items-center justify-between gap-3">
-              <h1 className="text-sm font-semibold sm:text-base">
-                Results for "{query}" {results ? `· ${results.length}` : ""}
+              <h1 className="inline-flex items-center gap-1.5 text-sm font-semibold sm:text-base">
+                <Flame className="h-4 w-4 text-primary" /> Results for "{query}"
               </h1>
               <Link to="/plex" className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-primary">
                 <ArrowLeft className="h-3 w-3" /> Back
               </Link>
             </div>
-            {searching ? (
-              <div className="flex items-center gap-2 py-10 text-sm text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" /> Searching…
-              </div>
-            ) : results?.length ? (
-              <div className="flex flex-wrap gap-3">
-                {results.map((item) => (
-                  <PlexCard key={`${item.type}-${item.id}`} item={item} />
-                ))}
-              </div>
-            ) : (
-              <p className="py-10 text-sm text-muted-foreground">No results. Check the spelling and try again.</p>
-            )}
+            <PlexSearchResults query={query} tab={tab} />
           </section>
         ) : loading ? (
           <div className="flex items-center justify-center gap-2 py-24 text-sm text-muted-foreground">
@@ -161,34 +144,41 @@ export default function Plex() {
           </div>
         ) : (
           <div className="space-y-8">
-            {hero && (
-              <section className="relative overflow-hidden rounded-3xl border border-white/10">
-                <Image src={hero.cover} alt={hero.title} className="absolute inset-0 h-full w-full object-cover opacity-40" />
-                <div className="absolute inset-0 bg-gradient-to-t from-background via-background/85 to-background/20" />
-                <div className="relative max-w-xl p-6 sm:p-10">
-                  <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary">
-                    <Star className="h-2.5 w-2.5 fill-primary" /> Featured
-                  </span>
-                  <h1 className="text-xl font-semibold leading-tight tracking-tight sm:text-3xl">{hero.title}</h1>
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    {[hero.year, hero.genre, hero.type === "series" ? "Series" : "Movie"].filter(Boolean).join(" · ")}
-                  </p>
-                  <Link
-                    to={`/plex/${hero.id}`}
-                    className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-5 py-2.5 text-sm font-semibold text-primary-foreground"
-                  >
-                    <Play className="h-4 w-4 fill-current" /> Watch now
-                  </Link>
-                </div>
-              </section>
+            <PlexHero hero={data.hero} onSurprise={surprise} />
+
+            <div className="flex flex-wrap gap-1.5">
+              {quickLinks.map((q) => (
+                <button
+                  key={q.id}
+                  onClick={() => jumpTo(q.id)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[11px] font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                >
+                  {q.icon ? <q.icon className="h-3 w-3" /> : null}
+                  {q.label}
+                </button>
+              ))}
+            </div>
+
+            {topRated.length > 0 && (
+              <div id="sec-top" className="scroll-mt-20">
+                <PlexRow title="Top rated right now" items={topRated} />
+              </div>
             )}
 
-            {rows.map((row) => (
-              <PlexRow key={row.id} title={row.title} items={row.items} />
+            {data.rows.map((row, index) => (
+              <div key={row.id} id={`sec-${index}`} className="scroll-mt-20">
+                <PlexRow title={row.title} items={row.items} />
+              </div>
             ))}
 
+            {data.comingSoon.length > 0 && (
+              <div id="sec-soon" className="scroll-mt-20">
+                <PlexRow title="Coming soon" items={data.comingSoon} />
+              </div>
+            )}
+
             <p className="text-[11px] leading-relaxed text-muted-foreground">
-              Catalog and video links come from the ElitePlex source (MovieBox). This app does not host, upload
+              Every section above is live from the ElitePlex source (MovieBox). This app does not host, upload
               or store any video file.
             </p>
           </div>

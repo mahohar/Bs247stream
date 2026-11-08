@@ -30,17 +30,56 @@ export function card(subject) {
   };
 }
 
+function cleanTitle(title) {
+  return String(title || 'More')
+    .replace(/[^\x20-\x7E]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim() || 'More';
+}
+
+function normKey(title) {
+  return String(title || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+}
+
 function shelvesFrom(home) {
-  const raw = home?.shelves?.[0]?.raw;
-  const rows = [];
-  for (const item of raw?.items || []) {
-    const subs = item?.subjects || [];
-    if (!subs.length) continue;
-    const items = subs.map(card).filter(Boolean);
-    if (items.length) rows.push({ id: String(item.title || rows.length), title: String(item.title || 'More'), items: items.slice(0, 16) });
-    if (rows.length >= 10) break;
+  const feed = home?.shelves?.[0]?.raw?.items || [];
+  const groups = [];
+  let comingSoon = [];
+
+  const push = (title, list) => {
+    const mapped = list.map(card).filter(Boolean);
+    if (!mapped.length) return;
+    const key = normKey(title);
+    const existing = groups.find((g) => g.key === key);
+    if (existing) {
+      const ids = new Set(existing.items.map((i) => i.id));
+      for (const item of mapped) if (!ids.has(item.id) && existing.items.length < 20) existing.items.push(item);
+      return;
+    }
+    groups.push({ key, title: cleanTitle(title), items: mapped.slice(0, 20) });
+  };
+
+  for (const item of feed) {
+    if (item.type === 'RANKING_LIST_MULTI_TAB') {
+      for (const sub of item.rankingListData?.items || []) push(sub.title, sub.subjects || []);
+    } else if (item.type === 'SUBJECTS_MOVIE') {
+      push(item.title, item.subjects || []);
+    } else if (item.type === 'APPOINTMENT_LIST') {
+      comingSoon = (item.subjects || []).map(card).filter(Boolean);
+    }
   }
-  return rows;
+
+  const rows = groups.map((g, index) => ({ id: `row-${index}`, title: g.title, items: g.items }));
+  const hero = [];
+  for (const row of rows) {
+    for (const item of row.items) {
+      if (hero.length >= 6) break;
+      if (!hero.some((h) => h.id === item.id)) hero.push(item);
+    }
+    if (hero.length >= 6) break;
+  }
+
+  return { rows, comingSoon, hero };
 }
 
 export default async function (req) {
@@ -51,7 +90,7 @@ export default async function (req) {
 
     if (action === 'shelves') {
       const home = await upstream('/app/home');
-      return Response.json({ rows: shelvesFrom(home) });
+      return Response.json(shelvesFrom(home));
     }
 
     if (action === 'search') {
