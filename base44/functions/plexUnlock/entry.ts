@@ -61,6 +61,31 @@ async function plexContent(target, opts) {
     return { kind, servers };
   }
 
+  if (kind === 'hc') {
+    const path = parts.slice(1).join(':');
+    const [folder, vid] = path.split('/');
+    if (!folder || !vid) throw new Error('Invalid video');
+    const d = await upstream(`/hc/watch?folder=${encodeURIComponent(folder)}&vid=${encodeURIComponent(vid)}`);
+    const mp4 = d.streams?.mp4 || {};
+    const streams = Object.entries(mp4)
+      .filter(([, url]) => url)
+      .map(([q, url]) => ({ quality: q === 'default' ? 'Auto' : q, url: String(url), type: 'mp4' }));
+    if (d.streams?.hls) streams.unshift({ quality: 'HLS', url: d.streams.hls, type: 'hls' });
+    return { kind, streams, best: d.streams?.hls || String(mp4['1080p'] || mp4['720p'] || mp4.default || '') };
+  }
+
+  if (kind === 'dr') {
+    const id = String(parts[1] || '').replace(/[^0-9]/g, '');
+    if (!id) throw new Error('Invalid title');
+    const d = await upstream(`/dr/detail?id=${id}`);
+    return {
+      kind,
+      title: d.title || '',
+      releases: [],
+      note: d.note || 'This source has no public stream.',
+    };
+  }
+
   if (kind === 'fk') {
     const path = parts.slice(1).join(':');
     if (!path) throw new Error('Invalid release');

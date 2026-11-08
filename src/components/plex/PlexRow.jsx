@@ -27,8 +27,10 @@ export default function PlexRow({ title, items }) {
         </div>
       </div>
       <div ref={ref} className="flex gap-3 overflow-x-auto pb-2 [scrollbar-width:thin]">
-        {items.map((item) => (
-          <PlexCard key={`${item.type}-${item.id}`} item={item} />
+        {items.map((item, index) => (
+          <div key={`${item.provider || "mb"}-${item.id}-${index}`} className="w-[132px] shrink-0 sm:w-[150px]">
+            <PlexCard item={item} />
+          </div>
         ))}
       </div>
     </section>

@@ -1,68 +1,91 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Loader2, Info } from "lucide-react";
-import { getPlexShelves } from "@/lib/plexClient";
-import PlexRow from "@/components/plex/PlexRow";
+import { browsePlex, searchPlex } from "@/lib/plexClient";
 import PlexHeader from "@/components/plex/PlexHeader";
+import PlexGrid from "@/components/plex/PlexGrid";
+import PlexSearchInput from "@/components/plex/PlexSearchInput";
 import SiteFooter from "@/components/SiteFooter";
 
 export default function PlexBrowse({ kind }) {
-  const [rows, setRows] = useState([]);
+  const [text, setText] = useState("");
+  const [query, setQuery] = useState("");
+  const [items, setItems] = useState([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    setLoading(true);
-    getPlexShelves()
-      .then((d) => setRows(d.rows || []))
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false));
-  }, []);
-
-  const filtered = useMemo(() => {
-    const only = rows.filter((r) => (r.kind || "movie") === kind);
-    const fallback = only.length ? only : rows;
-    const seen = new Set();
-    const out = [];
-    for (const row of fallback) {
-      const items = row.items.filter((i) => !seen.has(i.id) && i.type === kind);
-      items.forEach((i) => seen.add(i.id));
-      if (items.length) out.push({ ...row, items });
-    }
-    return out;
-  }, [rows, kind]);
+  const [busy, setBusy] = useState(false);
 
   const label = kind === "series" ? "Series" : "Movies";
+
+  const load = useCallback(
+    async (nextPage, reset) => {
+      reset ? setLoading(true) : setLoadingMore(true);
+      setError("");
+      try {
+        const data = query
+          ? await searchPlex(query, nextPage, kind)
+          : await browsePlex(kind, nextPage);
+        const fresh = data.items || [];
+        setItems((prev) => {
+          if (reset) return fresh;
+          const seen = new Set(prev.map((i) => i.id));
+          return [...prev, ...fresh.filter((i) => !seen.has(i.id))];
+        });
+        setHasMore(Boolean(data.hasMore) && fresh.length > 0);
+        setPage(nextPage);
+      } catch (e) {
+        setError(e.message || `Could not load ${label.toLowerCase()}.`);
+      }
+      setLoading(false);
+      setLoadingMore(false);
+    },
+    [kind, query, label]
+  );
+
+  useEffect(() => {
+    load(1, true);
+  }, [load]);
+
+  const submit = (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setQuery(text.trim());
+    setTimeout(() => setBusy(false), 300);
+  };
 
   return (
     <div className="min-h-screen text-foreground">
       <div className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6">
         <PlexHeader />
-        <h1 className="mb-1 text-lg font-semibold tracking-tight sm:text-2xl">All {label}</h1>
-        <p className="mb-5 text-[11px] text-muted-foreground sm:text-xs">
-          Curated {label.toLowerCase()} shelves, refreshed from the source every time you open this page.
+
+        <h1 className="text-lg font-semibold tracking-tight sm:text-2xl">{query ? `Results for “${query}”` : `All ${label}`}</h1>
+        <p className="mb-4 text-[11px] text-muted-foreground sm:text-xs">
+          {query ? `Matching ${label.toLowerCase()} from the live MovieBox catalog.` : `Live ${label.toLowerCase()} feed, refreshed every time you open this page.`}
         </p>
 
-        {error && (
-          <div className="mb-5 flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {error}
-          </div>
-        )}
+        <PlexSearchInput
+          className="mb-5"
+          value={text}
+          onChange={setText}
+          onSubmit={submit}
+          busy={busy}
+          placeholder={`Search ${label.toLowerCase()}…`}
+        />
 
-        {loading ? (
-          <div className="flex items-center justify-center gap-2 py-24 text-sm text-muted-foreground">
-            <Loader2 className="h-5 w-5 animate-spin" /> Loading {label.toLowerCase()}…
-          </div>
-        ) : (
-          <div className="space-y-7">
-            {filtered.map((row) => (
-              <PlexRow key={row.id} title={row.title} items={row.items} />
-            ))}
-          </div>
-        )}
+        <PlexGrid
+          items={items}
+          loading={loading}
+          loadingMore={loadingMore}
+          error={error}
+          hasMore={hasMore && !query}
+          onMore={() => load(page + 1, false)}
+          empty={`No ${label.toLowerCase()} found. Try different words.`}
+        />
 
         <p className="mt-8 text-[11px] text-muted-foreground">
-          Looking for something specific? <Link to="/plex" className="text-primary hover:underline">Search from the home page</Link>.
+          Need 4K releases? <Link to="/plex/4k" className="text-primary hover:underline">Open the 4K Hub</Link>.
         </p>
       </div>
       <SiteFooter />

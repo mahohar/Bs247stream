@@ -1,85 +1,75 @@
-import { useEffect, useState } from "react";
-import { Loader2, Info, Search, Download, ExternalLink } from "lucide-react";
-import { getDownloadsHome, searchDownloads, getPlexContent } from "@/lib/plexClient";
-import DownloadCard from "@/components/plex/DownloadCard";
-import PlexUnlockGate from "@/components/plex/PlexUnlockGate";
+import { useState } from "react";
+import { Loader2, Link2, ExternalLink, Search } from "lucide-react";
+import { resolveLinks, searchDownloads } from "@/lib/plexClient";
 import PlexHeader from "@/components/plex/PlexHeader";
+import PlexGrid from "@/components/plex/PlexGrid";
 import SiteFooter from "@/components/SiteFooter";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export default function PlexDownloads() {
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [text, setText] = useState("");
+  const [query, setQuery] = useState("");
+  const [groups, setGroups] = useState([]);
   const [searching, setSearching] = useState(false);
 
-  const [active, setActive] = useState(null);
-  const [tokens, setTokens] = useState({});
-  const [releases, setReleases] = useState([]);
-  const [contentLoading, setContentLoading] = useState(false);
+  const [link, setLink] = useState("");
+  const [links, setLinks] = useState([]);
+  const [resolving, setResolving] = useState(false);
+  const [linkError, setLinkError] = useState("");
 
-  useEffect(() => {
-    getDownloadsHome()
-      .then((d) => setItems(d.items || []))
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false));
-  }, []);
-
-  const search = async (e) => {
+  const run = async (e) => {
     e.preventDefault();
     const q = text.trim();
+    setQuery(q);
     if (!q) {
-      setSearching(true);
-      const d = await getDownloadsHome().catch(() => ({ items: [] }));
-      setItems(d.items || []);
-      setSearching(false);
+      setGroups([]);
       return;
     }
     setSearching(true);
     try {
       const d = await searchDownloads(q);
-      setItems(d.items || []);
+      setGroups(d.groups || []);
     } catch (err) {
-      setError(err.message);
+      setGroups([]);
     }
     setSearching(false);
   };
 
-  const token = active ? tokens[active.id] : "";
-
-  useEffect(() => {
-    if (!token) {
-      setReleases([]);
+  const extract = async (e) => {
+    e.preventDefault();
+    const url = link.trim();
+    if (!/^https?:\/\//i.test(url)) {
+      setLinkError("Paste a full link starting with http");
       return;
     }
-    let cancelled = false;
-    setContentLoading(true);
-    getPlexContent(token)
-      .then((d) => !cancelled && setReleases(d.releases || []))
-      .catch((e) => !cancelled && setError(e.message))
-      .finally(() => !cancelled && setContentLoading(false));
-    return () => {
-      cancelled = true;
-    };
-  }, [token]);
+    setResolving(true);
+    setLinkError("");
+    setLinks([]);
+    try {
+      const d = await resolveLinks(url);
+      setLinks(d.links || []);
+      if (!d.links?.length) setLinkError("No direct links found for this page.");
+    } catch (err) {
+      setLinkError(err.message);
+    }
+    setResolving(false);
+  };
 
   return (
     <div className="min-h-screen text-foreground">
       <div className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6">
         <PlexHeader />
 
-        <h1 className="text-lg font-semibold tracking-tight sm:text-2xl">4K Downloads</h1>
+        <h1 className="text-lg font-semibold tracking-tight sm:text-2xl">Downloads</h1>
         <p className="mb-4 text-[11px] text-muted-foreground sm:text-xs">
-          Remux / BluRay releases with direct download mirrors. Unlock once, then grab the links.
+          Find a title to get every direct link, or paste any page or file link to extract downloadable media.
         </p>
 
-        <form onSubmit={search} className="relative mb-5">
+        <form onSubmit={run} className="relative mb-6">
           <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Search releases…"
+            placeholder="Search a movie, series or anime…"
             className="w-full rounded-2xl border border-white/10 bg-white/[0.03] py-3 pl-11 pr-24 text-sm outline-none placeholder:text-muted-foreground focus:border-primary/50"
           />
           <button
@@ -90,86 +80,72 @@ export default function PlexDownloads() {
           </button>
         </form>
 
-        {error && (
-          <div className="mb-5 flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {error}
-          </div>
-        )}
-
-        {loading ? (
-          <div className="flex items-center justify-center gap-2 py-24 text-sm text-muted-foreground">
-            <Loader2 className="h-5 w-5 animate-spin" /> Loading releases…
-          </div>
-        ) : (
-          <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6">
-            {items.map((item) => (
-              <DownloadCard
-                key={item.id}
-                item={item}
-                unlocked={Boolean(tokens[item.id])}
-                onOpen={() => setActive(item)}
-              />
+        {query && (
+          <div className="space-y-7">
+            {searching && (
+              <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" /> Searching all sources…
+              </div>
+            )}
+            {!searching && !groups.length && (
+              <p className="py-10 text-center text-sm text-muted-foreground">No results. Try different words.</p>
+            )}
+            {groups.map((group) => (
+              <section key={group.id}>
+                <h2 className="mb-2.5 text-sm font-semibold sm:text-base">{group.title}</h2>
+                <PlexGrid items={group.items} />
+              </section>
             ))}
           </div>
         )}
 
-        {!loading && !items.length && (
-          <p className="py-14 text-center text-sm text-muted-foreground">No releases found. Try another search.</p>
-        )}
+        <section className="mt-10">
+          <h2 className="text-sm font-semibold sm:text-base">Paste a link</h2>
+          <p className="mb-3 text-[11px] text-muted-foreground">
+            HubCloud, pixeldrain or any page with a video — links get resolved to direct CDN.
+          </p>
+          <form onSubmit={extract} className="neon-card space-y-3 p-4">
+            <div className="relative">
+              <Link2 className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                value={link}
+                onChange={(e) => setLink(e.target.value)}
+                placeholder="https://hubcloud… / pixeldrain… / any page with a video"
+                className="w-full rounded-xl border border-white/10 bg-white/[0.03] py-2.5 pl-10 pr-3 text-sm outline-none placeholder:text-muted-foreground focus:border-primary/50"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={resolving}
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-primary to-accent px-4 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-60"
+            >
+              {resolving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null} Extract links
+            </button>
+
+            {linkError && <p className="text-xs text-amber-300">{linkError}</p>}
+
+            {links.length > 0 && (
+              <div className="space-y-2 pt-1">
+                {links.map((l) => (
+                  <a
+                    key={l.url}
+                    href={l.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-start gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-[11px] hover:border-primary/40"
+                  >
+                    <ExternalLink className="mt-0.5 h-3 w-3 shrink-0 text-primary" />
+                    <span className="min-w-0">
+                      <span className="block font-semibold text-foreground">{l.label}</span>
+                      <span className="block truncate text-muted-foreground">{l.url}</span>
+                    </span>
+                  </a>
+                ))}
+              </div>
+            )}
+          </form>
+        </section>
       </div>
-
-      <Dialog open={Boolean(active)} onOpenChange={(open) => !open && setActive(null)}>
-        <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto border-white/10 bg-card">
-          <DialogHeader>
-            <DialogTitle className="pr-6 text-sm leading-snug">{active?.title}</DialogTitle>
-          </DialogHeader>
-
-          {active && !token && (
-            <PlexUnlockGate
-              target={`fk:${active.id}`}
-              label={active.title}
-              onUnlocked={(t) => setTokens((prev) => ({ ...prev, [active.id]: t }))}
-            />
-          )}
-
-          {contentLoading && (
-            <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" /> Collecting download links… this can take a minute.
-            </div>
-          )}
-
-          {!contentLoading && releases.length > 0 && (
-            <div className="space-y-3">
-              {releases.map((release, i) => (
-                <div key={i} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
-                  <p className="flex items-center gap-1.5 text-[11px] font-semibold text-primary">
-                    <Download className="h-3 w-3" /> {release.quality || "Release"}
-                  </p>
-                  <p className="mt-1 line-clamp-3 text-[11px] leading-relaxed text-muted-foreground">{release.title}</p>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {release.mirrors.map((m) => (
-                      <a
-                        key={m.url}
-                        href={m.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-lg border border-white/12 bg-white/[0.05] px-2.5 py-1.5 text-[11px] font-semibold text-foreground hover:border-primary/40 hover:text-primary"
-                      >
-                        <ExternalLink className="h-3 w-3" /> {m.label}
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {!contentLoading && token && !releases.length && (
-            <p className="py-8 text-center text-sm text-muted-foreground">No links available for this release right now.</p>
-          )}
-        </DialogContent>
-      </Dialog>
-
       <SiteFooter />
     </div>
   );

@@ -66,9 +66,9 @@ export default function PlexSearchResults({ query, tab }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap gap-3">
-        {items.map((item) => (
-          <PlexCard key={`${item.type}-${item.id}`} item={item} />
+      <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6">
+        {items.map((item, index) => (
+          <PlexCard key={`${item.provider || "mb"}-${item.id}-${index}`} item={item} />
         ))}
       </div>
       {hasMore && (

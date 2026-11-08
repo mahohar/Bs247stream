@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
 import { Star } from "lucide-react";
 import { Image } from "@/components/ui/image";
+import { plexPath } from "@/lib/plexClient";
 
 export default function PlexCard({ item }) {
   return (
-    <Link to={`/plex/${item.id}`} className="group block w-[132px] shrink-0 sm:w-[150px]">
+    <Link to={plexPath(item)} className="group block w-full">
       <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-card transition-all duration-300 group-hover:-translate-y-1 group-hover:border-primary/50 group-hover:shadow-neon">
         <Image
           src={item.cover}
@@ -18,13 +19,13 @@ export default function PlexCard({ item }) {
           </span>
         )}
         <span className="absolute right-2 top-2 rounded bg-gradient-to-r from-primary to-accent px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-primary-foreground">
-          {item.type === "series" ? "Series" : "Movie"}
+          {item.provider === "fk" ? "4K" : item.type === "series" ? "Series" : "Movie"}
         </span>
       </div>
       <p className="mt-2 line-clamp-2 text-xs font-medium leading-snug text-foreground/90 transition-colors group-hover:text-primary sm:text-[13px]">
         {item.title}
       </p>
-      <p className="mt-0.5 text-[11px] text-muted-foreground">
+      <p className="mt-0.5 line-clamp-1 text-[11px] text-muted-foreground">
         {[item.year, item.genre].filter(Boolean).join(" · ")}
       </p>
     </Link>

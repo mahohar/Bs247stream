@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Loader2, TriangleAlert, Download } from "lucide-react";
 import { formatSize } from "@/lib/plexClient";
+import HlsVideo from "@/components/plex/HlsVideo";
 
 export default function PlexPlayer({ streams, best, poster, title, loading }) {
   const [picked, setPicked] = useState(0);
@@ -33,17 +34,7 @@ export default function PlexPlayer({ streams, best, poster, title, loading }) {
   return (
     <div className="space-y-3">
       <div className="overflow-hidden rounded-2xl border border-white/10 bg-black">
-        <video
-          key={src}
-          src={src}
-          poster={poster}
-          controls
-          playsInline
-          preload="metadata"
-          className="aspect-video w-full bg-black"
-        >
-          <track kind="captions" />
-        </video>
+        <HlsVideo key={src} src={src} poster={poster} />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
