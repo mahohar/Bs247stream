@@ -12,6 +12,8 @@ import Home from '@/pages/Home';
 import Stream from '@/pages/Stream';
 import Files from '@/pages/Files';
 import StreamWatch from '@/pages/StreamWatch';
+import Plex from '@/pages/Plex';
+import PlexWatch from '@/pages/PlexWatch';
 import Blog from '@/pages/Blog';
 import BlogPost from '@/pages/BlogPost';
 import UnlockPage from '@/pages/UnlockPage';
@@ -62,6 +64,8 @@ const AuthenticatedApp = () => {
       <Route path="/stream" element={<Stream />} />
       <Route path="/files" element={<Files />} />
       <Route path="/stream/:type/:id" element={<StreamWatch />} />
+      <Route path="/plex" element={<Plex />} />
+      <Route path="/plex/:id" element={<PlexWatch />} />
       <Route path="/unlock" element={<UnlockPage />} />
       <Route path="/watch" element={<TgWatch />} />
       <Route path="/terabox" element={<TeraBox />} />

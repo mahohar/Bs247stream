@@ -29,6 +29,7 @@ const STAGES = [
 ];
 
 const NAV = [
+  { to: "/plex", label: "Plex" },
   { to: "/files", label: "Files" },
   { to: "/stream", label: "Stream" },
   { to: "/terabox", label: "TeraBox" },
