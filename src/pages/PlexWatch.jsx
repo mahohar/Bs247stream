@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Star, Loader2, Calendar, Clock, Tv, Info } from "lucide-react";
-import { getPlexDetail, getPlexSeasons, getPlexStream } from "@/lib/plexClient";
+import { getPlexDetail, getPlexSeasons, getPlexContent } from "@/lib/plexClient";
 import PlexPlayer from "@/components/plex/PlexPlayer";
 import PlexEpisodes from "@/components/plex/PlexEpisodes";
+import PlexUnlockGate from "@/components/plex/PlexUnlockGate";
 import { Image } from "@/components/ui/image";
 import SiteFooter from "@/components/SiteFooter";
 
@@ -20,6 +21,7 @@ export default function PlexWatch() {
   const [loading, setLoading] = useState(true);
   const [streamLoading, setStreamLoading] = useState(false);
   const [error, setError] = useState("");
+  const [unlockToken, setUnlockToken] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -43,14 +45,14 @@ export default function PlexWatch() {
   }, [id]);
 
   useEffect(() => {
-    if (!detail) return;
+    if (!detail || !unlockToken) return;
     let cancelled = false;
     setStreamLoading(true);
     setStreams([]);
     setBest("");
     const se = detail.isSeries ? season : 0;
     const ep = detail.isSeries ? episode : 0;
-    getPlexStream(id, se, ep)
+    getPlexContent(unlockToken, se, ep)
       .then((d) => {
         if (cancelled) return;
         setStreams(d.streams || []);
@@ -61,7 +63,7 @@ export default function PlexWatch() {
     return () => {
       cancelled = true;
     };
-  }, [detail, id, season, episode]);
+  }, [detail, unlockToken, season, episode]);
 
   const setSeason = (sn) => setParams({ s: String(sn), e: "1" });
   const setEpisode = (ep) => setParams({ s: String(season), e: String(ep) });
@@ -114,13 +116,21 @@ export default function PlexWatch() {
               </div>
             </div>
 
-            <PlexPlayer
-              streams={streams}
-              best={best}
-              poster={detail?.cover}
-              title={detail?.title || ""}
-              loading={streamLoading}
-            />
+            {!unlockToken ? (
+              <PlexUnlockGate
+                target={`mb:${id}`}
+                label={`${detail?.title || "Plex title"}${detail?.isSeries ? ` S${season} E${episode}` : ""}`}
+                onUnlocked={(t) => setUnlockToken(t)}
+              />
+            ) : (
+              <PlexPlayer
+                streams={streams}
+                best={best}
+                poster={detail?.cover}
+                title={detail?.title || ""}
+                loading={streamLoading}
+              />
+            )}
 
             <div className="mt-4 flex items-start gap-2 rounded-xl border border-white/10 bg-white/[0.02] px-3.5 py-3 text-[11px] text-muted-foreground">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />

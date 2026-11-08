@@ -14,6 +14,10 @@ import Files from '@/pages/Files';
 import StreamWatch from '@/pages/StreamWatch';
 import Plex from '@/pages/Plex';
 import PlexWatch from '@/pages/PlexWatch';
+import PlexBrowse from '@/pages/PlexBrowse';
+import PlexAnime from '@/pages/PlexAnime';
+import PlexAnimeDetail from '@/pages/PlexAnimeDetail';
+import PlexDownloads from '@/pages/PlexDownloads';
 import Blog from '@/pages/Blog';
 import BlogPost from '@/pages/BlogPost';
 import UnlockPage from '@/pages/UnlockPage';
@@ -65,6 +69,11 @@ const AuthenticatedApp = () => {
       <Route path="/files" element={<Files />} />
       <Route path="/stream/:type/:id" element={<StreamWatch />} />
       <Route path="/plex" element={<Plex />} />
+      <Route path="/plex/movies" element={<PlexBrowse kind="movie" />} />
+      <Route path="/plex/series" element={<PlexBrowse kind="series" />} />
+      <Route path="/plex/anime" element={<PlexAnime />} />
+      <Route path="/plex/anime/:id" element={<PlexAnimeDetail />} />
+      <Route path="/plex/downloads" element={<PlexDownloads />} />
       <Route path="/plex/:id" element={<PlexWatch />} />
       <Route path="/unlock" element={<UnlockPage />} />
       <Route path="/watch" element={<TgWatch />} />

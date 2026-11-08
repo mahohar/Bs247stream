@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Search, Loader2, Info, Clapperboard, FolderOpen, ArrowLeft, Flame, CalendarClock, Trophy } from "lucide-react";
+import { Search, Loader2, Info, ArrowLeft, Flame, CalendarClock, Trophy } from "lucide-react";
 import { getPlexShelves } from "@/lib/plexClient";
 import PlexRow from "@/components/plex/PlexRow";
 import PlexHero from "@/components/plex/PlexHero";
 import PlexSearchResults from "@/components/plex/PlexSearchResults";
+import PlexHeader from "@/components/plex/PlexHeader";
+import PlexReferral from "@/components/plex/PlexReferral";
 import SiteFooter from "@/components/SiteFooter";
 
 const TABS = [
@@ -75,21 +77,7 @@ export default function Plex() {
   return (
     <div className="min-h-screen text-foreground">
       <div className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6">
-        <header className="flex flex-wrap items-center justify-between gap-3 py-4">
-          <Link to="/plex" className="flex items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-primary to-accent text-primary-foreground neon-glow">
-              <Clapperboard className="h-4 w-4" />
-            </span>
-            <span className="font-heading text-[15px] font-semibold tracking-tight">Plex</span>
-          </Link>
-          <nav className="flex items-center gap-1 text-xs">
-            <Link to="/" className="rounded-full px-3 py-2 text-muted-foreground hover:bg-white/[0.06] hover:text-foreground">Home</Link>
-            <Link to="/files" className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-muted-foreground hover:bg-white/[0.06] hover:text-foreground">
-              <FolderOpen className="h-3.5 w-3.5" /> Files
-            </Link>
-            <Link to="/stream" className="rounded-full px-3 py-2 text-muted-foreground hover:bg-white/[0.06] hover:text-foreground">TMDB</Link>
-          </nav>
-        </header>
+        <PlexHeader />
 
         <form onSubmit={submit} className="relative mb-3">
           <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -145,6 +133,8 @@ export default function Plex() {
         ) : (
           <div className="space-y-8">
             <PlexHero hero={data.hero} onSurprise={surprise} />
+
+            <PlexReferral />
 
             <div className="flex flex-wrap gap-1.5">
               {quickLinks.map((q) => (
