@@ -52,6 +52,11 @@ export default function Help() {
   return (
     <div className="min-h-screen text-foreground">
       <div className="mx-auto w-full max-w-4xl px-4 sm:px-6">
+        <Seo
+          title="bs247 Help — Search, Unlock and Stream"
+          description="Step-by-step help for bs247: how to search the file index, finish both unlock stages, use referral credits and play or download your file."
+          path="/help"
+        />
         <header className="flex items-center justify-between py-4 border-b border-white/[0.07]">
           <Link to="/" className="flex items-center gap-2.5">
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-primary to-accent text-primary-foreground neon-glow">

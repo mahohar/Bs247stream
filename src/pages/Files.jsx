@@ -113,7 +113,7 @@ export default function Files() {
             Site search
           </span>
           <h1 className="mt-4 text-[1.9rem] font-semibold leading-[1.12] tracking-tight sm:text-[2.6rem] sm:leading-[1.08]">
-            Find a file,
+            Find a file on bs247,
             <br />
             <span className="neon-gradient-text">unlock it after two ads.</span>
           </h1>

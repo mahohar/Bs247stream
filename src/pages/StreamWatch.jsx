@@ -11,6 +11,7 @@ import EpisodePicker from "@/components/stream/EpisodePicker";
 import WatchlistButton from "@/components/stream/WatchlistButton";
 import MediaRow from "@/components/stream/MediaRow";
 import SiteFooter from "@/components/SiteFooter";
+import Seo from "@/components/Seo";
 
 export default function StreamWatch() {
   const { type, id } = useParams();
@@ -119,6 +120,11 @@ export default function StreamWatch() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
+      <Seo
+        title={details ? `Watch ${details.title}${type === "tv" ? ` Season ${season} Episode ${episode}` : ""} Online` : "Watch Movies and Series Online"}
+        description={details ? `Watch ${details.title} online in HD on bs247 with a built-in player and multiple servers.` : "Stream movies and web series online on bs247."}
+        path={`/stream/${type}/${id}`}
+      />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 pb-16">
         <nav className="flex items-center justify-between py-5">
           <Link to="/stream" className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white">

@@ -6,6 +6,7 @@ import { getDownloadNodes, titlePath, watchPath } from "@/lib/nxClient";
 import PlexHeader from "@/components/plex/PlexHeader";
 import NxSeasonPicker from "@/components/plex/NxSeasonPicker";
 import SiteFooter from "@/components/SiteFooter";
+import Seo from "@/components/Seo";
 
 const QUALITY_STYLE = {
   "4K": "bg-amber-400/15 text-amber-300 border-amber-400/30",
@@ -57,6 +58,19 @@ export default function PlexDownloads() {
     <div className="min-h-screen text-foreground">
       <div className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6">
         <PlexHeader />
+        <Seo
+          title={
+            data
+              ? `Download ${data.title}${mediaType === "tv" ? ` Season ${season} Episode ${episode}` : ""}`
+              : "Download Movies and Series"
+          }
+          description={
+            data
+              ? `Download ${data.title} on bs247 — every available quality and node in one list.`
+              : "Download movies and web series on bs247 in 4K, 1080p, 720p and 480p."
+          }
+          path={`/plex/download/${mediaType}/${id}`}
+        />
 
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">

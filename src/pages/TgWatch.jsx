@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Loader2, Download, ArrowLeft, Film, AlertTriangle, Copy } from "lucide-react";
 import SiteFooter from "@/components/SiteFooter";
 import TelegramFilePlayer from "@/components/stream/TelegramFilePlayer";
+import Seo from "@/components/Seo";
 
 function formatSize(bytes) {
   const n = Number(bytes) || 0;
@@ -46,6 +47,7 @@ export default function TgWatch() {
   if (!token || error) {
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-6">
+        <Seo title="bs247 Watch — Link Not Valid" path="/watch" noindex />
         <div className="text-center space-y-3">
           <AlertTriangle className="w-7 h-7 mx-auto text-amber-400" />
           <p className="text-sm text-slate-400">{error || "This link is invalid."}</p>
@@ -67,6 +69,12 @@ export default function TgWatch() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
+      <Seo
+        title={data.file_name ? `Watch ${data.file_name} Online` : "bs247 Watch"}
+        description="Play or download your unlocked file on bs247."
+        path="/watch"
+        noindex
+      />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 pb-16">
         <nav className="py-5">
           <Link to="/" className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white">

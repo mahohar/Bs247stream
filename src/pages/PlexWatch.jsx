@@ -7,6 +7,7 @@ import PlexHeader from "@/components/plex/PlexHeader";
 import NxPlayer from "@/components/plex/NxPlayer";
 import NxSeasonPicker from "@/components/plex/NxSeasonPicker";
 import SiteFooter from "@/components/SiteFooter";
+import Seo from "@/components/Seo";
 
 export default function PlexWatch() {
   const { type, id } = useParams();
@@ -38,6 +39,20 @@ export default function PlexWatch() {
     <div className="min-h-screen text-foreground">
       <div className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6">
         <PlexHeader />
+        <Seo
+          title={
+            data
+              ? `Watch ${data.title}${mediaType === "tv" ? ` Season ${season} Episode ${episode}` : ""} Online`
+              : "Watch Movies and Series Online"
+          }
+          description={
+            data
+              ? `Watch ${data.title} online in HD on bs247 — free streaming with a built-in player and download links.`
+              : "Stream movies and web series online on bs247 with a built-in HD player."
+          }
+          path={`/plex/watch/${mediaType}/${id}`}
+          type="video.movie"
+        />
 
         {loading ? (
           <div className="flex items-center justify-center gap-2 py-24 text-sm text-muted-foreground">
