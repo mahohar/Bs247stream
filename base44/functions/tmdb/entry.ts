@@ -44,6 +44,7 @@ function trimCard(r) {
     vote_average: r.vote_average ?? 0,
     release_date: r.release_date || r.first_air_date || '',
     overview: r.overview || '',
+    original_language: r.original_language || '',
   };
 }
 
@@ -177,6 +178,8 @@ export default async function (req) {
             include_adult: 'false',
           };
           if (sortKey === 'vote_average.desc') params['vote_count.gte'] = '200';
+          const language = String(body.language || '').trim().slice(0, 5);
+          if (language) params.with_original_language = language;
           if (genreName) {
             const list = await get(`/genre/${t}/list`);
             const found = (list.genres || []).find(

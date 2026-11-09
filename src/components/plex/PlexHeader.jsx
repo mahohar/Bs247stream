@@ -8,12 +8,6 @@ const NAV = [
   { to: "/plex/movies", label: "Movies" },
   { to: "/plex/series", label: "Series" },
   { to: "/plex/anime", label: "Anime" },
-  { to: "/plex/4k", label: "4K Hub" },
-  { to: "/plex/drama", label: "Drama" },
-  { to: "/plex/live", label: "Live TV" },
-  { to: "/plex/midnight", label: "Midnight" },
-  { to: "/plex/hentaicity", label: "HentaiCity" },
-  { to: "/plex/downloads", label: "Downloads" },
   { to: "/plex/library", label: "Library" },
 ];
 
@@ -40,16 +34,18 @@ export default function PlexHeader() {
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-primary to-accent text-primary-foreground">
             <Clapperboard className="h-4 w-4" />
           </span>
-          <span className="font-heading text-sm font-semibold tracking-tight">ElitePlex</span>
+          <span className="font-heading text-sm font-semibold tracking-tight">Nxsha</span>
         </Link>
 
-        <Link
-          to="/referral-dashboard"
-          className="order-2 ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1.5 text-[11px] font-semibold text-emerald-300 sm:order-3"
-        >
-          <Ticket className="h-3.5 w-3.5" />
-          {credits == null ? "Free unlocks" : `${credits} free`}
-        </Link>
+        {credits != null && (
+          <Link
+            to="/referral-dashboard"
+            className="order-2 ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1.5 text-[11px] font-semibold text-emerald-300 sm:order-3"
+          >
+            <Ticket className="h-3.5 w-3.5" />
+            {credits} free
+          </Link>
+        )}
 
         <nav className="-mx-1 order-3 flex w-full items-center gap-1 overflow-x-auto pb-0.5 sm:order-2 sm:mx-0 sm:w-auto sm:flex-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {NAV.map((item) => (

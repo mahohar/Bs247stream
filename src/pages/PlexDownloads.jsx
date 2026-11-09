@@ -1,150 +1,155 @@
-import { useState } from "react";
-import { Loader2, Link2, ExternalLink, Search } from "lucide-react";
-import { resolveLinks, searchDownloads } from "@/lib/plexClient";
+import { useEffect, useState } from "react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { AlertTriangle, ArrowLeft, Download, HardDrive, Loader2, Server } from "lucide-react";
+import { getDetails } from "@/lib/tmdbClient";
+import { getDownloadNodes, titlePath, watchPath } from "@/lib/nxClient";
 import PlexHeader from "@/components/plex/PlexHeader";
-import PlexGrid from "@/components/plex/PlexGrid";
+import NxSeasonPicker from "@/components/plex/NxSeasonPicker";
 import SiteFooter from "@/components/SiteFooter";
 
+const QUALITY_STYLE = {
+  "4K": "bg-amber-400/15 text-amber-300 border-amber-400/30",
+  "1080p": "bg-primary/15 text-primary border-primary/30",
+  "720p": "bg-emerald-400/15 text-emerald-300 border-emerald-400/30",
+  "480p": "bg-white/[0.06] text-muted-foreground border-white/10",
+};
+
 export default function PlexDownloads() {
-  const [text, setText] = useState("");
-  const [query, setQuery] = useState("");
-  const [groups, setGroups] = useState([]);
-  const [searching, setSearching] = useState(false);
+  const { type, id } = useParams();
+  const mediaType = type === "tv" ? "tv" : "movie";
+  const [params, setParams] = useSearchParams();
+  const season = Number(params.get("s")) || 1;
+  const episode = Number(params.get("e")) || 1;
 
-  const [link, setLink] = useState("");
-  const [links, setLinks] = useState([]);
-  const [resolving, setResolving] = useState(false);
-  const [linkError, setLinkError] = useState("");
+  const [data, setData] = useState(null);
+  const [nodes, setNodes] = useState({ providers: [], items: [], counts: {} });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const run = async (e) => {
-    e.preventDefault();
-    const q = text.trim();
-    setQuery(q);
-    if (!q) {
-      setGroups([]);
-      return;
-    }
-    setSearching(true);
-    try {
-      const d = await searchDownloads(q);
-      setGroups(d.groups || []);
-    } catch (err) {
-      setGroups([]);
-    }
-    setSearching(false);
-  };
+  useEffect(() => {
+    let alive = true;
+    getDetails(mediaType, id)
+      .then((d) => alive && setData(d))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [mediaType, id]);
 
-  const extract = async (e) => {
-    e.preventDefault();
-    const url = link.trim();
-    if (!/^https?:\/\//i.test(url)) {
-      setLinkError("Paste a full link starting with http");
-      return;
-    }
-    setResolving(true);
-    setLinkError("");
-    setLinks([]);
-    try {
-      const d = await resolveLinks(url);
-      setLinks(d.links || []);
-      if (!d.links?.length) setLinkError("No direct links found for this page.");
-    } catch (err) {
-      setLinkError(err.message);
-    }
-    setResolving(false);
-  };
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    setError("");
+    setNodes({ providers: [], items: [], counts: {} });
+    getDownloadNodes({ type: mediaType, id, season, episode })
+      .then((d) => alive && setNodes(d))
+      .catch((e) => alive && setError(e.message || "Could not load download links."))
+      .finally(() => alive && setLoading(false));
+    return () => {
+      alive = false;
+    };
+  }, [mediaType, id, season, episode]);
+
+  const pick = (nextSeason, nextEpisode) =>
+    setParams({ s: String(nextSeason), e: String(nextEpisode) });
 
   return (
     <div className="min-h-screen text-foreground">
       <div className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6">
         <PlexHeader />
 
-        <h1 className="text-lg font-semibold tracking-tight sm:text-2xl">Downloads</h1>
-        <p className="mb-4 text-[11px] text-muted-foreground sm:text-xs">
-          Find a title to get every direct link, or paste any page or file link to extract downloadable media.
-        </p>
-
-        <form onSubmit={run} className="relative mb-6">
-          <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <input
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Search a movie, series or anime…"
-            className="w-full rounded-2xl border border-white/10 bg-white/[0.03] py-3 pl-11 pr-24 text-sm outline-none placeholder:text-muted-foreground focus:border-primary/50"
-          />
-          <button
-            type="submit"
-            className="absolute right-2 top-1/2 inline-flex -translate-y-1/2 items-center gap-1.5 rounded-xl bg-gradient-to-r from-primary to-accent px-4 py-2 text-xs font-semibold text-primary-foreground"
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <Link
+              to={titlePath({ type: mediaType, id })}
+              className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-3 w-3" /> {data?.title || "Back"}
+            </Link>
+            <h1 className="mt-1 text-base font-semibold tracking-tight sm:text-xl">
+              Download{mediaType === "tv" ? ` · S${season} E${episode}` : ""}
+            </h1>
+          </div>
+          <Link
+            to={watchPath(mediaType, id, season, episode)}
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary sm:text-sm"
           >
-            {searching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null} Search
-          </button>
-        </form>
+            Watch instead
+          </Link>
+        </div>
 
-        {query && (
-          <div className="space-y-7">
-            {searching && (
-              <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" /> Searching all sources…
-              </div>
-            )}
-            {!searching && !groups.length && (
-              <p className="py-10 text-center text-sm text-muted-foreground">No results. Try different words.</p>
-            )}
-            {groups.map((group) => (
-              <section key={group.id}>
-                <h2 className="mb-2.5 text-sm font-semibold sm:text-base">{group.title}</h2>
-                <PlexGrid items={group.items} />
-              </section>
-            ))}
+        {mediaType === "tv" && data?.seasons?.length > 0 && (
+          <div className="mb-4">
+            <NxSeasonPicker
+              detailId={id}
+              seasons={data.seasons}
+              season={season}
+              episode={episode}
+              onSelect={pick}
+            />
           </div>
         )}
 
-        <section className="mt-10">
-          <h2 className="text-sm font-semibold sm:text-base">Paste a link</h2>
-          <p className="mb-3 text-[11px] text-muted-foreground">
-            HubCloud, pixeldrain or any page with a video — links get resolved to direct CDN.
-          </p>
-          <form onSubmit={extract} className="neon-card space-y-3 p-4">
-            <div className="relative">
-              <Link2 className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <input
-                value={link}
-                onChange={(e) => setLink(e.target.value)}
-                placeholder="https://hubcloud… / pixeldrain… / any page with a video"
-                className="w-full rounded-xl border border-white/10 bg-white/[0.03] py-2.5 pl-10 pr-3 text-sm outline-none placeholder:text-muted-foreground focus:border-primary/50"
-              />
+        {loading ? (
+          <div className="flex items-center justify-center gap-2 py-20 text-sm text-muted-foreground">
+            <Loader2 className="h-5 w-5 animate-spin" /> Collecting links from every node…
+          </div>
+        ) : error ? (
+          <div className="rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-6 text-center text-sm text-destructive">
+            {error}
+          </div>
+        ) : nodes.items.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-white/10 py-16 text-center text-sm text-muted-foreground">
+            No download links are published for this title yet.
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="flex flex-wrap gap-2 text-[11px]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 font-semibold text-muted-foreground">
+                <Server className="h-3.5 w-3.5 text-primary" /> {nodes.counts.providers || nodes.providers.length} nodes checked
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 font-semibold text-muted-foreground">
+                <HardDrive className="h-3.5 w-3.5 text-primary" /> {nodes.items.length} links found
+              </span>
             </div>
-            <button
-              type="submit"
-              disabled={resolving}
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-primary to-accent px-4 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-60"
-            >
-              {resolving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null} Extract links
-            </button>
 
-            {linkError && <p className="text-xs text-amber-300">{linkError}</p>}
-
-            {links.length > 0 && (
-              <div className="space-y-2 pt-1">
-                {links.map((l) => (
-                  <a
-                    key={l.url}
-                    href={l.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-start gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-[11px] hover:border-primary/40"
+            <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.02]">
+              {nodes.items.map((item) => (
+                <a
+                  key={item.id}
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 px-3 py-3 transition-colors hover:bg-white/[0.04] sm:px-4"
+                >
+                  <span
+                    className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                      QUALITY_STYLE[item.quality] || QUALITY_STYLE["480p"]
+                    }`}
                   >
-                    <ExternalLink className="mt-0.5 h-3 w-3 shrink-0 text-primary" />
-                    <span className="min-w-0">
-                      <span className="block font-semibold text-foreground">{l.label}</span>
-                      <span className="block truncate text-muted-foreground">{l.url}</span>
+                    {item.quality || "FILE"}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block line-clamp-2 text-[11px] font-medium leading-snug text-foreground/90 sm:text-xs">
+                      {item.label}
                     </span>
-                  </a>
-                ))}
-              </div>
-            )}
-          </form>
-        </section>
+                    <span className="mt-0.5 block text-[10px] text-muted-foreground">
+                      {item.provider}
+                      {item.size ? ` · ${item.size}` : ""}
+                    </span>
+                  </span>
+                  <Download className="h-4 w-4 shrink-0 text-primary" />
+                </a>
+              ))}
+            </div>
+
+            <p className="inline-flex items-start gap-1.5 text-[11px] leading-relaxed text-muted-foreground">
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+              Links open on the third-party host that stores the file. We only index what those hosts publish and
+              never store media ourselves.
+            </p>
+          </div>
+        )}
       </div>
       <SiteFooter />
     </div>

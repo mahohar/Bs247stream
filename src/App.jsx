@@ -15,17 +15,8 @@ import StreamWatch from '@/pages/StreamWatch';
 import Plex from '@/pages/Plex';
 import PlexWatch from '@/pages/PlexWatch';
 import PlexBrowse from '@/pages/PlexBrowse';
-import PlexAnime from '@/pages/PlexAnime';
-import PlexAnimeDetail from '@/pages/PlexAnimeDetail';
+import PlexTitle from '@/pages/PlexTitle';
 import PlexDownloads from '@/pages/PlexDownloads';
-import Plex4K from '@/pages/Plex4K';
-import PlexRelease from '@/pages/PlexRelease';
-import PlexDrama from '@/pages/PlexDrama';
-import PlexDramaDetail from '@/pages/PlexDramaDetail';
-import PlexLive from '@/pages/PlexLive';
-import PlexMidnight from '@/pages/PlexMidnight';
-import PlexHentai from '@/pages/PlexHentai';
-import PlexHentaiDetail from '@/pages/PlexHentaiDetail';
 import PlexLibrary from '@/pages/PlexLibrary';
 import Blog from '@/pages/Blog';
 import BlogPost from '@/pages/BlogPost';
@@ -79,20 +70,12 @@ const AuthenticatedApp = () => {
       <Route path="/stream/:type/:id" element={<StreamWatch />} />
       <Route path="/plex" element={<Plex />} />
       <Route path="/plex/movies" element={<PlexBrowse kind="movie" />} />
-      <Route path="/plex/series" element={<PlexBrowse kind="series" />} />
-      <Route path="/plex/anime" element={<PlexAnime />} />
-      <Route path="/plex/anime/:id" element={<PlexAnimeDetail />} />
-      <Route path="/plex/4k" element={<Plex4K />} />
-      <Route path="/plex/release" element={<PlexRelease />} />
-      <Route path="/plex/drama" element={<PlexDrama />} />
-      <Route path="/plex/drama/:id" element={<PlexDramaDetail />} />
-      <Route path="/plex/live" element={<PlexLive />} />
-      <Route path="/plex/midnight" element={<PlexMidnight />} />
-      <Route path="/plex/hentaicity" element={<PlexHentai />} />
-      <Route path="/plex/hc/:folder/:vid" element={<PlexHentaiDetail />} />
-      <Route path="/plex/downloads" element={<PlexDownloads />} />
+      <Route path="/plex/series" element={<PlexBrowse kind="tv" />} />
+      <Route path="/plex/anime" element={<PlexBrowse kind="anime" />} />
       <Route path="/plex/library" element={<PlexLibrary />} />
-      <Route path="/plex/:id" element={<PlexWatch />} />
+      <Route path="/plex/watch/:type/:id" element={<PlexWatch />} />
+      <Route path="/plex/download/:type/:id" element={<PlexDownloads />} />
+      <Route path="/plex/:type/:id" element={<PlexTitle />} />
       <Route path="/unlock" element={<UnlockPage />} />
       <Route path="/watch" element={<TgWatch />} />
       <Route path="/terabox" element={<TeraBox />} />

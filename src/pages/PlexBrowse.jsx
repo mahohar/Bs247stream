@@ -1,14 +1,24 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { browsePlex, searchPlex } from "@/lib/plexClient";
+import { discoverMedia, searchMedia } from "@/lib/tmdbClient";
+import { toCards } from "@/lib/nxClient";
 import PlexHeader from "@/components/plex/PlexHeader";
 import PlexGrid from "@/components/plex/PlexGrid";
 import PlexSearchInput from "@/components/plex/PlexSearchInput";
 import SiteFooter from "@/components/SiteFooter";
 
-export default function PlexBrowse({ kind }) {
+const LABELS = { movie: "Movies", tv: "Series", anime: "Anime" };
+
+const SORTS = [
+  { id: "popularity.desc", label: "Trending" },
+  { id: "vote_average.desc", label: "Top rated" },
+  { id: "primary_release_date.desc", label: "Newest" },
+];
+
+export default function PlexBrowse({ kind = "movie" }) {
+  const label = LABELS[kind] || "Movies";
   const [text, setText] = useState("");
   const [query, setQuery] = useState("");
+  const [sort, setSort] = useState(SORTS[0].id);
   const [items, setItems] = useState([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
@@ -17,23 +27,28 @@ export default function PlexBrowse({ kind }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const label = kind === "series" ? "Series" : "Movies";
-
   const load = useCallback(
     async (nextPage, reset) => {
       reset ? setLoading(true) : setLoadingMore(true);
       setError("");
       try {
-        const data = query
-          ? await searchPlex(query, nextPage, kind)
-          : await browsePlex(kind, nextPage);
-        const fresh = data.items || [];
-        setItems((prev) => {
-          if (reset) return fresh;
-          const seen = new Set(prev.map((i) => i.id));
-          return [...prev, ...fresh.filter((i) => !seen.has(i.id))];
-        });
-        setHasMore(Boolean(data.hasMore) && fresh.length > 0);
+        if (query) {
+          const data = await searchMedia(query, nextPage);
+          const cards = toCards(data.results).filter((c) => (kind === "movie" ? c.type === "movie" : c.type === "tv"));
+          setItems((prev) => (reset ? cards : [...prev, ...cards.filter((c) => !prev.some((p) => p.id === c.id && p.type === c.type))]));
+          setHasMore(false);
+        } else {
+          const data = await discoverMedia({
+            type: kind === "movie" ? "movie" : "tv",
+            page: nextPage,
+            sort,
+            genre: kind === "anime" ? "Animation" : "",
+            language: kind === "anime" ? "ja" : "",
+          });
+          const cards = toCards(data.results);
+          setItems((prev) => (reset ? cards : [...prev, ...cards.filter((c) => !prev.some((p) => p.id === c.id && p.type === c.type))]));
+          setHasMore(cards.length > 0 && nextPage < 10);
+        }
         setPage(nextPage);
       } catch (e) {
         setError(e.message || `Could not load ${label.toLowerCase()}.`);
@@ -41,7 +56,7 @@ export default function PlexBrowse({ kind }) {
       setLoading(false);
       setLoadingMore(false);
     },
-    [kind, query, label]
+    [kind, query, sort, label]
   );
 
   useEffect(() => {
@@ -60,19 +75,37 @@ export default function PlexBrowse({ kind }) {
       <div className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6">
         <PlexHeader />
 
-        <h1 className="text-lg font-semibold tracking-tight sm:text-2xl">{query ? `Results for “${query}”` : `All ${label}`}</h1>
+        <h1 className="text-lg font-semibold tracking-tight sm:text-2xl">
+          {query ? `Results for “${query}”` : `All ${label}`}
+        </h1>
         <p className="mb-4 text-[11px] text-muted-foreground sm:text-xs">
-          {query ? `Matching ${label.toLowerCase()} from the live MovieBox catalog.` : `Live ${label.toLowerCase()} feed, refreshed every time you open this page.`}
+          Every title plays in the built-in player and has its own download page.
         </p>
 
         <PlexSearchInput
-          className="mb-5"
+          className="mb-4"
           value={text}
           onChange={setText}
           onSubmit={submit}
           busy={busy}
           placeholder={`Search ${label.toLowerCase()}…`}
         />
+
+        {!query && (
+          <div className="mb-5 flex flex-wrap gap-1.5">
+            {SORTS.map((s) => (
+              <button
+                key={s.id}
+                onClick={() => setSort(s.id)}
+                className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors ${
+                  sort === s.id ? "bg-primary/15 text-primary" : "bg-white/[0.04] text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         <PlexGrid
           items={items}
@@ -83,10 +116,6 @@ export default function PlexBrowse({ kind }) {
           onMore={() => load(page + 1, false)}
           empty={`No ${label.toLowerCase()} found. Try different words.`}
         />
-
-        <p className="mt-8 text-[11px] text-muted-foreground">
-          Need 4K releases? <Link to="/plex/4k" className="text-primary hover:underline">Open the 4K Hub</Link>.
-        </p>
       </div>
       <SiteFooter />
     </div>

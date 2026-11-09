@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { BookMarked, Clock, Loader2, Trash2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import { plexPath } from "@/lib/plexClient";
+import { titlePath, watchPath } from "@/lib/nxClient";
 import { Image } from "@/components/ui/image";
 import PlexHeader from "@/components/plex/PlexHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -11,13 +11,12 @@ const poster = (path) => (!path ? "" : path.startsWith("http") ? path : `https:/
 
 function toItem(record) {
   return {
-    provider: "mb",
     id: String(record.media_id),
+    type: record.media_type === "tv" ? "tv" : "movie",
     title: record.title,
     cover: poster(record.poster_path),
-    year: String(record.release_date || "").slice(0, 4),
     rating: Number(record.vote_average) || 0,
-    type: record.media_type === "tv" ? "series" : "movie",
+    year: String(record.release_date || "").slice(0, 4),
   };
 }
 
@@ -71,14 +70,10 @@ export default function PlexLibrary() {
                   {progress.map((p) => (
                     <Link
                       key={p.id}
-                      to={`/plex/${p.media_id}${p.media_type === "tv" ? `?s=${p.season || 1}&e=${p.episode || 1}` : ""}`}
+                      to={watchPath(p.media_type, p.media_id, p.season, p.episode)}
                       className="flex items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.03] p-2.5 transition-colors hover:border-primary/40"
                     >
-                      <Image
-                        src={poster(p.poster_path)}
-                        alt={p.title}
-                        className="h-16 w-11 shrink-0 rounded-lg object-cover"
-                      />
+                      <Image src={poster(p.poster_path)} alt={p.title} className="h-16 w-11 shrink-0 rounded-lg object-cover" />
                       <span className="min-w-0">
                         <span className="block truncate text-xs font-semibold">{p.title}</span>
                         <span className="block truncate text-[11px] text-muted-foreground">
@@ -98,30 +93,26 @@ export default function PlexLibrary() {
               </h2>
               {saved.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-white/10 py-14 text-center text-sm text-muted-foreground">
-                  Nothing saved yet. Tap “Watchlist” on any title to keep it here.
+                  Nothing saved yet. Open any title and add it to your list.
                 </div>
               ) : (
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6">
                   {saved.map((record) => {
                     const item = toItem(record);
                     return (
-                      <div
-                        key={record.id}
-                        className="flex items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.03] p-2.5"
-                      >
-                        <Link to={plexPath(item)} className="flex min-w-0 flex-1 items-center gap-3">
-                          <Image src={item.cover} alt={item.title} className="h-20 w-14 shrink-0 rounded-lg object-cover" />
-                          <span className="min-w-0">
-                            <span className="block truncate text-xs font-semibold">{item.title}</span>
-                            <span className="block text-[11px] text-muted-foreground">
-                              {[item.year, item.type === "series" ? "Series" : "Movie"].filter(Boolean).join(" · ")}
-                            </span>
-                          </span>
+                      <div key={record.id} className="group relative">
+                        <Link to={titlePath(item)} className="block">
+                          <Image
+                            src={item.cover}
+                            alt={item.title}
+                            className="aspect-[2/3] w-full rounded-2xl border border-white/[0.08] object-cover"
+                          />
+                          <p className="mt-2 line-clamp-2 text-xs font-medium leading-snug">{item.title}</p>
                         </Link>
                         <button
                           onClick={() => remove(record.id)}
-                          aria-label="Remove from list"
-                          className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/10 text-muted-foreground hover:border-destructive/40 hover:text-destructive"
+                          aria-label="Remove"
+                          className="absolute right-1.5 top-1.5 hidden rounded-full bg-background/85 p-1.5 text-destructive group-hover:block"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
