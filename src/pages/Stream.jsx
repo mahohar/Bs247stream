@@ -11,6 +11,7 @@ import ContinueWatching from "@/components/stream/ContinueWatching";
 import DiscoveryBar from "@/components/stream/DiscoveryBar";
 import ReferralCard from "@/components/referral/ReferralCard";
 import SiteFooter from "@/components/SiteFooter";
+import Seo from "@/components/Seo";
 
 const REF_KEY = "telefilter_ref";
 
@@ -165,6 +166,11 @@ export default function Stream() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
+      <Seo
+        title="bs247 Stream — Movies & Series Online"
+        description="Stream movies and web series on bs247. Browse trending titles, search any movie and continue watching where you left off."
+        path="/stream"
+      />
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute -top-40 -left-40 w-[30rem] h-[30rem] bg-sky-500/15 rounded-full blur-[120px]" />
         <div className="absolute top-1/3 -right-40 w-[26rem] h-[26rem] bg-indigo-600/15 rounded-full blur-[120px]" />

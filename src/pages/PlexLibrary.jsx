@@ -6,6 +6,7 @@ import { titlePath, watchPath } from "@/lib/nxClient";
 import { Image } from "@/components/ui/image";
 import PlexHeader from "@/components/plex/PlexHeader";
 import SiteFooter from "@/components/SiteFooter";
+import Seo from "@/components/Seo";
 
 const poster = (path) => (!path ? "" : path.startsWith("http") ? path : `https://image.tmdb.org/t/p/w500${path}`);
 
@@ -49,6 +50,12 @@ export default function PlexLibrary() {
     <div className="min-h-screen text-foreground">
       <div className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6">
         <PlexHeader />
+        <Seo
+          title="bs247 My Library — Saved Titles & Continue Watching"
+          description="Your saved titles and watch progress on bs247, synced to your account."
+          path="/plex/library"
+          noindex
+        />
 
         <h1 className="text-lg font-semibold tracking-tight sm:text-2xl">My library</h1>
         <p className="mb-5 text-[11px] text-muted-foreground sm:text-xs">

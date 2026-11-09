@@ -8,6 +8,7 @@ import PlexHeader from "@/components/plex/PlexHeader";
 import PlexRow from "@/components/plex/PlexRow";
 import WatchlistButton from "@/components/stream/WatchlistButton";
 import SiteFooter from "@/components/SiteFooter";
+import Seo from "@/components/Seo";
 
 const backdrop = (path) => (path ? `https://image.tmdb.org/t/p/w1280${path}` : "");
 const poster = (path) => (path ? `https://image.tmdb.org/t/p/w500${path}` : "");
@@ -48,6 +49,16 @@ export default function PlexTitle() {
           </div>
         ) : (
           <div className="space-y-8">
+            <Seo
+              title={`${data.title}${data.release_date ? ` (${data.release_date.slice(0, 4)})` : ""} — Watch & Download on bs247`}
+              description={
+                data.overview
+                  ? `${data.title} on bs247 — ${data.overview.slice(0, 150)}`
+                  : `Watch and download ${data.title} in HD on bs247.`
+              }
+              path={`/plex/${mediaType}/${data.id}`}
+              type={mediaType === "tv" ? "video.tv_show" : "video.movie"}
+            />
             <section className="relative overflow-hidden rounded-3xl border border-white/10">
               <Image src={backdrop(data.backdrop_path)} alt={data.title} className="absolute inset-0 h-full w-full object-cover opacity-25" />
               <div className="absolute inset-0 bg-gradient-to-t from-background via-background/90 to-background/30" />

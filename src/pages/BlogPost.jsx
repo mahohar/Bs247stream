@@ -6,6 +6,7 @@ import { base44 } from "@/api/base44Client";
 import BannerSlot from "@/components/home/BannerSlot";
 import { Image } from "@/components/ui/image";
 import SiteFooter from "@/components/SiteFooter";
+import Seo from "@/components/Seo";
 
 export default function BlogPost() {
   const { slug } = useParams();
@@ -57,6 +58,12 @@ export default function BlogPost() {
 
   return (
     <div className="min-h-screen text-foreground">
+      <Seo
+        title={post.title}
+        description={post.excerpt || `Read "${post.title}" on the bs247 blog.`}
+        path={`/blog/${slug}`}
+        type="article"
+      />
       <div className="mx-auto w-full max-w-3xl px-4 sm:px-6 py-7 sm:py-10">
         <Link to="/blog" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-primary">
           <ArrowLeft className="w-4 h-4" /> Blog

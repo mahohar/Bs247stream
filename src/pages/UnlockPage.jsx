@@ -7,6 +7,7 @@ import UnlockResult from "@/components/unlock/UnlockResult";
 import CreditUnlock from "@/components/unlock/CreditUnlock";
 import BannerSlot from "@/components/home/BannerSlot";
 import SiteFooter from "@/components/SiteFooter";
+import Seo from "@/components/Seo";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
@@ -194,13 +195,19 @@ export default function UnlockPage() {
 
   return (
     <div className="min-h-screen text-foreground">
+      <Seo
+        title="bs247 Unlock — Get Your File or Movie"
+        description="Complete two quick sponsor stages to unlock your bs247 file or movie link."
+        path="/unlock"
+        noindex
+      />
       <div className="mx-auto w-full max-w-xl px-4 sm:px-6 py-8 sm:py-12">
         <div className="flex items-center justify-between mb-7">
           <Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight">
             <span className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-primary to-accent text-primary-foreground">
               <Lock className="h-3.5 w-3.5" />
             </span>
-            TeleFilter
+            bs247
           </Link>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] text-muted-foreground">
             <ShieldCheck className="w-3.5 h-3.5 text-primary" /> Secure unlock

@@ -8,6 +8,7 @@ import PlexRow from "@/components/plex/PlexRow";
 import PlexGrid from "@/components/plex/PlexGrid";
 import PlexSearchInput from "@/components/plex/PlexSearchInput";
 import SiteFooter from "@/components/SiteFooter";
+import Seo from "@/components/Seo";
 
 export default function Plex() {
   const [home, setHome] = useState(null);
@@ -55,6 +56,11 @@ export default function Plex() {
     <div className="min-h-screen text-foreground">
       <div className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6">
         <PlexHeader />
+        <Seo
+          title="bs247 Movies & Series — Stream and Download"
+          description="Browse trending movies, web series and anime on bs247. Open any title for full details, a built-in HD player and download links."
+          path="/plex"
+        />
 
         {loading ? (
           <div className="flex items-center justify-center gap-2 py-24 text-sm text-muted-foreground">

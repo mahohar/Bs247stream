@@ -5,6 +5,7 @@ import PlexHeader from "@/components/plex/PlexHeader";
 import PlexGrid from "@/components/plex/PlexGrid";
 import PlexSearchInput from "@/components/plex/PlexSearchInput";
 import SiteFooter from "@/components/SiteFooter";
+import Seo from "@/components/Seo";
 
 const LABELS = { movie: "Movies", tv: "Series", anime: "Anime" };
 
@@ -74,6 +75,11 @@ export default function PlexBrowse({ kind = "movie" }) {
     <div className="min-h-screen text-foreground">
       <div className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6">
         <PlexHeader />
+        <Seo
+          title={`bs247 ${label} — Watch & Download Online`}
+          description={`All ${label.toLowerCase()} on bs247 — trending, top rated and newest picks with full details, a built-in player and download links.`}
+          path={`/plex/${kind === "movie" ? "movies" : kind === "tv" ? "series" : "anime"}`}
+        />
 
         <h1 className="text-lg font-semibold tracking-tight sm:text-2xl">
           {query ? `Results for “${query}”` : `All ${label}`}

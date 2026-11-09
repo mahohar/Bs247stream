@@ -13,10 +13,10 @@ export default function SiteFooter() {
               <span className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-primary to-accent text-primary-foreground">
                 <Sparkles className="h-3.5 w-3.5" />
               </span>
-              TeleFilter
+              bs247
             </p>
             <p className="mt-1.5 text-xs text-muted-foreground">
-              One bot, two front-ends. Open whichever you prefer.
+              bs247 — movies, series and file unlock in one place.
             </p>
           </div>
 
@@ -40,7 +40,7 @@ export default function SiteFooter() {
           <div className="neon-card p-4">
             <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-foreground">Copyright</h2>
             <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-              © {YEAR} TeleFilter. All rights reserved. The TeleFilter name, logo, layout and site code belong
+              © {YEAR} bs247. All rights reserved. The bs247 name, logo, layout and site code belong
               to their respective owner and may not be copied or reused without permission. Movie and series
               titles, posters, ratings and descriptions belong to their original copyright holders and are
               shown here for identification purposes only.
@@ -71,7 +71,7 @@ export default function SiteFooter() {
             <Link to="/blog" className="font-medium text-muted-foreground transition-colors hover:text-foreground">Blog</Link>
             <Link to="/help" className="font-medium text-muted-foreground transition-colors hover:text-foreground">Help</Link>
           </div>
-          <p className="text-muted-foreground">TeleFilter · Unlock gateway + file index</p>
+          <p className="text-muted-foreground">bs247 · Unlock gateway + file index</p>
         </div>
       </div>
     </footer>

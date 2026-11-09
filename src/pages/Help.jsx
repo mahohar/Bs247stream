@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Search, Lock, PlayCircle, ArrowRight, Send, Sparkles, ShieldCheck, Timer } from "lucide-react";
 import SiteFooter from "@/components/SiteFooter";
+import Seo from "@/components/Seo";
 
 const SECTIONS = [
   {
@@ -56,7 +57,7 @@ export default function Help() {
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-primary to-accent text-primary-foreground neon-glow">
               <Sparkles className="h-4 w-4" />
             </span>
-            <span className="font-heading text-[15px] font-semibold tracking-tight">TeleFilter</span>
+            <span className="font-heading text-[15px] font-semibold tracking-tight">bs247</span>
           </Link>
           <Link
             to="/"

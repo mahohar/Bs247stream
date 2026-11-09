@@ -5,6 +5,7 @@ import { base44 } from "@/api/base44Client";
 import PostCard from "@/components/home/PostCard";
 import BannerSlot from "@/components/home/BannerSlot";
 import SiteFooter from "@/components/SiteFooter";
+import Seo from "@/components/Seo";
 
 export default function Blog() {
   const [posts, setPosts] = useState([]);
@@ -27,12 +28,17 @@ export default function Blog() {
 
   return (
     <div className="min-h-screen text-foreground">
+      <Seo
+        title="bs247 Blog — Guides, Updates & Unlock Tips"
+        description="bs247 blog: guides on unlocking files, new movie and series releases, and updates about the bs247 Telegram bot."
+        path="/blog"
+      />
       <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 py-7 sm:py-10">
         <div className="flex items-center justify-between border-b border-white/[0.07] pb-4 mb-8">
           <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-primary">
             <ArrowLeft className="w-4 h-4" /> Home
           </Link>
-          <span className="text-sm font-semibold tracking-tight">TeleFilter Blog</span>
+          <span className="text-sm font-semibold tracking-tight">bs247 Blog</span>
         </div>
 
         <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">All <span className="neon-gradient-text">posts</span></h1>

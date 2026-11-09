@@ -34,7 +34,7 @@ export default function PlexHeader() {
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-primary to-accent text-primary-foreground">
             <Clapperboard className="h-4 w-4" />
           </span>
-          <span className="font-heading text-sm font-semibold tracking-tight">Nxsha</span>
+          <span className="font-heading text-sm font-semibold tracking-tight">bs247</span>
         </Link>
 
         {credits != null && (

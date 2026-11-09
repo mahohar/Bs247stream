@@ -6,6 +6,7 @@ import ShortenBar from "@/components/home/ShortenBar";
 import BannerSlot from "@/components/home/BannerSlot";
 import PostCard from "@/components/home/PostCard";
 import SiteFooter from "@/components/SiteFooter";
+import Seo from "@/components/Seo";
 
 const STAGES = [
   {
@@ -65,6 +66,11 @@ export default function Home() {
 
   return (
     <div className="min-h-screen text-foreground">
+      <Seo
+        title="bs247 — Watch Movies, Series & Anime Online"
+        description="bs247 is the fastest place to stream and download movies, web series and anime in HD. Search the bs247 Telegram bot, unlock a link and play instantly."
+        path="/"
+      />
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         {/* Nav */}
         <header className="sticky top-0 z-40 -mx-4 border-b border-white/[0.06] bg-background/70 px-4 backdrop-blur-xl sm:-mx-6 sm:px-6">
@@ -73,7 +79,7 @@ export default function Home() {
               <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-primary to-accent text-primary-foreground neon-glow">
                 <Sparkles className="h-4 w-4" />
               </span>
-              <span className="font-heading text-[15px] font-semibold tracking-tight">TeleFilter</span>
+              <span className="font-heading text-[15px] font-semibold tracking-tight">bs247</span>
             </Link>
 
             <nav className="flex items-center gap-1 text-sm">
@@ -115,14 +121,14 @@ export default function Home() {
             </span>
 
             <h1 className="mt-5 text-[2.2rem] font-semibold leading-[1.06] tracking-tight sm:text-6xl sm:leading-[1.02]">
-              Paste a link.
+              bs247 — paste a link.
               <br />
               <span className="neon-gradient-text">Unlock after two ads.</span>
             </h1>
 
             <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">
-              Search on the Telegram bot and paste the link it gives you here — complete two short sponsor
-              steps and your file or movie unlocks instantly.
+              bs247 is a movie, series and file unlock gateway. Search on the bs247 Telegram bot and paste the
+              link it gives you here — complete two short sponsor steps and your file or movie unlocks instantly.
             </p>
 
             <div className="mt-7 max-w-2xl">
@@ -227,6 +233,31 @@ export default function Home() {
           <p className="mt-4 text-xs text-muted-foreground">
             Note: finishing the timer is not proof of an ad click — the timer only opens the next step.
           </p>
+        </section>
+
+        {/* About / SEO content */}
+        <section className="pb-14 sm:pb-16">
+          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">What is bs247?</h2>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+            bs247 is a free movie, series and file unlock platform. Every unlock link comes from the bs247
+            Telegram bot: you search a title, open two short sponsor stages, and the file arrives in the bot
+            while movies and series play straight in the built-in player.
+          </p>
+          <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            {[
+              { icon: Film, title: "Movies & series", text: "Trending, top rated and new releases with details, player and download links." },
+              { icon: FolderOpen, title: "File index", text: "Search the bs247 index for movies, series and documents by name." },
+              { icon: Zap, title: "Two-step unlock", text: "Two sponsor stages and a timer, then your link is ready instantly." },
+            ].map((c) => (
+              <div key={c.title} className="neon-card p-4">
+                <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary/10 text-primary">
+                  <c.icon className="h-4 w-4" />
+                </span>
+                <h3 className="mt-3 text-sm font-semibold tracking-tight">{c.title}</h3>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{c.text}</p>
+              </div>
+            ))}
+          </div>
         </section>
 
         {/* Bot CTA */}

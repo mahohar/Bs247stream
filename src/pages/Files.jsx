@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { Search, Loader2, Sparkles, Send, ChevronLeft, ChevronRight, Info, FolderOpen } from "lucide-react";
 import FileCard from "@/components/files/FileCard";
 import SiteFooter from "@/components/SiteFooter";
+import Seo from "@/components/Seo";
 
 const EMPTY = { items: [], total: 0, all_total: 0, page: 1, pages: 1, langs: [] };
 
@@ -82,13 +83,18 @@ export default function Files() {
 
   return (
     <div className="min-h-screen text-foreground">
+      <Seo
+        title="bs247 File Search — Find and Unlock Files"
+        description="Search the bs247 file index for movies, series, documents and more, then unlock the download link in two quick steps."
+        path="/files"
+      />
       <div className="max-w-5xl mx-auto px-4 sm:px-6">
         <header className="flex items-center justify-between gap-4 py-4 border-b border-white/[0.07]">
           <Link to="/" className="flex items-center gap-2.5">
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-primary to-accent text-primary-foreground neon-glow">
               <Sparkles className="w-4 h-4" />
             </span>
-            <span className="font-heading font-semibold tracking-tight text-[15px]">TeleFilter</span>
+            <span className="font-heading font-semibold tracking-tight text-[15px]">bs247</span>
           </Link>
           <nav className="flex items-center gap-1.5 sm:gap-2 text-sm">
             <a
