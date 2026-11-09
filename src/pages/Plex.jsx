@@ -95,6 +95,7 @@ export default function Plex() {
             ) : (
               <div className="space-y-8">
                 <PlexRow title="Trending this week" items={trending} />
+                <PlexRow title="New releases" items={toCards(home?.new_releases)} />
                 <PlexRow title="Popular movies" items={toCards(home?.movies)} />
                 <PlexRow title="Popular series" items={toCards(home?.tv)} />
                 <PlexRow title="Top rated" items={toCards(home?.top_rated)} />

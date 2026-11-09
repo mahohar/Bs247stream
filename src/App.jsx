@@ -34,6 +34,7 @@ import Analytics from '@/pages/Analytics';
 import AdSettings from '@/pages/AdSettings';
 import AppChrome from '@/components/layout/AppChrome';
 import VisitorPing from '@/components/VisitorPing';
+import ReferralCapture from '@/components/ReferralCapture';
 import AdBlockGuard from '@/components/AdBlockGuard';
 import InstallApp from '@/components/InstallApp';
 import Login from '@/pages/Login';
@@ -126,6 +127,7 @@ function App() {
         <Router>
           <ScrollToTop />
           <VisitorPing />
+          <ReferralCapture />
           <AdBlockGuard />
           <InstallApp />
           <AppChrome />

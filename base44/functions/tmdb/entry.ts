@@ -66,19 +66,32 @@ export default async function (req) {
     const get = (path, params) => tmdbFetch(key, path, params);
 
     if (action === 'home') {
-      const [trending, movies, tv, topRated, upcoming] = await Promise.all([
+      const [trending, movies, tv, topRated, upcoming, nowPlaying, onAir] = await Promise.all([
         get('/trending/all/week'),
         get('/movie/popular'),
         get('/tv/popular'),
         get('/movie/top_rated'),
         get('/movie/upcoming'),
+        get('/movie/now_playing'),
+        get('/tv/on_the_air'),
       ]);
+
+      // Naye releases: abhi cinema/OTT me aaye movies + on-air series, baari-baari
+      const fresh = [];
+      const np = trimCards(nowPlaying.results).map((r) => ({ ...r, media_type: 'movie' }));
+      const oa = trimCards(onAir.results).map((r) => ({ ...r, media_type: 'tv' }));
+      for (let i = 0; i < Math.max(np.length, oa.length); i++) {
+        if (np[i]) fresh.push(np[i]);
+        if (oa[i]) fresh.push(oa[i]);
+      }
+
       return Response.json({
         trending: trimCards(trending.results).slice(0, 20),
         movies: trimCards(movies.results).slice(0, 20),
         tv: trimCards(tv.results).slice(0, 20),
         top_rated: trimCards(topRated.results).slice(0, 20),
         upcoming: trimCards(upcoming.results).slice(0, 20),
+        new_releases: fresh.slice(0, 20),
       });
     }
 
