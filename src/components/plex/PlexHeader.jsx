@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Clapperboard, Ticket } from "lucide-react";
+import { Ticket } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { Image } from "@/components/ui/image";
+import { BRAND_LOGO } from "@/components/layout/BrandMark";
 
 const NAV = [
   { to: "/plex", label: "Home" },
@@ -29,11 +31,11 @@ export default function PlexHeader() {
   const isActive = (to) => (to === "/plex" ? pathname === "/plex" : pathname.startsWith(to));
 
   return (
-    <header className="sticky top-0 z-30 -mx-4 mb-4 border-b border-white/[0.08] bg-background/85 px-4 backdrop-blur sm:-mx-6 sm:px-6">
+    <header className="sticky top-14 z-30 -mx-4 mb-4 border-b border-white/[0.06] bg-background/90 px-4 backdrop-blur sm:top-16 sm:-mx-6 sm:px-6">
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 py-3">
         <Link to="/plex" className="flex shrink-0 items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-primary to-accent text-primary-foreground">
-            <Clapperboard className="h-4 w-4" />
+          <span className="grid h-8 w-8 place-items-center overflow-hidden rounded-lg bg-card neu-soft">
+            <Image src={BRAND_LOGO} alt="bs247" fittingType="fit" className="h-5 w-5" />
           </span>
           <span className="font-heading text-sm font-semibold tracking-tight">bs247</span>
         </Link>

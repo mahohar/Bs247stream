@@ -54,13 +54,13 @@ export default function Admin() {
           <div className="flex shrink-0 items-center gap-2">
             <Link
               to="/analytics"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-muted-foreground hover:border-primary/40 hover:text-primary transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full bg-card/70 px-3 py-2 text-xs text-muted-foreground neu-soft transition-colors hover:text-primary"
             >
               <BarChart3 className="w-3.5 h-3.5" /> Analytics
             </Link>
             <Link
               to="/ad-settings"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-muted-foreground hover:border-accent/40 hover:text-accent transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full bg-card/70 px-3 py-2 text-xs text-muted-foreground neu-soft transition-colors hover:text-accent"
             >
               <Megaphone className="w-3.5 h-3.5" /> Ads
             </Link>
@@ -72,10 +72,10 @@ export default function Admin() {
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className={`flex shrink-0 items-center gap-1.5 sm:gap-2 whitespace-nowrap text-xs sm:text-sm rounded-full px-3.5 sm:px-5 py-2 sm:py-2.5 border transition-colors ${
+              className={`flex shrink-0 items-center gap-1.5 sm:gap-2 whitespace-nowrap text-xs sm:text-sm rounded-full px-3.5 sm:px-5 py-2 sm:py-2.5 transition-all ${
                 tab === t.id
-                  ? "bg-primary/15 border-primary/50 text-primary shadow-neon"
-                  : "border-white/10 text-muted-foreground hover:text-foreground hover:border-primary/40"
+                  ? "bg-primary/[0.12] text-primary neu-inset ring-1 ring-primary/40"
+                  : "bg-card/70 text-muted-foreground neu-soft hover:text-foreground"
               }`}
             >
               <t.icon className="w-4 h-4" /> {t.label}

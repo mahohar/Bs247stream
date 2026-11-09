@@ -1,43 +1,98 @@
 import { Link } from "react-router-dom";
-import { Sparkles, FolderOpen, Film, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
+import { Image } from "@/components/ui/image";
+import { BRAND_LOGO } from "@/components/layout/BrandMark";
 
 const YEAR = new Date().getFullYear();
 
+const COLUMNS = [
+  {
+    title: "Discover",
+    links: [
+      { to: "/", label: "Home" },
+      { to: "/plex", label: "Plex hub" },
+      { to: "/plex/movies", label: "Movies" },
+      { to: "/plex/series", label: "Series" },
+      { to: "/plex/anime", label: "Anime" },
+      { to: "/plex/otts", label: "OTT platforms" },
+    ],
+  },
+  {
+    title: "Library",
+    links: [
+      { to: "/plex/library", label: "My library" },
+      { to: "/files", label: "File search" },
+      { to: "/stream", label: "Stream" },
+      { to: "/terabox", label: "TeraBox" },
+    ],
+  },
+  {
+    title: "More",
+    links: [
+      { to: "/blog", label: "Blog" },
+      { to: "/help", label: "Help" },
+      { to: "/referral-dashboard", label: "Free unlocks" },
+      { to: "/referral-activity", label: "Referral activity" },
+    ],
+  },
+];
+
 export default function SiteFooter() {
   return (
-    <footer className="mt-4 border-t border-white/[0.07] bg-background/60">
-      <div className="mx-auto w-full max-w-6xl px-4 pb-24 pt-10 sm:px-6 sm:pb-12 sm:pt-12">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+    <footer className="mt-4 border-t border-white/[0.06] bg-background/50">
+      <div className="mx-auto w-full max-w-6xl px-4 pb-6 pt-10 sm:px-6 sm:pb-12 sm:pt-12">
+        <div className="grid gap-8 sm:grid-cols-[1.2fr_2fr]">
           <div>
-            <p className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight">
-              <span className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-primary to-accent text-primary-foreground">
-                <Sparkles className="h-3.5 w-3.5" />
+            <Link to="/" className="inline-flex items-center gap-2.5">
+              <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-card neu-soft">
+                <Image src={BRAND_LOGO} alt="bs247" fittingType="fit" className="h-6 w-6" />
               </span>
-              bs247
+              <span className="font-heading text-base font-semibold tracking-tight">bs247</span>
+            </Link>
+            <p className="mt-3 max-w-xs text-xs leading-relaxed text-muted-foreground">
+              bs247 — movies, series, file search and link unlock in one calm dark place.
             </p>
-            <p className="mt-1.5 text-xs text-muted-foreground">
-              bs247 — movies, series and file unlock in one place.
-            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Link
+                to="/files"
+                className="rounded-full bg-card px-3.5 py-2 text-[11px] font-semibold text-foreground/80 neu-soft transition-colors hover:text-primary"
+              >
+                File index
+              </Link>
+              <Link
+                to="/stream"
+                className="rounded-full bg-card px-3.5 py-2 text-[11px] font-semibold text-foreground/80 neu-soft transition-colors hover:text-primary"
+              >
+                Stream
+              </Link>
+            </div>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            <Link
-              to="/files"
-              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
-            >
-              <FolderOpen className="h-3.5 w-3.5" /> Version 2.0
-            </Link>
-            <Link
-              to="/stream"
-              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2.5 text-xs font-semibold text-foreground transition-colors hover:border-accent/50 hover:text-accent"
-            >
-              <Film className="h-3.5 w-3.5" /> Version 3.0
-            </Link>
+          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
+            {COLUMNS.map((col) => (
+              <div key={col.title}>
+                <h2 className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground/70">
+                  {col.title}
+                </h2>
+                <ul className="mt-2.5 space-y-1.5">
+                  {col.links.map((l) => (
+                    <li key={l.to}>
+                      <Link
+                        to={l.to}
+                        className="text-xs font-medium text-muted-foreground transition-colors hover:text-primary"
+                      >
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </div>
 
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
-          <div className="neon-card p-4">
+          <div className="rounded-2xl bg-card/60 p-4 neu-inset">
             <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-foreground">Copyright</h2>
             <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
               © {YEAR} bs247. All rights reserved. The bs247 name, logo, layout and site code belong
@@ -47,7 +102,7 @@ export default function SiteFooter() {
             </p>
           </div>
 
-          <div className="neon-card p-4">
+          <div className="rounded-2xl bg-card/60 p-4 neu-inset">
             <h2 className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-foreground">
               <ShieldCheck className="h-3.5 w-3.5 text-primary" /> Disclaimer
             </h2>
@@ -61,18 +116,9 @@ export default function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-7 flex flex-col gap-3 border-t border-white/[0.07] pt-5 text-xs sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Link to="/" className="font-medium text-muted-foreground transition-colors hover:text-foreground">Home</Link>
-            <Link to="/files" className="font-medium text-muted-foreground transition-colors hover:text-foreground">Files</Link>
-            <Link to="/stream" className="font-medium text-muted-foreground transition-colors hover:text-foreground">Stream</Link>
-            <Link to="/plex" className="font-medium text-muted-foreground transition-colors hover:text-foreground">Plex</Link>
-            <Link to="/plex/otts" className="font-medium text-muted-foreground transition-colors hover:text-foreground">OTT</Link>
-            <Link to="/terabox" className="font-medium text-muted-foreground transition-colors hover:text-foreground">TeraBox</Link>
-            <Link to="/blog" className="font-medium text-muted-foreground transition-colors hover:text-foreground">Blog</Link>
-            <Link to="/help" className="font-medium text-muted-foreground transition-colors hover:text-foreground">Help</Link>
-          </div>
-          <p className="text-muted-foreground">bs247 · Unlock gateway + file index</p>
+        <div className="mt-7 flex flex-col gap-2 border-t border-white/[0.06] pt-5 text-[11px] sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-muted-foreground">bs247 · unlock gateway + file index</p>
+          <p className="text-muted-foreground/70">Built for phones first</p>
         </div>
       </div>
     </footer>

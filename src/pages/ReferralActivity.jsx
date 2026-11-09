@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Gift, ArrowLeft, Loader2, Check, Sparkles, Ticket } from "lucide-react";
+import { Gift, ArrowLeft, Loader2, Check, Ticket } from "lucide-react";
+import BrandMark from "@/components/layout/BrandMark";
 import { base44 } from "@/api/base44Client";
 import SiteFooter from "@/components/SiteFooter";
 
@@ -31,9 +32,7 @@ export default function ReferralActivity() {
           >
             <ArrowLeft className="h-4 w-4" /> Dashboard
           </Link>
-          <span className="inline-flex items-center gap-2 text-[15px] font-semibold tracking-tight">
-            <Sparkles className="h-4 w-4 text-primary" /> TeleFilter
-          </span>
+          <BrandMark compact={false} />
         </header>
 
         <section className="pb-8 pt-12 sm:pt-14">

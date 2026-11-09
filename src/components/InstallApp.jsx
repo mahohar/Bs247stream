@@ -63,7 +63,7 @@ export default function InstallApp() {
   return (
     <>
       {visible && !hidden && (
-        <div className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 z-[90] flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/10 bg-card/95 p-1 pl-3 shadow-lg backdrop-blur sm:left-4 sm:translate-x-0">
+        <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-1/2 z-[90] flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/10 bg-card/95 p-1 pl-3 shadow-lg backdrop-blur sm:bottom-4 sm:left-4 sm:translate-x-0">
           <button
             type="button"
             onClick={install}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Gift, Copy, Check, Share2, Ticket, Users, Sparkles, ArrowRight, Loader2 } from "lucide-react";
+import { Gift, Copy, Check, Share2, Ticket, Users, ArrowRight, Loader2 } from "lucide-react";
+import BrandMark from "@/components/layout/BrandMark";
 import { base44 } from "@/api/base44Client";
 import SiteFooter from "@/components/SiteFooter";
 
@@ -33,7 +34,7 @@ export default function ReferralDashboard() {
   const share = async () => {
     if (navigator.share) {
       try {
-        await navigator.share({ title: "TeleFilter", text: "Join and unlock files free", url: link });
+        await navigator.share({ title: "bs247", text: "Join and unlock files free", url: link });
         return;
       } catch (e) {}
     }
@@ -44,12 +45,7 @@ export default function ReferralDashboard() {
     <div className="min-h-screen text-foreground">
       <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
         <header className="flex items-center justify-between py-4 border-b border-white/[0.07]">
-          <Link to="/" className="flex items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-primary to-accent text-primary-foreground neon-glow">
-              <Sparkles className="h-4 w-4" />
-            </span>
-            <span className="font-heading text-[15px] font-semibold tracking-tight">TeleFilter</span>
-          </Link>
+          <BrandMark />
           <Link
             to="/referral-activity"
             className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-2 text-xs font-medium text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary"

@@ -31,6 +31,7 @@ import ReferralDashboard from '@/pages/ReferralDashboard';
 import ReferralActivity from '@/pages/ReferralActivity';
 import Analytics from '@/pages/Analytics';
 import AdSettings from '@/pages/AdSettings';
+import AppChrome from '@/components/layout/AppChrome';
 import VisitorPing from '@/components/VisitorPing';
 import AdBlockGuard from '@/components/AdBlockGuard';
 import InstallApp from '@/components/InstallApp';
@@ -112,7 +113,10 @@ function App() {
           <VisitorPing />
           <AdBlockGuard />
           <InstallApp />
-          <AuthenticatedApp />
+          <AppChrome />
+          <div className="pb-[76px] pt-14 sm:pb-0 sm:pt-16">
+            <AuthenticatedApp />
+          </div>
         </Router>
         <Toaster />
       </QueryClientProvider>

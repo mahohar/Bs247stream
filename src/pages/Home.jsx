@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Send, MousePointerClick, Lock, ArrowRight, Sparkles, Timer, ShieldCheck, Film, FolderOpen, Zap } from "lucide-react";
+import { MousePointerClick, Lock, ArrowRight, Timer, ShieldCheck, Film, FolderOpen, Zap } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import ShortenBar from "@/components/home/ShortenBar";
 import BannerSlot from "@/components/home/BannerSlot";
@@ -27,15 +27,6 @@ const STAGES = [
     title: "Get your file or movie",
     text: "After both stages the bot sends the file, or the movie player opens.",
   },
-];
-
-const NAV = [
-  { to: "/plex", label: "Plex" },
-  { to: "/plex/otts", label: "OTT" },
-  { to: "/files", label: "Files" },
-  { to: "/stream", label: "Stream" },
-  { to: "/terabox", label: "TeraBox" },
-  { to: "/blog", label: "Blog" },
 ];
 
 export default function Home() {
@@ -73,45 +64,8 @@ export default function Home() {
         path="/"
       />
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-        {/* Nav */}
-        <header className="sticky top-0 z-40 -mx-4 border-b border-white/[0.06] bg-background/70 px-4 backdrop-blur-xl sm:-mx-6 sm:px-6">
-          <div className="flex items-center gap-2 py-3 sm:gap-4 sm:py-3.5">
-            <Link to="/" className="group flex shrink-0 items-center gap-2.5">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-primary to-accent text-primary-foreground neon-glow">
-                <Sparkles className="h-4 w-4" />
-              </span>
-              <span className="font-heading text-[15px] font-semibold tracking-tight">bs247</span>
-            </Link>
-
-            <nav className="-mr-1 flex min-w-0 flex-1 items-center justify-end gap-0.5 overflow-x-auto text-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-1">
-              {NAV.map((n) => (
-                <Link
-                  key={n.to}
-                  to={n.to}
-                  className={`shrink-0 rounded-full px-2.5 py-2 transition-colors hover:bg-white/[0.06] hover:text-foreground sm:px-3 ${
-                    n.label === "Blog" ? "hidden sm:inline-flex text-muted-foreground" : "text-muted-foreground"
-                  }`}
-                >
-                  {n.label}
-                </Link>
-              ))}
-              <a href="#how" className="hidden rounded-full px-3 py-2 text-muted-foreground transition-colors hover:bg-white/[0.06] hover:text-foreground sm:inline-flex">
-                How it works
-              </a>
-              <a
-                href={botHref}
-                target={botUsername ? "_blank" : undefined}
-                rel="noopener noreferrer"
-                className="ml-1 inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-primary to-accent px-3.5 py-2 font-semibold text-primary-foreground transition-transform hover:scale-[1.03] sm:px-4"
-              >
-                <Send className="h-3.5 w-3.5" /> Bot
-              </a>
-            </nav>
-          </div>
-        </header>
-
         {/* Hero */}
-        <section className="grid items-center gap-10 pb-12 pt-12 sm:pt-16 lg:grid-cols-[1.1fr_0.9fr]">
+        <section className="grid items-center gap-10 pb-12 pt-6 sm:pt-10 lg:grid-cols-[1.1fr_0.9fr]">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
               <span className="relative flex h-1.5 w-1.5">

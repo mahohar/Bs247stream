@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { Search, Lock, PlayCircle, ArrowRight, Send, Sparkles, ShieldCheck, Timer } from "lucide-react";
+import { Search, Lock, PlayCircle, ArrowRight, Send, ShieldCheck, Timer } from "lucide-react";
+import BrandMark from "@/components/layout/BrandMark";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
 
@@ -58,12 +59,7 @@ export default function Help() {
           path="/help"
         />
         <header className="flex items-center justify-between py-4 border-b border-white/[0.07]">
-          <Link to="/" className="flex items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-primary to-accent text-primary-foreground neon-glow">
-              <Sparkles className="h-4 w-4" />
-            </span>
-            <span className="font-heading text-[15px] font-semibold tracking-tight">bs247</span>
-          </Link>
+          <BrandMark />
           <Link
             to="/"
             className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-2 text-xs font-medium text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary"

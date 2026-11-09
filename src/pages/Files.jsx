@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { Search, Loader2, Sparkles, Send, ChevronLeft, ChevronRight, Info, FolderOpen } from "lucide-react";
+import { Search, Loader2, Send, ChevronLeft, ChevronRight, Info, FolderOpen } from "lucide-react";
+import BrandMark from "@/components/layout/BrandMark";
 import FileCard from "@/components/files/FileCard";
 import DownloadMatches from "@/components/files/DownloadMatches";
 import SiteFooter from "@/components/SiteFooter";
@@ -96,12 +97,7 @@ export default function Files() {
       />
       <div className="max-w-5xl mx-auto px-4 sm:px-6">
         <header className="flex items-center justify-between gap-4 py-4 border-b border-white/[0.07]">
-          <Link to="/" className="flex items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-primary to-accent text-primary-foreground neon-glow">
-              <Sparkles className="w-4 h-4" />
-            </span>
-            <span className="font-heading font-semibold tracking-tight text-[15px]">bs247</span>
-          </Link>
+          <BrandMark />
           <nav className="flex items-center gap-1.5 sm:gap-2 text-sm">
             <a
               href={botUsername ? `https://t.me/${botUsername}` : "/"}
