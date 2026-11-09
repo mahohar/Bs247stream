@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { Menu } from "lucide-react";
 import { TAB_LINKS } from "@/lib/navLinks";
+import { tabTarget } from "@/lib/tabStack";
 
 export default function MobileTabBar({ onMenu }) {
   const { pathname } = useLocation();
@@ -13,7 +14,7 @@ export default function MobileTabBar({ onMenu }) {
           tab.primary ? (
             <Link
               key={tab.to}
-              to={tab.to}
+              to={tabTarget(tab.to, pathname)}
               className="flex flex-1 flex-col items-center gap-1 pb-0.5"
             >
               <span
@@ -30,7 +31,7 @@ export default function MobileTabBar({ onMenu }) {
           ) : (
             <Link
               key={tab.to}
-              to={tab.to}
+              to={tabTarget(tab.to, pathname)}
               className="flex flex-1 flex-col items-center gap-1 py-1.5"
             >
               <tab.icon className={`h-[18px] w-[18px] ${isActive(tab.to) ? "text-primary" : "text-muted-foreground"}`} />

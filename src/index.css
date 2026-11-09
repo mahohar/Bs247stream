@@ -129,6 +129,32 @@
   }
 }
 
+@layer base {
+  /* Buttons, tabs aur panels par text select na ho (mobile long-press highlight hatao) */
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"],
+  nav,
+  .neon-panel,
+  .neon-card {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Padhne aur copy karne ke liye text + form fields selectable rehte hain */
+  input,
+  textarea,
+  select,
+  [contenteditable="true"],
+  .article-body,
+  .article-body * {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
+
 @layer utilities {
   /* ---- Neumorphic depth system ---- */
   .neu-soft {

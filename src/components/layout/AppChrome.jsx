@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import TopBar from "@/components/layout/TopBar";
 import SideMenu from "@/components/layout/SideMenu";
 import MobileTabBar from "@/components/layout/MobileTabBar";
+import { rememberTabPath } from "@/lib/tabStack";
 
 export default function AppChrome() {
   const [open, setOpen] = useState(false);
@@ -12,6 +13,11 @@ export default function AppChrome() {
   const authRoute = ["/login", "/register", "/forgot-password", "/reset-password", "/mfa"].some((p) =>
     pathname.startsWith(p)
   );
+
+  // Har deep page yaad rakho taaki tab swap karne par wahi khule
+  useEffect(() => {
+    rememberTabPath(pathname);
+  }, [pathname]);
 
   useEffect(() => {
     base44.functions

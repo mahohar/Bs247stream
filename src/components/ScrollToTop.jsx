@@ -26,7 +26,12 @@ export default function ScrollToTop() {
       return () => window.clearTimeout(timer);
     }
 
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    // Page slide-out khatam hone ke baad top par jao (warna jump dikhta hai)
+    const timer = window.setTimeout(
+      () => window.scrollTo({ top: 0, left: 0, behavior: "instant" }),
+      220
+    );
+    return () => window.clearTimeout(timer);
   }, [pathname, hash, navigationType]);
 
   return null;
