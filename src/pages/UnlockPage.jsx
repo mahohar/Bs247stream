@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Loader2, XCircle, FileVideo, Film, Lock, ShieldCheck } from "lucide-react";
 import StageCard from "@/components/unlock/StageCard";
+import UnlockStepper from "@/components/unlock/UnlockStepper";
 import UnlockResult from "@/components/unlock/UnlockResult";
 import CreditUnlock from "@/components/unlock/CreditUnlock";
 import BannerSlot from "@/components/home/BannerSlot";
@@ -91,6 +92,15 @@ export default function UnlockPage() {
       .catch(() => {});
   }, []);
 
+  // Unlock ke baad link wala data dobara load karo — download URL pehle response me khaali hota hai
+  const refreshLink = async () => {
+    try {
+      const res = await base44.functions.invoke("unlockCheck", { token });
+      const d = res.data || {};
+      if (!d.error && !d.expired) setData(d);
+    } catch (e) {}
+  };
+
   const openAd = async (stage, index, url) => {
     setStageError("");
     window.open(url, "_blank", "noopener,noreferrer");
@@ -154,6 +164,7 @@ export default function UnlockPage() {
         setRemaining2(data.stage2_visible || 15);
       } else {
         setData((prev) => ({ ...prev, stage: 2, unlocked: true }));
+        refreshLink();
       }
     } catch (e) {
       setWaiting(false);
@@ -247,30 +258,20 @@ export default function UnlockPage() {
             </div>
 
             {/* Progress */}
-            <div className="flex items-center gap-2">
-              {[1, 2].map((n) => {
-                const done = stage >= n;
-                const active = stage === n - 1;
-                return (
-                  <div key={n} className="flex-1">
-                    <div className={`h-1.5 rounded-full ${done ? "bg-emerald-400" : active ? "bg-gradient-to-r from-primary to-accent" : "bg-white/10"}`} />
-                    <div className={`mt-1.5 text-[11px] ${done || active ? "text-foreground/80" : "text-muted-foreground"}`}>
-                      Stage {n}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <UnlockStepper stage={stage} unlocked={!!data.unlocked} />
 
             {!data.unlocked && (
               <CreditUnlock
                 token={token}
-                onUnlocked={() => setData((prev) => ({ ...prev, stage: 2, unlocked: true }))}
+                onUnlocked={() => {
+                  setData((prev) => ({ ...prev, stage: 2, unlocked: true }));
+                  refreshLink();
+                }}
               />
             )}
 
             {data.unlocked ? (
-              <UnlockResult data={data} token={token} />
+              <UnlockResult data={data} token={token} onRefresh={refreshLink} />
             ) : stage === 0 ? (
               <StageCard
                 step={1}
@@ -316,6 +317,7 @@ export default function UnlockPage() {
             <div className="flex items-start gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-[11px] leading-relaxed text-muted-foreground">
               <Lock className="w-3.5 h-3.5 mt-0.5 shrink-0 text-primary" />
               Each stage has two sponsor visits: the first opens the ad, the second confirms it. The unlock itself is verified on the server.
+              Ads keep bs247 free — an ad blocker stops the stages from loading.
             </div>
           </div>
         )}

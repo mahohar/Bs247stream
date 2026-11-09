@@ -46,6 +46,17 @@ export default function StageCard({
         </span>
       </div>
 
+      <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+        <div
+          className={`h-full rounded-full transition-all duration-500 ${
+            failed ? "bg-amber-400" : timerDone ? "bg-emerald-400" : "bg-gradient-to-r from-primary to-accent"
+          }`}
+          style={{
+            width: `${started ? Math.min(100, Math.round(((seconds - remaining) / Math.max(seconds, 1)) * 100)) : 0}%`,
+          }}
+        />
+      </div>
+
       {links.length > 0 ? (
         <div className="mt-4 space-y-2">
           {links.map((ad, i) => {

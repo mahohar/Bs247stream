@@ -32,6 +32,8 @@ import ReferralActivity from '@/pages/ReferralActivity';
 import Analytics from '@/pages/Analytics';
 import AdSettings from '@/pages/AdSettings';
 import VisitorPing from '@/components/VisitorPing';
+import AdBlockGuard from '@/components/AdBlockGuard';
+import InstallApp from '@/components/InstallApp';
 import Login from '@/pages/Login';
 import Register from '@/pages/Register';
 import ForgotPassword from '@/pages/ForgotPassword';
@@ -108,6 +110,8 @@ function App() {
         <Router>
           <ScrollToTop />
           <VisitorPing />
+          <AdBlockGuard />
+          <InstallApp />
           <AuthenticatedApp />
         </Router>
         <Toaster />

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Play, Send, Download, CheckCircle2, Copy, X, Film } from "lucide-react";
+import { Play, Send, Download, CheckCircle2, Copy, X, Film, RefreshCw } from "lucide-react";
 
-export default function UnlockResult({ data, token }) {
+export default function UnlockResult({ data, token, onRefresh }) {
   const [showPlayer, setShowPlayer] = useState(false);
   const [showDirect, setShowDirect] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -49,10 +49,20 @@ export default function UnlockResult({ data, token }) {
               <Download className="h-4 w-4" /> Open download link
             </a>
           ) : (
-            <p className="text-center text-sm text-muted-foreground">This download link has expired — start again from the site.</p>
+            <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4 text-center">
+              <p className="text-sm text-foreground/90">Your download link is still loading.</p>
+              <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                Tap reload — the file host link opens right after.
+              </p>
+              {onRefresh && (
+                <button type="button" onClick={onRefresh} className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-accent px-4 py-2.5 text-xs font-semibold text-primary-foreground">
+                  <RefreshCw className="h-3.5 w-3.5" /> Reload link
+                </button>
+              )}
+            </div>
           )}
           <p className="text-center text-[11px] leading-relaxed text-muted-foreground">
-            The link opens on the third-party host that stores the file. It stays unlocked for this session.
+            The link opens on the third-party host that stores the file. This unlock stays valid for this session.
           </p>
         </div>
       ) : isMovie ? (
