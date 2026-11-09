@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Star, Calendar, Clock, Loader2, Info, Tv, History } from "lucide-react";
 import { getDetails, getSeason, img } from "@/lib/tmdbClient";
-import { SERVERS, serversFor, buildServerUrl } from "@/lib/streamServers";
+import { ALL_SERVERS, buildServerUrl } from "@/lib/streamServers";
 import { useAuth } from "@/lib/AuthContext";
 import { getProgress, saveProgress } from "@/lib/watchStore";
 import StreamPlayer from "@/components/stream/StreamPlayer";
@@ -24,7 +24,6 @@ export default function StreamWatch() {
   const [episodes, setEpisodes] = useState([]);
   const [epsLoading, setEpsLoading] = useState(false);
   const [error, setError] = useState("");
-  const [category, setCategory] = useState("Premium");
   const [active, setActive] = useState(0);
   const [reloadKey, setReloadKey] = useState(0);
   const [failed, setFailed] = useState([]);
@@ -40,10 +39,6 @@ export default function StreamWatch() {
       .then(setDetails)
       .catch((e) => setError(e.code === "not_configured" ? "TMDB key is not configured." : e.message));
   }, [type, id, isTv]);
-
-  useEffect(() => {
-    setActive(0);
-  }, [category]);
 
   useEffect(() => {
     if (!isTv || !id) return;
@@ -75,18 +70,18 @@ export default function StreamWatch() {
     }).catch(() => {});
   }, [user?.id, details, id, isTv, mediaType, season, episode, episodes]);
 
-  const list = useMemo(() => serversFor(category), [category]);
-  const server = list[active] || list[0] || SERVERS[0];
+  const list = ALL_SERVERS;
+  const server = list[active] || list[0];
   const src = buildServerUrl(server, isTv ? "tv" : "movie", id, season, episode);
-  const failedKey = `${category}:${active}`;
+  const failedKey = String(active);
 
   const nextIndex = useMemo(() => {
     for (let step = 1; step <= list.length; step++) {
       const idx = (active + step) % list.length;
-      if (!failed.includes(`${category}:${idx}`)) return idx;
+      if (!failed.includes(String(idx))) return idx;
     }
     return null;
-  }, [list, active, failed, category]);
+  }, [list, active, failed]);
 
   const switchToNext = () => {
     setFailed((prev) => (prev.includes(failedKey) ? prev : [...prev, failedKey]));
@@ -198,18 +193,13 @@ export default function StreamWatch() {
           <Info className="w-3.5 h-3.5 mt-0.5 shrink-0 text-sky-400" />
           <p>
             Currently playing on <b className="text-slate-300">{server?.n}</b>. If a server does not load
-            or shows too many ads, pick another server or category below. Players are third-party — this
+            or shows too many ads, pick another server below. Players are third-party — this
             app does not host any video.
           </p>
         </div>
 
         <div className="mt-6 space-y-6">
-          <ServerPicker
-            category={category}
-            onCategory={setCategory}
-            active={active}
-            onActive={setActive}
-          />
+          <ServerPicker active={active} onActive={setActive} />
 
           {isTv && (
             <EpisodePicker
