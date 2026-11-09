@@ -8,6 +8,7 @@ const NAV = [
   { to: "/plex/movies", label: "Movies" },
   { to: "/plex/series", label: "Series" },
   { to: "/plex/anime", label: "Anime" },
+  { to: "/plex/otts", label: "OTT" },
   { to: "/plex/library", label: "Library" },
 ];
 

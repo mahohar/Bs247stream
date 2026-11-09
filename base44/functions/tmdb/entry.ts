@@ -151,6 +151,33 @@ export default async function (req) {
       });
     }
 
+    // OTT platforms (Netflix, Prime Video, JioHotstar …) — region ke hisaab se
+    if (action === 'providers') {
+      const region = String(body.region || 'IN').toUpperCase().slice(0, 2);
+      const [m, t] = await Promise.all([
+        get('/watch/providers/movie', { watch_region: region }),
+        get('/watch/providers/tv', { watch_region: region }),
+      ]);
+      const map = new Map();
+      const add = (p: any) => {
+        if (!p?.provider_id || !p.provider_name) return;
+        const priority = Number(p.display_priority ?? 999);
+        const prev = map.get(p.provider_id);
+        if (!prev || priority < prev.priority) {
+          map.set(p.provider_id, {
+            id: p.provider_id,
+            name: p.provider_name,
+            logo_path: p.logo_path || null,
+            priority,
+          });
+        }
+      };
+      (m.results || []).forEach(add);
+      (t.results || []).forEach(add);
+      const providers = [...map.values()].sort((a, b) => a.priority - b.priority);
+      return Response.json({ region, providers });
+    }
+
     if (action === 'genres') {
       const [m, t] = await Promise.all([get('/genre/movie/list'), get('/genre/tv/list')]);
       return Response.json({
@@ -165,6 +192,7 @@ export default async function (req) {
       const type = requested === 'tv' ? 'tv' : requested === 'movie' ? 'movie' : 'all';
       const page = Math.min(Math.max(Number(body.page) || 1, 1), 10);
       const sortKey = String(body.sort || 'popularity.desc');
+      const region = String(body.region || 'IN').toUpperCase().slice(0, 2);
       const genreName = String(body.genre || '').trim().slice(0, 40);
       const types = type === 'all' ? ['movie', 'tv'] : [type];
 
@@ -180,6 +208,13 @@ export default async function (req) {
           if (sortKey === 'vote_average.desc') params['vote_count.gte'] = '200';
           const language = String(body.language || '').trim().slice(0, 5);
           if (language) params.with_original_language = language;
+          // OTT browse: sirf wahi titles jo us platform par available hain
+          const providerId = String(body.provider || '').replace(/\D/g, '').slice(0, 6);
+          if (providerId) {
+            params.with_watch_providers = providerId;
+            params.watch_region = region;
+            params.with_watch_monetization_types = 'flatrate';
+          }
           if (genreName) {
             const list = await get(`/genre/${t}/list`);
             const found = (list.genres || []).find(

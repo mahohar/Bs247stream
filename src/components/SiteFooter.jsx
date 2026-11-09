@@ -67,6 +67,7 @@ export default function SiteFooter() {
             <Link to="/files" className="font-medium text-muted-foreground transition-colors hover:text-foreground">Files</Link>
             <Link to="/stream" className="font-medium text-muted-foreground transition-colors hover:text-foreground">Stream</Link>
             <Link to="/plex" className="font-medium text-muted-foreground transition-colors hover:text-foreground">Plex</Link>
+            <Link to="/plex/otts" className="font-medium text-muted-foreground transition-colors hover:text-foreground">OTT</Link>
             <Link to="/terabox" className="font-medium text-muted-foreground transition-colors hover:text-foreground">TeraBox</Link>
             <Link to="/blog" className="font-medium text-muted-foreground transition-colors hover:text-foreground">Blog</Link>
             <Link to="/help" className="font-medium text-muted-foreground transition-colors hover:text-foreground">Help</Link>

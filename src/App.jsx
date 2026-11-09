@@ -18,6 +18,8 @@ import PlexBrowse from '@/pages/PlexBrowse';
 import PlexTitle from '@/pages/PlexTitle';
 import PlexDownloads from '@/pages/PlexDownloads';
 import PlexLibrary from '@/pages/PlexLibrary';
+import PlexOtts from '@/pages/PlexOtts';
+import PlexOtt from '@/pages/PlexOtt';
 import Blog from '@/pages/Blog';
 import BlogPost from '@/pages/BlogPost';
 import UnlockPage from '@/pages/UnlockPage';
@@ -72,6 +74,8 @@ const AuthenticatedApp = () => {
       <Route path="/plex/series" element={<PlexBrowse kind="tv" />} />
       <Route path="/plex/anime" element={<PlexBrowse kind="anime" />} />
       <Route path="/plex/library" element={<PlexLibrary />} />
+      <Route path="/plex/otts" element={<PlexOtts />} />
+      <Route path="/plex/ott/:id" element={<PlexOtt />} />
       <Route path="/plex/watch/:type/:id" element={<PlexWatch />} />
       <Route path="/plex/download/:type/:id" element={<PlexDownloads />} />
       <Route path="/plex/:type/:id" element={<PlexTitle />} />

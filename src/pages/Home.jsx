@@ -31,6 +31,7 @@ const STAGES = [
 
 const NAV = [
   { to: "/plex", label: "Plex" },
+  { to: "/plex/otts", label: "OTT" },
   { to: "/files", label: "Files" },
   { to: "/stream", label: "Stream" },
   { to: "/terabox", label: "TeraBox" },
