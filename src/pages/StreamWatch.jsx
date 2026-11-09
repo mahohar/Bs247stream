@@ -6,6 +6,7 @@ import { ALL_SERVERS, buildServerUrl } from "@/lib/streamServers";
 import { useAuth } from "@/lib/AuthContext";
 import { getProgress, saveProgress } from "@/lib/watchStore";
 import StreamPlayer from "@/components/stream/StreamPlayer";
+import HubPlayer from "@/components/stream/HubPlayer";
 import ServerPicker from "@/components/stream/ServerPicker";
 import HubStreamServers from "@/components/stream/HubStreamServers";
 import EpisodePicker from "@/components/stream/EpisodePicker";
@@ -193,14 +194,18 @@ export default function StreamWatch() {
         )}
 
         {/* Player */}
-        <StreamPlayer
-          src={`${src}${reloadKey ? `${src.includes("?") ? "&" : "?"}r=${reloadKey}` : ""}`}
-          title={details?.title || "Player"}
-          loading={!details}
-          onReload={() => setReloadKey((k) => k + 1)}
-          onNextServer={switchToNext}
-          nextServerName={nextIndex !== null ? list[nextIndex]?.n : ""}
-        />
+        {hub ? (
+          <HubPlayer file={hub} />
+        ) : (
+          <StreamPlayer
+            src={`${src}${reloadKey ? `${src.includes("?") ? "&" : "?"}r=${reloadKey}` : ""}`}
+            title={details?.title || "Player"}
+            loading={!details}
+            onReload={() => setReloadKey((k) => k + 1)}
+            onNextServer={switchToNext}
+            nextServerName={nextIndex !== null ? list[nextIndex]?.n : ""}
+          />
+        )}
 
         <div className="mt-3 flex items-start gap-2 text-[11px] text-slate-500 border border-slate-800 rounded-xl px-3.5 py-3">
           <Info className="w-3.5 h-3.5 mt-0.5 shrink-0 text-sky-400" />
