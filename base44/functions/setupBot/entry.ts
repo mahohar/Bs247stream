@@ -10,11 +10,25 @@ function maskToken(t) {
   return '••••••••';
 }
 
-async function setWebhookFor(token, appUrl) {
-  if (!appUrl) return { webhook_set: false, webhook_error: null };
+function newSecret() {
+  return crypto.randomUUID().replace(/-/g, '');
+}
+
+// Telegram har update ke saath yehi secret bhejta hai — webhook isi se authentic hota hai
+async function ensureWebhookSecret(base44, settings) {
+  if (settings.webhook_secret) return settings.webhook_secret;
+  const secret = newSecret();
+  await base44.asServiceRole.entities.BotSettings.update(settings.id, { webhook_secret: secret });
+  settings.webhook_secret = secret;
+  return secret;
+}
+
+async function setWebhookFor(token, appUrl, secret) {
+  if (!appUrl || !secret) return { webhook_set: false, webhook_error: null };
   try {
     await tgApi(token, 'setWebhook', {
       url: `${appUrl}/functions/telegramWebhook`,
+      secret_token: secret,
       allowed_updates: ['message', 'channel_post', 'edited_channel_post', 'my_chat_member'],
       drop_pending_updates: true,
     });
@@ -110,7 +124,8 @@ export default async function(req) {
       let webhook = { webhook_set: false, webhook_error: null };
       const updates = { bots };
       if (noActive) {
-        webhook = await setWebhookFor(token, appUrl);
+        const secret = await ensureWebhookSecret(base44, settings);
+        webhook = await setWebhookFor(token, appUrl, secret);
         updates.bot_token = token;
         updates.bot_username = me.username;
         updates.webhook_set = webhook.webhook_set;
@@ -126,7 +141,8 @@ export default async function(req) {
     if (body.activate_bot) {
       const bot = bots.find((b) => String(b.id) === String(body.activate_bot));
       if (!bot) return Response.json({ error: 'Bot list me nahi mila' }, { status: 404 });
-      const webhook = await setWebhookFor(bot.token, appUrl);
+      const secret = await ensureWebhookSecret(base44, settings);
+      const webhook = await setWebhookFor(bot.token, appUrl, secret);
       await base44.asServiceRole.entities.BotSettings.update(settings.id, {
         bot_token: bot.token,
         bot_username: bot.username,
@@ -151,7 +167,8 @@ export default async function(req) {
       let webhook = { webhook_set: false, webhook_error: null };
       const updates = { bots };
       if (wasActive) {
-        webhook = await setWebhookFor(token, appUrl);
+        const secret = await ensureWebhookSecret(base44, settings);
+        webhook = await setWebhookFor(token, appUrl, secret);
         updates.bot_token = token;
         updates.bot_username = me.username;
         updates.webhook_set = webhook.webhook_set;
@@ -189,7 +206,8 @@ export default async function(req) {
       const token = String(body.token).trim();
       const me = await tgApi(token, 'getMe', {});
       upsertBot(token, me);
-      const webhook = await setWebhookFor(token, appUrl);
+      const secret = await ensureWebhookSecret(base44, settings);
+      const webhook = await setWebhookFor(token, appUrl, secret);
       await base44.asServiceRole.entities.BotSettings.update(settings.id, {
         bots, bot_token: token, bot_username: me.username, webhook_set: webhook.webhook_set,
       });
@@ -197,6 +215,15 @@ export default async function(req) {
         ok: true, bots: viewBots(), bot_username: me.username, token_set: true,
         webhook_set: webhook.webhook_set, webhook_error: webhook.webhook_error, ...current, token_set: true,
       });
+    }
+
+    // Purane install me webhook bina secret ke register tha — pehli baar panel khulte hi secret
+    // banakar webhook dobara register ho jata hai (uske baad forged updates reject hote hain).
+    if (settings.bot_token && appUrl && !settings.webhook_secret) {
+      const secret = await ensureWebhookSecret(base44, settings);
+      const webhook = await setWebhookFor(settings.bot_token, appUrl, secret);
+      await base44.asServiceRole.entities.BotSettings.update(settings.id, { webhook_set: webhook.webhook_set });
+      current.webhook_set = webhook.webhook_set;
     }
 
     return Response.json({ ok: true, bots: viewBots(), ...current });

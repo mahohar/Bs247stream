@@ -8,10 +8,25 @@ function mask(token) {
   return '••••••••';
 }
 
-async function setWebhookFor(token, url) {
+function newSecret() {
+  return crypto.randomUUID().replace(/-/g, '');
+}
+
+// Har clone ka apna secret — webhook sirf isi secret wale update ko accept karta hai
+async function ensureSecret(base44, clone) {
+  if (clone.webhook_secret) return clone.webhook_secret;
+  const secret = newSecret();
+  await base44.asServiceRole.entities.BotSettings.update(clone.id, { webhook_secret: secret });
+  clone.webhook_secret = secret;
+  return secret;
+}
+
+async function setWebhookFor(token, url, secret) {
+  if (!secret) return { ok: false, error: 'webhook secret missing' };
   try {
     await tgApi(token, 'setWebhook', {
       url,
+      secret_token: secret,
       allowed_updates: ['message', 'callback_query', 'channel_post', 'edited_channel_post', 'my_chat_member'],
       drop_pending_updates: true,
     });
@@ -88,6 +103,16 @@ export default async function(req) {
     };
 
     if (action === 'list') {
+      // Purane clone: webhook bina secret ke register tha — panel khulte hi ek baar
+      // secret banakar webhook dobara register ho jata hai (forged updates phir reject).
+      if (appUrl) {
+        for (const c of await mine()) {
+          if (!c.bot_token || c.webhook_secret) continue;
+          const secret = await ensureSecret(base44, c);
+          const res = await setWebhookFor(c.bot_token, `${appUrl}/functions/telegramWebhook?bot=${c.public_id}`, secret);
+          await Entity.update(c.id, { webhook_set: res.ok });
+        }
+      }
       return Response.json({ ok: true, ...(await listPayload()) });
     }
 
@@ -120,6 +145,7 @@ export default async function(req) {
         welcome_message: '',
         import_key: crypto.randomUUID(),
         webhook_set: false,
+        webhook_secret: newSecret(),
         shared_index: true,
         ...copied,
       });
@@ -144,7 +170,8 @@ export default async function(req) {
     if (action === 'set_webhook') {
       if (!clone.bot_token) return Response.json({ error: 'Pehle bot token save karo.' }, { status: 400 });
       const url = `${appUrl}/functions/telegramWebhook?bot=${clone.public_id}`;
-      const res = await setWebhookFor(clone.bot_token, url);
+      const secret = await ensureSecret(base44, clone);
+      const res = await setWebhookFor(clone.bot_token, url, secret);
       await Entity.update(clone.id, { webhook_set: res.ok });
       return Response.json({
         ok: true,
@@ -186,7 +213,8 @@ export default async function(req) {
         const me = await tgApi(token, 'getMe', {});
         updates.bot_token = token;
         updates.bot_username = me.username || '';
-        const res = await setWebhookFor(token, `${appUrl}/functions/telegramWebhook?bot=${clone.public_id}`);
+        const secret = await ensureSecret(base44, clone);
+        const res = await setWebhookFor(token, `${appUrl}/functions/telegramWebhook?bot=${clone.public_id}`, secret);
         updates.webhook_set = res.ok;
         webhookInfo = { webhook_set: res.ok, webhook_error: res.error };
       }

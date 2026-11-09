@@ -133,6 +133,10 @@
       "type": "boolean",
       "title": "Webhook Set"
     },
+    "webhook_secret": {
+      "type": "string",
+      "title": "Webhook Secret Token"
+    },
     "filter_enabled": {
       "type": "boolean",
       "title": "Auto Filter Enabled"

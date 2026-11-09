@@ -34,11 +34,21 @@ export default async function(req) {
   let base44 = null;
   try {
     base44 = createClientFromRequest(req);
-    const update = await req.json();
     let publicId = "";
     try { publicId = new URL(req.url).searchParams.get("bot") || ""; } catch (e) {}
     const settings = await getSettings(base44, publicId);
     if (!settings || !settings.bot_token) return Response.json({ ok: true });
+
+    // Telegram hi ye header bhejta hai jab setWebhook me secret_token diya gaya ho.
+    // Match na kare to update forged hai — parse karne se pehle reject.
+    const secret = String(settings.webhook_secret || "");
+    const got = req.headers.get("X-Telegram-Bot-Api-Secret-Token") || "";
+    if (!secret || got !== secret) {
+      console.warn("telegramWebhook: rejected update — missing/invalid secret token");
+      return Response.json({ ok: false, error: "unauthorized" }, { status: 401 });
+    }
+
+    const update = await req.json();
     startCleanTracking(settings);
 
     if (update.callback_query) {

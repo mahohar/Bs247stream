@@ -89,6 +89,15 @@ export default async function(req) {
   let s = await getSettings(base44);
   if (!s) return Response.json({ error: 'not_configured' }, { status: 400 });
 
+  // Target badalna / rokna / status sirf admin kar sakta hai.
+  // 'tick'/'auto' ko scheduled "Forward Pump" workflow bina user session ke call karta hai —
+  // wo sirf admin ke start kiye hue run ko aage badhata hai aur target badal nahi sakta.
+  const isPumpTick = action === 'tick' || action === 'auto';
+  if (!isPumpTick) {
+    const user = await base44.auth.me().catch(() => null);
+    if (!user || user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
+  }
+
   const B = base44.asServiceRole.entities.BotSettings;
 
   if (action === 'start') {
