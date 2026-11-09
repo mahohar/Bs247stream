@@ -1,9 +1,17 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+// Ek din me itne se zyada naye visitor records nahi banenge — junk writes ka hard cap.
+const DAILY_VISIT_CAP = 20000;
 
 function dayKey(iso: string) {
   return String(iso || '').slice(0, 10);
+}
+
+// Sirf app ke andar ke saaf paths — attacker ka free-text store nahi hota.
+function safePath(value: unknown) {
+  const path = String(value || '').slice(0, 120);
+  return /^\/[A-Za-z0-9\-._~/%?=&]*$/.test(path) ? path : '/';
 }
 
 // Public visitor ping + admin-only daily stats
@@ -14,9 +22,11 @@ export default async function (req: Request): Promise<Response> {
     const action = String(body.action || 'stats');
 
     if (action === 'track') {
-      const browserId = String(body.browser_id || '').trim().slice(0, 80);
-      if (browserId.length < 8) return Response.json({ error: 'invalid_browser_id' }, { status: 400 });
-      const path = String(body.path || '/').slice(0, 120);
+      const browserId = String(body.browser_id || '').trim().slice(0, 64);
+      if (!/^[A-Za-z0-9_-]{8,64}$/.test(browserId)) {
+        return Response.json({ error: 'invalid_browser_id' }, { status: 400 });
+      }
+      const path = safePath(body.path);
       const now = new Date();
       const day = now.toISOString().slice(0, 10);
 
@@ -28,6 +38,12 @@ export default async function (req: Request): Promise<Response> {
       const existing = page.items[0];
 
       if (!existing) {
+        // Daily cap: fake browser_ids se database ko unbounded bharna band.
+        const todayCount = await base44.asServiceRole.entities.SiteVisit
+          .count({ day })
+          .catch(() => 0);
+        if (Number(todayCount) >= DAILY_VISIT_CAP) return Response.json({ ok: true, capped: true });
+
         await base44.asServiceRole.entities.SiteVisit.create({
           browser_id: browserId,
           day,

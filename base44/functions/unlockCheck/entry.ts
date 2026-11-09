@@ -57,32 +57,38 @@ export default async function(req) {
     if (targetType === 'file' && ur.file_index_id) {
       filePage = await base44.asServiceRole.entities.FileIndex.get(ur.file_index_id).catch(() => null);
       fileInfo = buildPlayInfo(settings, filePage);
-      playUrl = fileInfo.playUrl;
-      playMode = playUrl ? 'embed' : '';
-      if (fileInfo.isVideo && filePage) {
-        try {
-          const streamCfg = await getBridgeConfig(base44);
-          if (streamConfigured(streamCfg)) {
-            const source = await streamSourceUrl(streamCfg, {
-              chat_id: filePage.chat_id,
-              message_id: filePage.message_id,
-              file_name: filePage.file_name,
-            });
-            playUrl = source.url;
-            playMode = source.via === 'filebot' ? 'filebot' : 'stream';
-          }
-        } catch (e) {}
-      }
 
-      // Direct stream server nahi hai to site ka chunk proxy (Bot API, 20 MB tak).
-      // Direct source hone par browser seedha wahan se chunks maangta hai — Base44 par load zero.
-      if (fileInfo.isVideo && filePage && ur.unlocked && !playUrl) {
-        try {
-          const link = await ensureStreamLink(base44, settings, filePage);
-          playUrl = streamUrls(appBaseUrl(req), link.token).stream_url;
-          playMode = 'stream';
-          watchPath = `/watch?t=${link.token}`;
-        } catch (e) {}
+      // Koi bhi playable / downloadable source sirf unlock ke baad hi resolve hota hai.
+      // Bina unlock ke token sirf stage info deta hai — direct bridge/filebot URL kabhi nahi.
+      if (ur.unlocked) {
+        playUrl = fileInfo.playUrl;
+        playMode = playUrl ? 'embed' : '';
+
+        if (fileInfo.isVideo && filePage) {
+          try {
+            const streamCfg = await getBridgeConfig(base44);
+            if (streamConfigured(streamCfg)) {
+              const source = await streamSourceUrl(streamCfg, {
+                chat_id: filePage.chat_id,
+                message_id: filePage.message_id,
+                file_name: filePage.file_name,
+              });
+              playUrl = source.url;
+              playMode = source.via === 'filebot' ? 'filebot' : 'stream';
+            }
+          } catch (e) {}
+        }
+
+        // Direct stream server nahi hai to site ka chunk proxy (Bot API, 20 MB tak).
+        // Direct source hone par browser seedha wahan se chunks maangta hai — Base44 par load zero.
+        if (fileInfo.isVideo && filePage && !playUrl) {
+          try {
+            const link = await ensureStreamLink(base44, settings, filePage);
+            playUrl = streamUrls(appBaseUrl(req), link.token).stream_url;
+            playMode = 'stream';
+            watchPath = `/watch?t=${link.token}`;
+          } catch (e) {}
+        }
       }
     }
 
@@ -93,7 +99,7 @@ export default async function(req) {
       || (filePage ? filePage.file_name : (targetType === 'movie' ? 'Movie' : 'File'));
 
     // Direct play wala link — sirf unlock ke baad dikhta hai
-    const directPlayUrl = targetType === 'movie' && ur.movie_id
+    const directPlayUrl = ur.unlocked && targetType === 'movie' && ur.movie_id
       ? (ur.movie_type === 'tv'
         ? `https://vaplayer.ru/embed/tv?tmdb=${ur.movie_id}&season=1&episode=1`
         : `https://vaplayer.ru/embed/movie?tmdb=${ur.movie_id}`)
