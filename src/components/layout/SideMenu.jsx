@@ -3,9 +3,13 @@ import { Link, useLocation } from "react-router-dom";
 import { X, Send, ArrowUpRight } from "lucide-react";
 import { NAV_GROUPS } from "@/lib/navLinks";
 import BrandMark from "@/components/layout/BrandMark";
+import { useAuth } from "@/lib/AuthContext";
 
 export default function SideMenu({ open, onClose, botUsername }) {
   const { pathname } = useLocation();
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
+  const groups = NAV_GROUPS.filter((group) => !group.adminOnly || isAdmin);
 
   useEffect(() => {
     onClose();
@@ -46,7 +50,7 @@ export default function SideMenu({ open, onClose, botUsername }) {
         </div>
 
         <nav className="flex-1 overflow-y-auto overscroll-contain px-3 py-4">
-          {NAV_GROUPS.map((group) => (
+          {groups.map((group) => (
             <div key={group.title} className="mb-5 last:mb-0">
               <p className="px-2 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground/70">
                 {group.title}

@@ -54,6 +54,7 @@ export const NAV_GROUPS = [
   },
   {
     title: "Admin",
+    adminOnly: true,
     items: [
       { to: "/admin", label: "Control panel", icon: ShieldCheck },
       { to: "/analytics", label: "Analytics", icon: ChartLine },

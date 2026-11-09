@@ -154,7 +154,7 @@ export default function Home() {
             </div>
           ) : list.length === 0 ? (
             <p className="rounded-2xl border border-dashed border-white/10 py-12 text-center text-sm text-muted-foreground">
-              No posts published yet — add one from the admin panel.
+              No articles published yet. Check back soon.
             </p>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
