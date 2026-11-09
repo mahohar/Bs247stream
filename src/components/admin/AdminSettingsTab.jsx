@@ -1,9 +1,27 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { Loader2, Save, SlidersHorizontal, Link2, Trash2, Plus, Lock } from "lucide-react";
+import { Loader2, Save, SlidersHorizontal, Link2, Trash2, Plus, Lock, Search } from "lucide-react";
 import AdminBotControls from "@/components/admin/AdminBotControls";
 
 const inputCls = "w-full bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-sky-500/60";
+
+function ToggleRow({ on, onClick, label, hint }) {
+  return (
+    <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-3.5">
+      <span className="min-w-0 text-sm">
+        {label}
+        <span className="block text-[11px] text-slate-500">{hint}</span>
+      </span>
+      <button
+        type="button"
+        onClick={onClick}
+        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${on ? "bg-sky-500" : "bg-slate-700"}`}
+      >
+        <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white transition-transform" style={{ transform: on ? "translateX(20px)" : "translateX(0)" }} />
+      </button>
+    </label>
+  );
+}
 
 export default function AdminSettingsTab() {
   const [form, setForm] = useState(null);
@@ -24,6 +42,8 @@ export default function AdminSettingsTab() {
         welcome_message: res.data.welcome_message || "",
         referral_rewards: res.data.referral_rewards == null ? 1 : Number(res.data.referral_rewards),
         bot_language: res.data.bot_language || "hinglish",
+        filter_enabled: res.data.filter_enabled !== false,
+        web_search_enabled: res.data.web_search_enabled !== false,
       });
     } catch (e) {
       setMessage({ ok: false, text: "Settings load nahi hui." });
@@ -114,6 +134,25 @@ export default function AdminSettingsTab() {
           <p className="text-[11px] text-slate-600 mt-1">Bot ke saare user-facing messages isi language me jayenge.</p>
         </div>
 
+      </div>
+
+      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
+        <div>
+          <h2 className="font-semibold flex items-center gap-2"><Search className="w-4 h-4 text-sky-400" /> Search</h2>
+          <p className="text-[11px] text-slate-500 mt-1">Website par Telegram index wali file search aur bot ki search alag-alag on/off karo.</p>
+        </div>
+        <ToggleRow
+          on={form.web_search_enabled}
+          onClick={() => setForm({ ...form, web_search_enabled: !form.web_search_enabled })}
+          label="Website file search (from Telegram)"
+          hint="Off: site ke Files page par Telegram se koi file nahi dikhegi. Plex aur downloads chalu rahenge."
+        />
+        <ToggleRow
+          on={form.filter_enabled}
+          onClick={() => setForm({ ...form, filter_enabled: !form.filter_enabled })}
+          label="Telegram bot search"
+          hint="Off: bot searches ka jawab nahi dega, site par file index bana rahega."
+        />
       </div>
 
       <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">

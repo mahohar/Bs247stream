@@ -48,6 +48,7 @@ export default async function(req) {
     }
 
     if (body.filter_enabled !== undefined) update.filter_enabled = !!body.filter_enabled;
+    if (body.web_search_enabled !== undefined) update.web_search_enabled = !!body.web_search_enabled;
     if (body.admins !== undefined) {
       const list = Array.isArray(body.admins) ? body.admins : String(body.admins || "").split(/[\s,]+/);
       update.admins = Array.from(new Set(

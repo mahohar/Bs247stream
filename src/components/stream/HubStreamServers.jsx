@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Download, Loader2, PlayCircle } from "lucide-react";
 import { getHubServers } from "@/lib/hubStream";
+import DownloadUnlockButton from "@/components/unlock/DownloadUnlockButton";
 
 export default function HubStreamServers({ type, id, season, episode, activeId, onPlay }) {
   const [servers, setServers] = useState([]);
@@ -53,19 +54,22 @@ export default function HubStreamServers({ type, id, season, episode, activeId, 
                 </span>
               </button>
               {s.download && (
-                <a
-                  href={s.download}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-semibold text-slate-400 hover:text-primary"
+                <DownloadUnlockButton
+                  url={s.download}
+                  label={s.name || `${s.quality} download`}
+                  className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-semibold text-slate-400 hover:text-primary disabled:opacity-60"
                 >
                   <Download className="h-3 w-3" /> Download
-                </a>
+                </DownloadUnlockButton>
               )}
             </div>
           );
         })}
       </div>
+      <p className="text-[10px] leading-relaxed text-slate-500">
+        Each quality is its own server. Audio language and subtitles switch inside the player (gear / CC menu).
+        Downloads open after the unlock steps.
+      </p>
     </section>
   );
 }

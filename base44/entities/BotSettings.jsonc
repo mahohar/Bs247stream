@@ -137,6 +137,11 @@
       "type": "boolean",
       "title": "Auto Filter Enabled"
     },
+    "web_search_enabled": {
+      "type": "boolean",
+      "title": "Website File Search Enabled (Telegram index)",
+      "default": true
+    },
     "shared_index": {
       "type": "boolean",
       "title": "Shared Database (search all bots' files)",

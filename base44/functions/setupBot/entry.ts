@@ -62,6 +62,7 @@ export default async function(req) {
       referral_rewards: settings.referral_rewards == null ? 1 : Number(settings.referral_rewards),
       bot_language: settings.bot_language || 'hinglish',
       filter_enabled: settings.filter_enabled !== false,
+      web_search_enabled: settings.web_search_enabled !== false,
       admins: settings.admins || [],
       log_channel: settings.log_channel || "",
       shortener_enabled: !!settings.shortener_enabled,

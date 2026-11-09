@@ -5,6 +5,7 @@ import { getDetails } from "@/lib/tmdbClient";
 import { getDownloadNodes, titlePath, watchPath } from "@/lib/nxClient";
 import PlexHeader from "@/components/plex/PlexHeader";
 import NxSeasonPicker from "@/components/plex/NxSeasonPicker";
+import DownloadUnlockButton from "@/components/unlock/DownloadUnlockButton";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
 
@@ -129,12 +130,11 @@ export default function PlexDownloads() {
 
             <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.02]">
               {nodes.items.map((item) => (
-                <a
+                <DownloadUnlockButton
                   key={item.id}
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 px-3 py-3 transition-colors hover:bg-white/[0.04] sm:px-4"
+                  url={item.url}
+                  label={item.label}
+                  className="flex w-full items-center gap-3 px-3 py-3 text-left transition-colors hover:bg-white/[0.04] disabled:opacity-60 sm:px-4"
                 >
                   <span
                     className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
@@ -153,7 +153,7 @@ export default function PlexDownloads() {
                     </span>
                   </span>
                   <Download className="h-4 w-4 shrink-0 text-primary" />
-                </a>
+                </DownloadUnlockButton>
               ))}
             </div>
 

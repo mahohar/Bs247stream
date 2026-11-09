@@ -11,7 +11,8 @@
       "title": "Target Type",
       "enum": [
         "file",
-        "movie"
+        "movie",
+        "download"
       ],
       "default": "file"
     },
@@ -26,6 +27,10 @@
     "movie_id": {
       "type": "string",
       "title": "TMDB ID"
+    },
+    "download_url": {
+      "type": "string",
+      "title": "Download Link (unlocked ke baad hi khulta hai)"
     },
     "direct_play": {
       "type": "boolean",

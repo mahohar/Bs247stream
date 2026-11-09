@@ -18,6 +18,12 @@ export default async function(req) {
 
     // Settings har search par DB se nahi padhte — 20s cache (bot username waghairah)
     const settings = await memo('fileSearch:settings', 20000, () => getSettings(base44));
+
+    // Admin ne site search band kiya hai to kuch bhi nahi dikhana
+    if (settings && settings.web_search_enabled === false) {
+      return Response.json({ ok: true, disabled: true, items: [], total: 0, all_total: 0, page: 1, pages: 1, langs: [] });
+    }
+
     const results = await searchIndex(base44, searchScope(settings), query, 200);
     const lang = String(body.lang || 'all');
     const view = byLanguage(results, lang);

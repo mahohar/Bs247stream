@@ -22,6 +22,7 @@ export default function Files() {
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState("");
   const [botUsername, setBotUsername] = useState("");
+  const [disabled, setDisabled] = useState(false);
 
   useEffect(() => { setText(query); }, [query]);
 
@@ -42,14 +43,18 @@ export default function Files() {
         if (cancelled) return;
         const d = res.data || {};
         if (d.error) setError("Search failed. Please try again in a moment.");
-        else setData({
-          items: d.items || [],
-          total: d.total || 0,
-          all_total: d.all_total || 0,
-          page: d.page || 1,
-          pages: d.pages || 1,
-          langs: d.langs || [],
-        });
+        else if (d.disabled) { setDisabled(true); setData(EMPTY); }
+        else {
+          setDisabled(false);
+          setData({
+            items: d.items || [],
+            total: d.total || 0,
+            all_total: d.all_total || 0,
+            page: d.page || 1,
+            pages: d.pages || 1,
+            langs: d.langs || [],
+          });
+        }
       })
       .catch(() => { if (!cancelled) setError("Search failed. Please try again in a moment."); })
       .finally(() => { if (!cancelled) setLoading(false); });
@@ -179,6 +184,11 @@ export default function Files() {
               {[0, 1, 2, 3, 4].map((i) => (
                 <div key={i} className="h-[72px] animate-pulse rounded-2xl border border-white/[0.06] bg-white/[0.03]" />
               ))}
+            </div>
+          ) : disabled ? (
+            <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] py-16 text-center">
+              <p className="text-sm text-foreground/80">File search is turned off right now.</p>
+              <p className="mt-1 text-xs text-muted-foreground">Use the Telegram bot to find files, or check back later.</p>
             </div>
           ) : !query.trim() ? (
             <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] py-16 text-center">

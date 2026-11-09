@@ -46,7 +46,7 @@ export default async function(req) {
     if (!settings) return Response.json({ error: 'not_configured' }, { status: 400 });
 
     const cfg = await getShortlinkConfig(base44, settings);
-    const targetType = ur.target_type === 'movie' ? 'movie' : 'file';
+    const targetType = ur.target_type === 'movie' ? 'movie' : ur.target_type === 'download' ? 'download' : 'file';
 
     let filePage = null;
     let fileInfo = { isVideo: false, playUrl: "" };
@@ -105,6 +105,7 @@ export default async function(req) {
       file_name: label,
       movie_type: ur.movie_type || "",
       movie_id: ur.movie_id || "",
+      download_url: targetType === 'download' && ur.unlocked ? (ur.download_url || "") : "",
       stream_path: targetType === 'movie' && ur.movie_id
         ? `/stream/${ur.movie_type === 'tv' ? 'tv' : 'movie'}/${ur.movie_id}`
         : "",

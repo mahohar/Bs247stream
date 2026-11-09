@@ -12,6 +12,7 @@ export default function UnlockResult({ data, token }) {
     : null;
 
   const isMovie = data.target_type === "movie";
+  const isDownload = data.target_type === "download";
 
   const copyLink = async () => {
     if (!botLink) return;
@@ -36,7 +37,25 @@ export default function UnlockResult({ data, token }) {
         <span className="text-sm font-semibold">Both stages complete — unlocked</span>
       </div>
 
-      {isMovie ? (
+      {isDownload ? (
+        <div className="space-y-2.5">
+          {data.download_url ? (
+            <a
+              href={data.download_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={primary}
+            >
+              <Download className="h-4 w-4" /> Open download link
+            </a>
+          ) : (
+            <p className="text-center text-sm text-muted-foreground">This download link has expired — start again from the site.</p>
+          )}
+          <p className="text-center text-[11px] leading-relaxed text-muted-foreground">
+            The link opens on the third-party host that stores the file. It stays unlocked for this session.
+          </p>
+        </div>
+      ) : isMovie ? (
         <div className="space-y-2.5">
           {data.direct_play && data.direct_play_url && (
             showDirect ? (
