@@ -25,6 +25,32 @@ export default function StageCard({
   const retrying = phase === "retry";
   const ready = timerDone && started && (links.length === 0 || (allClicked && retrying));
 
+  // Har waqt saaf instruction — user ko pata rahe next kya karna hai
+  const guide = links.length === 0
+    ? {
+        tone: "border-white/10 bg-white/[0.03] text-muted-foreground",
+        text: "No sponsor link in this stage — press the unlock button below to continue.",
+      }
+    : !started
+    ? {
+        tone: "border-white/10 bg-white/[0.03] text-muted-foreground",
+        text: "Step 1 — tap the sponsor link above. It opens in a new tab; stay there a few seconds, then come back here.",
+      }
+    : remaining > 0
+      ? {
+          tone: "border-primary/30 bg-primary/10 text-primary",
+          text: `Step 2 — keep the sponsor page open. ${remaining}s left on the timer; press the button after it finishes.`,
+        }
+      : retrying
+        ? {
+            tone: "border-emerald-400/30 bg-emerald-400/10 text-emerald-200",
+            text: "Visit confirmed. Verification is finishing — the unlock completes by itself in a few seconds.",
+          }
+        : {
+            tone: "border-white/10 bg-white/[0.03] text-muted-foreground",
+            text: "Step 3 — press the unlock button below to finish this stage.",
+          };
+
   return (
     <div className="neon-panel p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
@@ -42,7 +68,15 @@ export default function StageCard({
           }`}
         >
           <Clock className="h-3.5 w-3.5" />
-          {failed ? "Visit 2 pending" : started ? (timerDone ? "Time completed" : fmt(remaining)) : `${seconds}s`}
+          {!started
+            ? `${seconds}s timer`
+            : remaining > 0
+              ? fmt(remaining)
+              : retrying
+                ? "Verifying"
+                : failed
+                  ? "2nd visit needed"
+                  : "Timer completed"}
         </span>
       </div>
 
@@ -125,11 +159,13 @@ export default function StageCard({
       <button
         type="button"
         onClick={onComplete}
-        disabled={!ready || completing || waiting}
+        disabled={completing || waiting}
         className={`mt-4 flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-semibold transition-all ${
-          ready && !completing && !waiting
-            ? "bg-gradient-to-r from-primary to-accent text-primary-foreground hover:scale-[1.01] neon-glow"
-            : "cursor-not-allowed bg-white/[0.05] text-muted-foreground"
+          completing || waiting
+            ? "cursor-not-allowed bg-white/[0.05] text-muted-foreground"
+            : ready
+              ? "bg-gradient-to-r from-primary to-accent text-primary-foreground hover:scale-[1.01] neon-glow"
+              : "border border-white/15 bg-white/[0.06] text-foreground/90 hover:border-primary/40"
         }`}
       >
         {completing || waiting ? (
@@ -141,8 +177,10 @@ export default function StageCard({
         )}
       </button>
 
-      {!failed && !retrying && links.length > 0 && (
-        <p className="mt-2 text-center text-[11px] text-muted-foreground">The button activates after the second sponsor visit of this stage.</p>
+      {!failed && (
+        <div className={`mt-3 rounded-xl border px-4 py-3 text-[11px] leading-relaxed ${guide.tone}`}>
+          {guide.text}
+        </div>
       )}
 
       {waiting && (

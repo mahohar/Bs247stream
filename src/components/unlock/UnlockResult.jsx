@@ -14,6 +14,19 @@ export default function UnlockResult({ data, token, onRefresh }) {
   const isMovie = data.target_type === "movie";
   const isDownload = data.target_type === "download";
 
+  // Site ke andar ka watch link — pass token ke saath kholo taaki player khul jaye
+  const internalWatch = (() => {
+    if (!data.download_url) return "";
+    try {
+      const u = new URL(data.download_url);
+      if (u.origin !== window.location.origin) return "";
+      u.searchParams.set("pass", token || "");
+      return u.pathname + u.search + u.hash;
+    } catch (e) {
+      return "";
+    }
+  })();
+
   const copyLink = async () => {
     if (!botLink) return;
     try {
@@ -40,14 +53,20 @@ export default function UnlockResult({ data, token, onRefresh }) {
       {isDownload ? (
         <div className="space-y-2.5">
           {data.download_url ? (
-            <a
-              href={data.download_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={primary}
-            >
-              <Download className="h-4 w-4" /> Open download link
-            </a>
+            internalWatch ? (
+              <Link to={internalWatch} className={primary}>
+                <Play className="h-4 w-4" /> Continue to video
+              </Link>
+            ) : (
+              <a
+                href={data.download_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={primary}
+              >
+                <Download className="h-4 w-4" /> Open download link
+              </a>
+            )
           ) : (
             <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4 text-center">
               <p className="text-sm text-foreground/90">Your download link is still loading.</p>
@@ -103,7 +122,7 @@ export default function UnlockResult({ data, token, onRefresh }) {
 
           {data.stream_path ? (
             <Link
-              to={data.stream_path}
+              to={`${data.stream_path}${data.stream_path.includes("?") ? "&" : "?"}pass=${token || ""}`}
               className={
                 data.direct_play
                   ? "flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 py-3.5 text-sm font-semibold text-foreground transition-colors hover:border-primary/40"

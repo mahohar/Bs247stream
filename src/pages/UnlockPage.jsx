@@ -129,9 +129,30 @@ export default function UnlockPage() {
 
   const complete = async (stage) => {
     const stageLinks = (stage === 1 ? data.stage1_links : data.stage2_links) || [];
-    if (stageLinks.length > 0 && (phase[stage] || "idle") !== "retry") {
-      // Every stage needs two sponsor visits: the first opens the ad, the second confirms it
-      setStageError(`Stage ${stage} needs the confirmation visit — open the sponsor link once more.`);
+    const started = stage === 1 ? started1 : started2;
+    const left = stage === 1 ? remaining1 : remaining2;
+    const clicks = stage === 1 ? clicks1 : clicks2;
+    const current = phase[stage] || "idle";
+
+    // Har galat step par saaf message — silent disabled button nahi
+    if (stageLinks.length > 0 && !started) {
+      setStageError("Open the sponsor link above first — the timer starts from that click.");
+      return;
+    }
+    if (stageLinks.length > 0 && !stageLinks.every((_, i) => clicks.includes(i))) {
+      setStageError("Open every sponsor link in this step once, then come back.");
+      return;
+    }
+    if (started && left > 0) {
+      setStageError(
+        `Verification is not complete yet — please stay on the sponsor page for ${left}s more, then press the button again.`
+      );
+      return;
+    }
+    if (stageLinks.length > 0 && current !== "retry") {
+      setStageError(
+        `Verification needs one more visit — open the same sponsor link once more, wait a few seconds, then press the button again.`
+      );
       return;
     }
     setCompleting(true);
@@ -213,13 +234,7 @@ export default function UnlockPage() {
         noindex
       />
       <div className="mx-auto w-full max-w-xl px-4 sm:px-6 py-8 sm:py-12">
-        <div className="flex items-center justify-between mb-7">
-          <Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight">
-            <span className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-primary to-accent text-primary-foreground">
-              <Lock className="h-3.5 w-3.5" />
-            </span>
-            bs247
-          </Link>
+        <div className="mb-6 flex items-center justify-end">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] text-muted-foreground">
             <ShieldCheck className="w-3.5 h-3.5 text-primary" /> Secure unlock
           </span>

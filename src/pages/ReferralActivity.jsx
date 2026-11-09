@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Gift, ArrowLeft, Loader2, Check, Ticket } from "lucide-react";
-import BrandMark from "@/components/layout/BrandMark";
 import { base44 } from "@/api/base44Client";
 import SiteFooter from "@/components/SiteFooter";
 
@@ -32,7 +31,7 @@ export default function ReferralActivity() {
           >
             <ArrowLeft className="h-4 w-4" /> Dashboard
           </Link>
-          <BrandMark compact={false} />
+          <span className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Rewards</span>
         </header>
 
         <section className="pb-8 pt-12 sm:pt-14">

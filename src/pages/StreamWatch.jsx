@@ -11,6 +11,8 @@ import ServerPicker from "@/components/stream/ServerPicker";
 import HubStreamServers from "@/components/stream/HubStreamServers";
 import EpisodePicker from "@/components/stream/EpisodePicker";
 import WatchlistButton from "@/components/stream/WatchlistButton";
+import WatchGate from "@/components/watch/WatchGate";
+import ShareButton from "@/components/ShareButton";
 import MediaRow from "@/components/stream/MediaRow";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
@@ -169,14 +171,20 @@ export default function StreamWatch() {
           </div>
 
           {details && (
-            <WatchlistButton
-              mediaType={mediaType}
-              mediaId={id}
-              title={details.title}
-              posterPath={details.poster_path}
-              voteAverage={details.vote_average}
-              releaseDate={details.release_date}
-            />
+            <div className="flex shrink-0 items-center gap-2">
+              <WatchlistButton
+                mediaType={mediaType}
+                mediaId={id}
+                title={details.title}
+                posterPath={details.poster_path}
+                voteAverage={details.vote_average}
+                releaseDate={details.release_date}
+              />
+              <ShareButton
+                path={`/stream/${type}/${id}${isTv ? `?s=${season}&e=${episode}` : ""}`}
+                title={`Watch ${details.title} on bs247`}
+              />
+            </div>
           )}
         </div>
 
@@ -193,19 +201,21 @@ export default function StreamWatch() {
           </button>
         )}
 
-        {/* Player */}
-        {hub ? (
-          <HubPlayer file={hub} />
-        ) : (
-          <StreamPlayer
-            src={`${src}${reloadKey ? `${src.includes("?") ? "&" : "?"}r=${reloadKey}` : ""}`}
-            title={details?.title || "Player"}
-            loading={!details}
-            onReload={() => setReloadKey((k) => k + 1)}
-            onNextServer={switchToNext}
-            nextServerName={nextIndex !== null ? list[nextIndex]?.n : ""}
-          />
-        )}
+        {/* Player — unlock ke baad hi chalta hai */}
+        <WatchGate label={`Watch ${details?.title || "video"}${isTv ? ` S${season} E${episode}` : ""}`}>
+          {hub ? (
+            <HubPlayer file={hub} />
+          ) : (
+            <StreamPlayer
+              src={`${src}${reloadKey ? `${src.includes("?") ? "&" : "?"}r=${reloadKey}` : ""}`}
+              title={details?.title || "Player"}
+              loading={!details}
+              onReload={() => setReloadKey((k) => k + 1)}
+              onNextServer={switchToNext}
+              nextServerName={nextIndex !== null ? list[nextIndex]?.n : ""}
+            />
+          )}
+        </WatchGate>
 
         <div className="mt-3 flex items-start gap-2 text-[11px] text-slate-500 border border-slate-800 rounded-xl px-3.5 py-3">
           <Info className="w-3.5 h-3.5 mt-0.5 shrink-0 text-sky-400" />

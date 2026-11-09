@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Search, Loader2, Play, Film, Info, Star, Compass } from "lucide-react";
+import { Search, Loader2, Play, Info, Star, Compass } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import ShareButton from "@/components/ShareButton";
 import { getHome, searchMedia, discoverMedia, getGenres, img } from "@/lib/tmdbClient";
 import { listContinueWatching, listWatchlist } from "@/lib/watchStore";
 import { useAuth } from "@/lib/AuthContext";
@@ -177,14 +178,9 @@ export default function Stream() {
       </div>
 
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pb-16">
-        {/* Nav */}
-        <nav className="flex items-center justify-between gap-3 py-5">
-          <Link to="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center shadow-lg shadow-sky-500/30">
-              <Film className="w-4 h-4 text-white" />
-            </div>
-            <span className="font-semibold tracking-tight">Stream</span>
-          </Link>
+        {/* Section link only — brand TopBar me already hai */}
+        <nav className="flex items-center justify-end gap-2 py-3">
+          <ShareButton path="/stream" title="Stream movies and series on bs247" />
           <Link
             to="/files"
             className="text-xs font-medium text-slate-400 hover:text-white transition-colors"

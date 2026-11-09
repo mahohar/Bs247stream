@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { Search, Lock, PlayCircle, ArrowRight, Send, ShieldCheck, Timer } from "lucide-react";
-import BrandMark from "@/components/layout/BrandMark";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
 
@@ -59,7 +58,7 @@ export default function Help() {
           path="/help"
         />
         <header className="flex items-center justify-between py-4 border-b border-white/[0.07]">
-          <BrandMark />
+          <span className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Help center</span>
           <Link
             to="/"
             className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-2 text-xs font-medium text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary"

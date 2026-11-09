@@ -4,6 +4,8 @@ import { ArrowLeft, Download, Loader2 } from "lucide-react";
 import { getDetails } from "@/lib/tmdbClient";
 import { downloadPath, titlePath } from "@/lib/nxClient";
 import PlexHeader from "@/components/plex/PlexHeader";
+import WatchGate from "@/components/watch/WatchGate";
+import ShareButton from "@/components/ShareButton";
 import NxPlayer from "@/components/plex/NxPlayer";
 import NxSeasonPicker from "@/components/plex/NxSeasonPicker";
 import SiteFooter from "@/components/SiteFooter";
@@ -78,21 +80,31 @@ export default function PlexWatch() {
                   {mediaType === "tv" ? ` · S${season} E${episode}` : ""}
                 </h1>
               </div>
-              <Link
-                to={downloadPath(mediaType, data.id, season, episode)}
-                className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary sm:text-sm"
-              >
-                <Download className="h-4 w-4" /> Download links
-              </Link>
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <ShareButton
+                  path={`/plex/watch/${mediaType}/${data.id}${mediaType === "tv" ? `?s=${season}&e=${episode}` : ""}`}
+                  title={`Watch ${data.title} on bs247`}
+                />
+                <Link
+                  to={downloadPath(mediaType, data.id, season, episode)}
+                  className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary sm:text-sm"
+                >
+                  <Download className="h-4 w-4" /> Download links
+                </Link>
+              </div>
             </div>
 
-            <NxPlayer
-              type={mediaType}
-              id={data.id}
-              season={season}
-              episode={episode}
-              title={data.title}
-            />
+            <WatchGate
+              label={`Watch ${data.title}${mediaType === "tv" ? ` S${season} E${episode}` : ""}`}
+            >
+              <NxPlayer
+                type={mediaType}
+                id={data.id}
+                season={season}
+                episode={episode}
+                title={data.title}
+              />
+            </WatchGate>
 
             {mediaType === "tv" && (
               <NxSeasonPicker

@@ -6,6 +6,7 @@ import { getDownloadNodes, titlePath, watchPath } from "@/lib/nxClient";
 import PlexHeader from "@/components/plex/PlexHeader";
 import NxSeasonPicker from "@/components/plex/NxSeasonPicker";
 import DownloadUnlockButton from "@/components/unlock/DownloadUnlockButton";
+import ShareButton from "@/components/ShareButton";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
 
@@ -85,12 +86,18 @@ export default function PlexDownloads() {
               Download{mediaType === "tv" ? ` · S${season} E${episode}` : ""}
             </h1>
           </div>
-          <Link
-            to={watchPath(mediaType, id, season, episode)}
-            className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary sm:text-sm"
-          >
-            Watch instead
-          </Link>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <ShareButton
+              path={`/plex/download/${mediaType}/${id}${mediaType === "tv" ? `?s=${season}&e=${episode}` : ""}`}
+              title={`Download ${data?.title || "title"} on bs247`}
+            />
+            <Link
+              to={watchPath(mediaType, id, season, episode)}
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary sm:text-sm"
+            >
+              Watch instead
+            </Link>
+          </div>
         </div>
 
         {mediaType === "tv" && data?.seasons?.length > 0 && (

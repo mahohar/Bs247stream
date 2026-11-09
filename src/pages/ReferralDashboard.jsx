@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Gift, Copy, Check, Share2, Ticket, Users, ArrowRight, Loader2 } from "lucide-react";
-import BrandMark from "@/components/layout/BrandMark";
 import { base44 } from "@/api/base44Client";
 import SiteFooter from "@/components/SiteFooter";
 import DeleteAccountCard from "@/components/account/DeleteAccountCard";
@@ -46,7 +45,7 @@ export default function ReferralDashboard() {
     <div className="min-h-screen text-foreground">
       <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
         <header className="flex items-center justify-between py-4 border-b border-white/[0.07]">
-          <BrandMark />
+          <span className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Referrals</span>
           <Link
             to="/referral-activity"
             className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-2 text-xs font-medium text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary"

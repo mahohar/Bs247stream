@@ -31,7 +31,7 @@ export default function AdVerifyPanel({ seconds, remaining, started }) {
 
       {done ? (
         <p className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-300">
-          <CheckCircle2 className="h-3.5 w-3.5" /> Time completed — you can unlock now
+          <CheckCircle2 className="h-3.5 w-3.5" /> Time completed — finish the visit steps below
         </p>
       ) : (
         <p className="mt-2.5 text-xs text-muted-foreground">

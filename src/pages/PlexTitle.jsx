@@ -7,6 +7,7 @@ import { Image } from "@/components/ui/image";
 import PlexHeader from "@/components/plex/PlexHeader";
 import PlexRow from "@/components/plex/PlexRow";
 import WatchlistButton from "@/components/stream/WatchlistButton";
+import ShareButton from "@/components/ShareButton";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
 
@@ -114,6 +115,10 @@ export default function PlexTitle() {
                       posterPath={data.poster_path}
                       voteAverage={data.vote_average}
                       releaseDate={data.release_date}
+                    />
+                    <ShareButton
+                      path={`/plex/${mediaType}/${data.id}`}
+                      title={`${data.title} on bs247`}
                     />
                   </div>
                 </div>

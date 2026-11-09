@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
+import ShareButton from "@/components/ShareButton";
 import { Search, Loader2, Send, ChevronLeft, ChevronRight, Info, FolderOpen } from "lucide-react";
-import BrandMark from "@/components/layout/BrandMark";
 import FileCard from "@/components/files/FileCard";
 import DownloadMatches from "@/components/files/DownloadMatches";
 import PullToRefresh from "@/components/PullToRefresh";
@@ -102,8 +102,9 @@ export default function Files() {
       <PullToRefresh onRefresh={refresh}>
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
         <header className="flex items-center justify-between gap-4 py-4 border-b border-white/[0.07]">
-          <BrandMark />
-          <nav className="flex items-center gap-1.5 sm:gap-2 text-sm">
+          <span className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">File index</span>
+          <nav className="flex items-center gap-1.5 text-sm sm:gap-2">
+            <ShareButton path="/files" title="Search files on bs247" />
             <a
               href={botUsername ? `https://t.me/${botUsername}` : "/"}
               target={botUsername ? "_blank" : undefined}
