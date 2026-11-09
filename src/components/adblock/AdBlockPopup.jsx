@@ -8,7 +8,7 @@ const STEPS = [
 ];
 
 // White + red ad blocker popup — site ke apne fonts/radius ke saath
-export default function AdBlockPopup({ checking, onRecheck, onContinue, onReload }) {
+export default function AdBlockPopup({ checking, onRecheck, onReload }) {
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-slate-950/70 px-4 py-8 backdrop-blur-sm">
       <motion.div
@@ -62,14 +62,6 @@ export default function AdBlockPopup({ checking, onRecheck, onContinue, onReload
             <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
             This page unlocks by itself the moment ads are able to load again.
           </p>
-
-          <button
-            type="button"
-            onClick={onContinue}
-            className="w-full pt-1 text-center text-[11px] font-medium text-slate-400 underline underline-offset-4 transition-colors hover:text-slate-600"
-          >
-            I don't use an ad blocker — continue
-          </button>
         </div>
       </motion.div>
     </div>

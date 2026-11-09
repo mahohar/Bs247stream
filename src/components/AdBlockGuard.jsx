@@ -75,7 +75,6 @@ export default function AdBlockGuard() {
       checking={checking}
       onRecheck={recheck}
       onReload={() => window.location.reload()}
-      onContinue={() => { markOk(); setBlocked(false); }}
     />
   );
 }
