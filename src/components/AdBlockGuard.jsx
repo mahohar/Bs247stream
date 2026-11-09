@@ -1,11 +1,18 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { ShieldAlert, RefreshCw, Loader2, CheckCircle2 } from "lucide-react";
-import { detectAdBlock } from "@/lib/adblock";
+import { detectAdBlock, confirmAdBlock } from "@/lib/adblock";
 
 // Ye pages ad-dependent nahi hain — yahan blocker check nahi hota
 const SKIP = ["/admin", "/analytics", "/ad-settings", "/login", "/register", "/forgot-password", "/reset-password", "/mfa", "/oauth", "/referral-dashboard", "/referral-activity"];
 const OK_KEY = "bs247_adblock_ok";
+
+const readOk = () => {
+  try { return sessionStorage.getItem(OK_KEY) === "1"; } catch (e) { return false; }
+};
+const markOk = () => {
+  try { sessionStorage.setItem(OK_KEY, "1"); } catch (e) { /* private mode */ }
+};
 
 export default function AdBlockGuard() {
   const { pathname } = useLocation();
@@ -14,9 +21,9 @@ export default function AdBlockGuard() {
   const skip = SKIP.some((p) => pathname.startsWith(p));
 
   useEffect(() => {
-    if (skip || sessionStorage.getItem(OK_KEY) === "1") return;
+    if (skip || readOk()) return;
     let alive = true;
-    detectAdBlock().then((on) => { if (alive) setBlocked(on); });
+    confirmAdBlock().then((on) => { if (alive) setBlocked(on); });
     return () => { alive = false; };
   }, [skip]);
 
@@ -26,11 +33,9 @@ export default function AdBlockGuard() {
     let alive = true;
     const id = setInterval(() => {
       detectAdBlock().then((on) => {
-        if (!alive) return;
-        if (!on) {
-          sessionStorage.setItem(OK_KEY, "1");
-          setBlocked(false);
-        }
+        if (!alive || on) return;
+        markOk();
+        setBlocked(false);
       });
     }, 3000);
     return () => { alive = false; clearInterval(id); };
@@ -39,7 +44,7 @@ export default function AdBlockGuard() {
   const recheck = async () => {
     setChecking(true);
     const on = await detectAdBlock();
-    if (!on) sessionStorage.setItem(OK_KEY, "1");
+    if (!on) markOk();
     setBlocked(on);
     setChecking(false);
   };
@@ -81,6 +86,14 @@ export default function AdBlockGuard() {
           {checking ? "Checking…" : "I turned it off — check again"}
         </button>
         <p className="mt-2 text-[11px] text-muted-foreground">This page unlocks on its own once ads can load.</p>
+
+        <button
+          type="button"
+          onClick={() => { markOk(); setBlocked(false); }}
+          className="mt-3 text-[11px] text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
+        >
+          I don't use an ad blocker — continue
+        </button>
       </div>
     </div>
   );
