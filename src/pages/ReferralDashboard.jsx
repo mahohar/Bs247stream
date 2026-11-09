@@ -4,6 +4,7 @@ import { Gift, Copy, Check, Share2, Ticket, Users, ArrowRight, Loader2 } from "l
 import BrandMark from "@/components/layout/BrandMark";
 import { base44 } from "@/api/base44Client";
 import SiteFooter from "@/components/SiteFooter";
+import DeleteAccountCard from "@/components/account/DeleteAccountCard";
 
 export default function ReferralDashboard() {
   const [state, setState] = useState(null);
@@ -162,6 +163,10 @@ export default function ReferralDashboard() {
             </div>
           </>
         )}
+
+        <div className="pb-16">
+          <DeleteAccountCard />
+        </div>
       </div>
 
       <SiteFooter />

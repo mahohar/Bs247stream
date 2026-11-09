@@ -5,6 +5,7 @@ import { Search, Loader2, Send, ChevronLeft, ChevronRight, Info, FolderOpen } fr
 import BrandMark from "@/components/layout/BrandMark";
 import FileCard from "@/components/files/FileCard";
 import DownloadMatches from "@/components/files/DownloadMatches";
+import PullToRefresh from "@/components/PullToRefresh";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
 
@@ -24,6 +25,7 @@ export default function Files() {
   const [busyId, setBusyId] = useState("");
   const [botUsername, setBotUsername] = useState("");
   const [disabled, setDisabled] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => { setText(query); }, [query]);
 
@@ -60,7 +62,7 @@ export default function Files() {
       .catch(() => { if (!cancelled) setError("Search failed. Please try again in a moment."); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [query, pageNo, lang]);
+  }, [query, pageNo, lang, refreshKey]);
 
   const apply = (next) => {
     const p = new URLSearchParams();
@@ -74,6 +76,8 @@ export default function Files() {
     e.preventDefault();
     apply({ q: text.trim() });
   };
+
+  const refresh = () => setRefreshKey((k) => k + 1);
 
   const unlock = async (item) => {
     setBusyId(item.id);
@@ -95,7 +99,8 @@ export default function Files() {
         description="Search the bs247 file index for movies, series, documents and more, then unlock the download link in two quick steps."
         path="/files"
       />
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
+      <PullToRefresh onRefresh={refresh}>
+        <div className="max-w-5xl mx-auto px-4 sm:px-6">
         <header className="flex items-center justify-between gap-4 py-4 border-b border-white/[0.07]">
           <BrandMark />
           <nav className="flex items-center gap-1.5 sm:gap-2 text-sm">
@@ -145,7 +150,7 @@ export default function Files() {
             <div className="mt-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <button
                 onClick={() => apply({ q: query, lang: "all" })}
-                className={`shrink-0 rounded-full border px-3.5 h-8 text-[11px] font-semibold uppercase tracking-wide transition-colors ${
+                className={`shrink-0 select-none rounded-full border px-3.5 h-8 text-[11px] font-semibold uppercase tracking-wide transition-colors ${
                   lang === "all" ? "bg-primary/20 text-primary border-primary/50" : "border-white/10 text-muted-foreground hover:border-primary/40 hover:text-foreground"
                 }`}
               >
@@ -155,7 +160,7 @@ export default function Files() {
                 <button
                   key={l.code}
                   onClick={() => apply({ q: query, lang: l.code })}
-                  className={`shrink-0 rounded-full border px-3.5 h-8 text-[11px] font-semibold uppercase tracking-wide transition-colors ${
+                  className={`shrink-0 select-none rounded-full border px-3.5 h-8 text-[11px] font-semibold uppercase tracking-wide transition-colors ${
                     lang === l.code ? "bg-primary/20 text-primary border-primary/50" : "border-white/10 text-muted-foreground hover:border-primary/40 hover:text-foreground"
                   }`}
                 >
@@ -235,9 +240,10 @@ export default function Files() {
             </>
           )}
         </section>
-      </div>
+        </div>
 
-      <SiteFooter />
+        <SiteFooter />
+      </PullToRefresh>
     </div>
   );
 }

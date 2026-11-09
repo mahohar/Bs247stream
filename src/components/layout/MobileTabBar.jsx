@@ -7,7 +7,7 @@ export default function MobileTabBar({ onMenu }) {
   const isActive = (to) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-[100] border-t border-white/[0.07] bg-background/95 backdrop-blur-xl sm:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-[100] select-none border-t border-white/[0.07] bg-background/95 backdrop-blur-xl sm:hidden">
       <div className="mx-auto flex max-w-md items-end justify-between px-3 pb-[max(6px,env(safe-area-inset-bottom))] pt-1.5">
         {TAB_LINKS.map((tab) =>
           tab.primary ? (

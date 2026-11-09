@@ -8,8 +8,11 @@ export default function TopBar({ onMenu, botUsername }) {
   const botHref = botUsername ? `https://t.me/${botUsername}` : "/#bot";
 
   return (
-    <header className="fixed inset-x-0 top-0 z-[100] border-b border-white/[0.06] bg-background/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-2 px-3 sm:h-16 sm:gap-3 sm:px-6">
+    <header
+      className="fixed inset-x-0 top-0 z-[100] border-b border-white/[0.06] bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl"
+      style={{ paddingTop: "env(safe-area-inset-top)" }}
+    >
+      <div className="mx-auto flex h-14 w-full max-w-6xl select-none items-center gap-2 px-3 sm:h-16 sm:gap-3 sm:px-6">
         <button
           type="button"
           onClick={onMenu}

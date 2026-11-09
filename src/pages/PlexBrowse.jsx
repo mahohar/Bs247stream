@@ -4,6 +4,7 @@ import { toCards } from "@/lib/nxClient";
 import PlexHeader from "@/components/plex/PlexHeader";
 import PlexGrid from "@/components/plex/PlexGrid";
 import PlexSearchInput from "@/components/plex/PlexSearchInput";
+import PullToRefresh from "@/components/PullToRefresh";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
 
@@ -73,6 +74,7 @@ export default function PlexBrowse({ kind = "movie" }) {
 
   return (
     <div className="min-h-screen text-foreground">
+      <PullToRefresh onRefresh={() => load(1, true)}>
       <div className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6">
         <PlexHeader />
         <Seo
@@ -103,7 +105,7 @@ export default function PlexBrowse({ kind = "movie" }) {
               <button
                 key={s.id}
                 onClick={() => setSort(s.id)}
-                className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors ${
+                className={`select-none rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors ${
                   sort === s.id ? "bg-primary/15 text-primary" : "bg-white/[0.04] text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -123,6 +125,7 @@ export default function PlexBrowse({ kind = "movie" }) {
           empty={`No ${label.toLowerCase()} found. Try different words.`}
         />
       </div>
+      </PullToRefresh>
       <SiteFooter />
     </div>
   );

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { getHome, searchMedia } from "@/lib/tmdbClient";
 import { toCards } from "@/lib/nxClient";
@@ -7,6 +7,7 @@ import PlexHero from "@/components/plex/PlexHero";
 import PlexRow from "@/components/plex/PlexRow";
 import PlexGrid from "@/components/plex/PlexGrid";
 import PlexSearchInput from "@/components/plex/PlexSearchInput";
+import PullToRefresh from "@/components/PullToRefresh";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
 
@@ -19,16 +20,20 @@ export default function Plex() {
   const [results, setResults] = useState([]);
   const [searching, setSearching] = useState(false);
 
-  useEffect(() => {
-    let alive = true;
-    getHome()
-      .then((d) => alive && setHome(d))
-      .catch((e) => alive && setError(e.message || "Could not load the catalog."))
-      .finally(() => alive && setLoading(false));
-    return () => {
-      alive = false;
-    };
+  const loadHome = useCallback(() => {
+    setLoading(true);
+    return getHome()
+      .then((d) => {
+        setHome(d);
+        setError("");
+      })
+      .catch((e) => setError(e.message || "Could not load the catalog."))
+      .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    loadHome();
+  }, [loadHome]);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -54,6 +59,7 @@ export default function Plex() {
 
   return (
     <div className="min-h-screen text-foreground">
+      <PullToRefresh onRefresh={loadHome}>
       <div className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6">
         <PlexHeader />
         <h1 className="sr-only">bs247 — Watch Movies, Web Series and Anime Online</h1>
@@ -99,6 +105,7 @@ export default function Plex() {
           </div>
         )}
       </div>
+      </PullToRefresh>
       <SiteFooter />
     </div>
   );

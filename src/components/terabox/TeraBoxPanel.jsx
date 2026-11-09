@@ -1,9 +1,12 @@
-import { Loader2, Play, AlertCircle } from 'lucide-react';
+import { useState } from 'react';
+import { Loader2, Play, AlertCircle, Check, ChevronDown } from 'lucide-react';
 import TeraBoxVideo from '@/components/terabox/TeraBoxVideo';
 import TeraBoxControls from '@/components/terabox/TeraBoxControls';
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from '@/components/ui/drawer';
 import { TERA_PROVIDER_COUNT } from '@/lib/teraboxLink';
 
 export default function TeraBoxPanel({ link, player }) {
+  const [filesOpen, setFilesOpen] = useState(false);
   const loading = player.phase === 'resolving' || player.phase === 'cooldown';
   const total = Math.max(1, player.total || TERA_PROVIDER_COUNT);
   return (
@@ -18,7 +21,38 @@ export default function TeraBoxPanel({ link, player }) {
             {Array.from({ length: total }, (_, index) => index).map((provider) => <span key={provider} className={`rounded-full border px-3 py-1.5 ${provider === player.provider ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-muted-foreground'}`}>API {provider + 1}</span>)}
             {player.cycle > 1 && <span className="text-muted-foreground">Cycle {player.cycle}</span>}
           </div>
-          {player.files.length > 1 && <label className="mb-4 block text-sm">Video<select value={player.selectedName} onChange={(event) => player.select(event.target.value)} className="mt-2 w-full rounded-xl border border-input bg-card p-3 text-base">{player.files.map((file) => <option key={file.name} value={file.name}>{file.name}</option>)}</select></label>}
+          {player.files.length > 1 && (
+            <div className="mb-4">
+              <p className="text-sm">Video</p>
+              <Drawer open={filesOpen} onOpenChange={setFilesOpen}>
+                <DrawerTrigger asChild>
+                  <button type="button" className="mt-2 flex w-full items-center justify-between gap-3 rounded-xl border border-input bg-card p-3 text-left text-base text-foreground">
+                    <span className="truncate">{player.selectedName}</span>
+                    <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  </button>
+                </DrawerTrigger>
+                <DrawerContent className="pb-[env(safe-area-inset-bottom)]">
+                  <DrawerHeader className="text-left"><DrawerTitle>Select video</DrawerTitle></DrawerHeader>
+                  <div className="max-h-[55vh] overflow-y-auto px-3 pb-4">
+                    {player.files.map((file) => {
+                      const active = file.name === player.selectedName;
+                      return (
+                        <button
+                          key={file.name}
+                          type="button"
+                          onClick={() => { player.select(file.name); setFilesOpen(false); }}
+                          className={`flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-medium ${active ? 'bg-primary/15 text-primary' : 'text-foreground hover:bg-white/[0.04]'}`}
+                        >
+                          <span className="min-w-0 break-words">{file.name}</span>
+                          {active && <Check className="h-4 w-4 shrink-0" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </DrawerContent>
+              </Drawer>
+            </div>
+          )}
           {player.file ? <>
             <div className="mb-3"><h2 className="break-words text-base font-semibold">{player.file.name}</h2>{player.file.size && <p className="mt-1 text-xs text-muted-foreground">{player.file.size}</p>}</div>
             <TeraBoxVideo key={`${player.provider}-${player.cycle}-${player.file.name}`} file={player.file} onFailure={player.fail} onProgress={player.progress} getPosition={player.getPosition} />

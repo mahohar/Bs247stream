@@ -114,7 +114,7 @@ function App() {
           <AdBlockGuard />
           <InstallApp />
           <AppChrome />
-          <div className="pb-[76px] pt-14 sm:pb-0 sm:pt-16">
+          <div className="pb-[76px] pt-[calc(3.5rem+env(safe-area-inset-top))] sm:pb-0 sm:pt-[calc(4rem+env(safe-area-inset-top))]">
             <AuthenticatedApp />
           </div>
         </Router>

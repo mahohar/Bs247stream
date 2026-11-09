@@ -14,7 +14,7 @@ export default function FileCard({ item, busy, onUnlock }) {
   const { label, Icon } = kindOf(item.file_name, item.media_type);
 
   return (
-    <div className="group flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-3 transition-colors hover:border-primary/35 hover:bg-white/[0.05] sm:gap-4 sm:p-4">
+    <div className="group flex select-none items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-3 transition-colors hover:border-primary/35 hover:bg-white/[0.05] sm:gap-4 sm:p-4">
       <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary/25 to-accent/25 text-primary sm:h-11 sm:w-11">
         <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
       </div>
