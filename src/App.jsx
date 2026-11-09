@@ -23,7 +23,6 @@ import BlogPost from '@/pages/BlogPost';
 import UnlockPage from '@/pages/UnlockPage';
 import TgWatch from '@/pages/TgWatch';
 import TeraBox from '@/pages/TeraBox';
-import TeraBoxData from '@/pages/TeraBoxData';
 import Admin from '@/pages/Admin';
 import Help from '@/pages/Help';
 import ReferralDashboard from '@/pages/ReferralDashboard';
@@ -79,7 +78,6 @@ const AuthenticatedApp = () => {
       <Route path="/unlock" element={<UnlockPage />} />
       <Route path="/watch" element={<TgWatch />} />
       <Route path="/terabox" element={<TeraBox />} />
-      <Route path="/terabox-data" element={<TeraBoxData />} />
       <Route path="/help" element={<Help />} />
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
         <Route path="/admin" element={<Admin />} />
