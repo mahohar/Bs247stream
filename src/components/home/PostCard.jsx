@@ -34,7 +34,7 @@ export default function PostCard({ post, featured = false }) {
         </h3>
         {post.excerpt && <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{post.excerpt}</p>}
         <span className="mt-auto inline-flex items-center gap-1 pt-3 text-sm font-medium text-primary">
-          Padho <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          Read <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </span>
       </div>
     </Link>

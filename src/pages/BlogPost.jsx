@@ -95,7 +95,7 @@ export default function BlogPost() {
           </div>
         )}
 
-        <article className="prose prose-invert mt-7 max-w-none prose-headings:font-semibold prose-headings:tracking-tight prose-p:leading-relaxed prose-p:text-foreground/80 prose-a:text-primary">
+        <article className="article-body mt-7 max-w-none">
           <ReactMarkdown>{post.content || ""}</ReactMarkdown>
         </article>
 

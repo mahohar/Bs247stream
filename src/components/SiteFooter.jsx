@@ -6,7 +6,7 @@ const YEAR = new Date().getFullYear();
 export default function SiteFooter() {
   return (
     <footer className="mt-4 border-t border-white/[0.07] bg-background/60">
-      <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+      <div className="mx-auto w-full max-w-6xl px-4 pb-24 pt-10 sm:px-6 sm:pb-12 sm:pt-12">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight">

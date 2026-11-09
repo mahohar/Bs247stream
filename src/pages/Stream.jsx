@@ -171,7 +171,7 @@ export default function Stream() {
         description="Stream movies and web series on bs247. Browse trending titles, search any movie and continue watching where you left off."
         path="/stream"
       />
-      <div className="fixed inset-0 pointer-events-none">
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -top-40 -left-40 w-[30rem] h-[30rem] bg-sky-500/15 rounded-full blur-[120px]" />
         <div className="absolute top-1/3 -right-40 w-[26rem] h-[26rem] bg-indigo-600/15 rounded-full blur-[120px]" />
       </div>

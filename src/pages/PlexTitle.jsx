@@ -66,7 +66,7 @@ export default function PlexTitle() {
                 <Image
                   src={poster(data.poster_path)}
                   alt={data.title}
-                  className="h-52 w-36 shrink-0 rounded-xl border border-white/10 object-cover sm:h-64 sm:w-44"
+                  className="h-44 w-32 shrink-0 rounded-xl border border-white/10 object-cover sm:h-64 sm:w-44"
                 />
                 <div className="min-w-0">
                   <div className="mb-2 flex items-center gap-2 text-[11px] text-muted-foreground">

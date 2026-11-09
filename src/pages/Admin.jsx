@@ -40,7 +40,7 @@ export default function Admin() {
   return (
     <AdminGate>
     <div className="min-h-screen text-foreground">
-      <div className="fixed inset-0 pointer-events-none">
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -top-40 -left-40 w-[30rem] h-[30rem] bg-primary/10 rounded-full blur-[120px]" />
         <div className="absolute top-1/2 -right-40 w-[26rem] h-[26rem] bg-accent/10 rounded-full blur-[120px]" />
       </div>

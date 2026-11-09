@@ -119,7 +119,7 @@ export default function PlexLibrary() {
                         <button
                           onClick={() => remove(record.id)}
                           aria-label="Remove"
-                          className="absolute right-1.5 top-1.5 hidden rounded-full bg-background/85 p-1.5 text-destructive group-hover:block"
+                          className="absolute right-1.5 top-1.5 rounded-full bg-background/85 p-1.5 text-destructive sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>

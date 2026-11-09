@@ -63,7 +63,7 @@ export default function InstallApp() {
   return (
     <>
       {visible && !hidden && (
-        <div className="fixed bottom-4 left-4 z-[90] flex items-center gap-2 rounded-full border border-white/10 bg-card/95 p-1 pl-3 shadow-lg backdrop-blur">
+        <div className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 z-[90] flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/10 bg-card/95 p-1 pl-3 shadow-lg backdrop-blur sm:left-4 sm:translate-x-0">
           <button
             type="button"
             onClick={install}
@@ -89,7 +89,7 @@ export default function InstallApp() {
               <Smartphone className="h-4 w-4 text-primary" /> Install bs247 on iPhone / iPad
             </DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground">
-              Safari me do steps — phir bs247 home screen se app ki tarah khulega.
+              Two steps in Safari — after that bs247 opens from your home screen like an app.
             </DialogDescription>
           </DialogHeader>
           <ol className="space-y-2 text-sm text-foreground/85">

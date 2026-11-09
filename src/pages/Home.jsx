@@ -75,20 +75,20 @@ export default function Home() {
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         {/* Nav */}
         <header className="sticky top-0 z-40 -mx-4 border-b border-white/[0.06] bg-background/70 px-4 backdrop-blur-xl sm:-mx-6 sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 py-3.5">
-            <Link to="/" className="group flex items-center gap-2.5">
+          <div className="flex items-center gap-2 py-3 sm:gap-4 sm:py-3.5">
+            <Link to="/" className="group flex shrink-0 items-center gap-2.5">
               <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-primary to-accent text-primary-foreground neon-glow">
                 <Sparkles className="h-4 w-4" />
               </span>
               <span className="font-heading text-[15px] font-semibold tracking-tight">bs247</span>
             </Link>
 
-            <nav className="flex items-center gap-1 text-sm">
+            <nav className="-mr-1 flex min-w-0 flex-1 items-center justify-end gap-0.5 overflow-x-auto text-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-1">
               {NAV.map((n) => (
                 <Link
                   key={n.to}
                   to={n.to}
-                  className={`rounded-full px-3 py-2 transition-colors hover:bg-white/[0.06] hover:text-foreground ${
+                  className={`shrink-0 rounded-full px-2.5 py-2 transition-colors hover:bg-white/[0.06] hover:text-foreground sm:px-3 ${
                     n.label === "Blog" ? "hidden sm:inline-flex text-muted-foreground" : "text-muted-foreground"
                   }`}
                 >
@@ -102,7 +102,7 @@ export default function Home() {
                 href={botHref}
                 target={botUsername ? "_blank" : undefined}
                 rel="noopener noreferrer"
-                className="ml-1 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-primary to-accent px-4 py-2 font-semibold text-primary-foreground transition-transform hover:scale-[1.03]"
+                className="ml-1 inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-primary to-accent px-3.5 py-2 font-semibold text-primary-foreground transition-transform hover:scale-[1.03] sm:px-4"
               >
                 <Send className="h-3.5 w-3.5" /> Bot
               </a>
@@ -121,7 +121,7 @@ export default function Home() {
               Link unlock gateway
             </span>
 
-            <h1 className="mt-5 text-[2.2rem] font-semibold leading-[1.06] tracking-tight sm:text-6xl sm:leading-[1.02]">
+            <h1 className="mt-5 text-[1.75rem] font-semibold leading-[1.14] tracking-tight sm:text-5xl sm:leading-[1.06] lg:text-6xl">
               bs247 — paste a link.
               <br />
               <span className="neon-gradient-text">Unlock after two ads.</span>

@@ -86,8 +86,13 @@
     @apply border-border outline-ring/50;
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
     @apply bg-background text-foreground font-body antialiased;
+    overflow-x: hidden;
     background-image:
       radial-gradient(60rem 60rem at 8% -12%, hsl(var(--primary) / 0.12), transparent 62%),
       radial-gradient(52rem 52rem at 102% -6%, hsl(var(--accent) / 0.14), transparent 60%);
@@ -142,5 +147,107 @@
 
   .hairline {
     border-color: hsl(0 0% 100% / 0.08);
+  }
+
+  /* Blog article body — no typography plugin, so the basics live here */
+  .article-body {
+    color: hsl(var(--foreground) / 0.85);
+    font-size: 15px;
+    line-height: 1.75;
+    overflow-wrap: break-word;
+  }
+
+  .article-body > * + * {
+    margin-top: 0.9rem;
+  }
+
+  .article-body h2 {
+    margin-top: 1.9rem;
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: hsl(var(--foreground));
+  }
+
+  .article-body h3 {
+    margin-top: 1.5rem;
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: hsl(var(--foreground));
+  }
+
+  .article-body a {
+    color: hsl(var(--primary));
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .article-body strong {
+    color: hsl(var(--foreground));
+    font-weight: 600;
+  }
+
+  .article-body ul,
+  .article-body ol {
+    padding-left: 1.3rem;
+  }
+
+  .article-body ul {
+    list-style: disc;
+  }
+
+  .article-body ol {
+    list-style: decimal;
+  }
+
+  .article-body li + li {
+    margin-top: 0.35rem;
+  }
+
+  .article-body img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+  }
+
+  .article-body blockquote {
+    border-left: 2px solid hsl(var(--primary) / 0.5);
+    padding-left: 1rem;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .article-body code {
+    background: hsl(0 0% 100% / 0.07);
+    border-radius: 0.35rem;
+    padding: 0.1rem 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+
+  .article-body pre {
+    overflow-x: auto;
+    border-radius: var(--radius);
+    background: hsl(0 0% 100% / 0.05);
+    padding: 1rem;
+  }
+
+  .article-body pre code {
+    background: transparent;
+    padding: 0;
+    white-space: pre;
+  }
+
+  @media (min-width: 640px) {
+    .article-body {
+      font-size: 16px;
+    }
+    .article-body h2 {
+      font-size: 1.5rem;
+    }
+    .article-body h3 {
+      font-size: 1.15rem;
+    }
   }
 }

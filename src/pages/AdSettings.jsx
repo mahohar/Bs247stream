@@ -53,7 +53,7 @@ export default function AdSettings() {
   return (
     <AdminGate>
       <div className="min-h-screen bg-slate-950 text-slate-100">
-        <div className="fixed inset-0 pointer-events-none">
+        <div className="pointer-events-none fixed inset-0 overflow-hidden">
           <div className="absolute -top-40 -left-40 h-[30rem] w-[30rem] rounded-full bg-sky-500/10 blur-[120px]" />
           <div className="absolute top-1/2 -right-40 h-[26rem] w-[26rem] rounded-full bg-indigo-600/10 blur-[120px]" />
         </div>

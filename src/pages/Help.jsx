@@ -76,7 +76,7 @@ export default function Help() {
           <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
             Help center
           </span>
-          <h1 className="mt-5 max-w-2xl text-[2.1rem] font-semibold leading-[1.08] tracking-tight sm:text-5xl">
+          <h1 className="mt-5 max-w-2xl text-[1.85rem] font-semibold leading-[1.12] tracking-tight sm:text-5xl sm:leading-[1.05]">
             Three steps from <span className="neon-gradient-text">search to screen</span>.
           </h1>
           <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
