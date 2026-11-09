@@ -16,11 +16,21 @@ const SORTS = [
   { id: "primary_release_date.desc", label: "Newest" },
 ];
 
+const LANGS = [
+  { id: "", label: "All" },
+  { id: "hi", label: "Hindi" },
+  { id: "en", label: "English" },
+  { id: "ta", label: "Tamil" },
+  { id: "te", label: "Telugu" },
+  { id: "ml", label: "Malayalam" },
+];
+
 export default function PlexBrowse({ kind = "movie" }) {
   const label = LABELS[kind] || "Movies";
   const [text, setText] = useState("");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState(SORTS[0].id);
+  const [lang, setLang] = useState("");
   const [items, setItems] = useState([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
@@ -45,7 +55,7 @@ export default function PlexBrowse({ kind = "movie" }) {
             page: nextPage,
             sort,
             genre: kind === "anime" ? "Animation" : "",
-            language: kind === "anime" ? "ja" : "",
+            language: kind === "anime" ? "ja" : lang,
           });
           const cards = toCards(data.results);
           setItems((prev) => (reset ? cards : [...prev, ...cards.filter((c) => !prev.some((p) => p.id === c.id && p.type === c.type))]));
@@ -58,7 +68,7 @@ export default function PlexBrowse({ kind = "movie" }) {
       setLoading(false);
       setLoadingMore(false);
     },
-    [kind, query, sort, label]
+    [kind, query, sort, lang, label]
   );
 
   useEffect(() => {
@@ -84,7 +94,9 @@ export default function PlexBrowse({ kind = "movie" }) {
         />
 
         <h1 className="text-lg font-semibold tracking-tight sm:text-2xl">
-          {query ? `Results for “${query}”` : `All ${label}`}
+          {query
+            ? `Results for “${query}”`
+            : `${lang ? `${LANGS.find((l) => l.id === lang)?.label || ""} ` : ""}${label}`}
         </h1>
         <p className="mb-4 text-[11px] text-muted-foreground sm:text-xs">
           Every title plays in the built-in player and has its own download page.
@@ -100,18 +112,38 @@ export default function PlexBrowse({ kind = "movie" }) {
         />
 
         {!query && (
-          <div className="mb-5 flex flex-wrap gap-1.5">
-            {SORTS.map((s) => (
-              <button
-                key={s.id}
-                onClick={() => setSort(s.id)}
-                className={`select-none rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors ${
-                  sort === s.id ? "bg-primary/15 text-primary" : "bg-white/[0.04] text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {s.label}
-              </button>
-            ))}
+          <div className="mb-5 space-y-2">
+            <div className="flex flex-wrap gap-1.5">
+              {SORTS.map((s) => (
+                <button
+                  key={s.id}
+                  onClick={() => setSort(s.id)}
+                  className={`select-none rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors ${
+                    sort === s.id ? "bg-primary/15 text-primary" : "bg-white/[0.04] text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+
+            {kind !== "anime" && (
+              <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:px-0">
+                {LANGS.map((l) => (
+                  <button
+                    key={l.id || "all"}
+                    onClick={() => setLang(l.id)}
+                    className={`shrink-0 select-none rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-colors ${
+                      lang === l.id
+                        ? "border-primary/50 bg-primary/10 text-primary"
+                        : "border-white/10 text-muted-foreground hover:border-primary/30 hover:text-foreground"
+                    }`}
+                  >
+                    {l.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
 

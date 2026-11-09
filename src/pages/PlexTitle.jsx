@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Download, Loader2, Play, Star } from "lucide-react";
 import { getDetails } from "@/lib/tmdbClient";
@@ -9,10 +9,12 @@ import PlexRow from "@/components/plex/PlexRow";
 import WatchlistButton from "@/components/stream/WatchlistButton";
 import ShareButton from "@/components/ShareButton";
 import SiteFooter from "@/components/SiteFooter";
-import Seo from "@/components/Seo";
+import Seo, { SITE_ORIGIN } from "@/components/Seo";
+import JsonLd from "@/components/JsonLd";
 
 const backdrop = (path) => (path ? `https://image.tmdb.org/t/p/w1280${path}` : "");
 const poster = (path) => (path ? `https://image.tmdb.org/t/p/w500${path}` : "");
+const ogImage = (path) => (path ? `https://image.tmdb.org/t/p/w780${path}` : "");
 
 export default function PlexTitle() {
   const { type, id } = useParams();
@@ -34,6 +36,30 @@ export default function PlexTitle() {
     };
   }, [mediaType, id]);
 
+  // Google ke liye Movie / TVSeries structured data
+  const structuredData = useMemo(() => {
+    if (!data) return null;
+    const ld = {
+      "@context": "https://schema.org",
+      "@type": mediaType === "tv" ? "TVSeries" : "Movie",
+      name: data.title,
+      url: `${SITE_ORIGIN}/plex/${mediaType}/${data.id}`,
+      image: ogImage(data.poster_path) || undefined,
+      description: data.overview || undefined,
+      datePublished: data.release_date || undefined,
+      genre: data.genres?.length ? data.genres : undefined,
+    };
+    if (data.vote_average > 0 && data.vote_count > 0) {
+      ld.aggregateRating = {
+        "@type": "AggregateRating",
+        ratingValue: Number(data.vote_average).toFixed(1),
+        ratingCount: data.vote_count,
+        bestRating: 10,
+      };
+    }
+    return ld;
+  }, [data, mediaType]);
+
   return (
     <div className="min-h-screen text-foreground">
       <div className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6">
@@ -51,15 +77,17 @@ export default function PlexTitle() {
         ) : (
           <div className="space-y-8">
             <Seo
-              title={`${data.title}${data.release_date ? ` (${data.release_date.slice(0, 4)})` : ""} — Watch & Download on bs247`}
+              title={`${data.title}${data.release_date ? ` (${data.release_date.slice(0, 4)})` : ""} — Watch Online Free in HD`}
               description={
                 data.overview
-                  ? `${data.title} on bs247 — ${data.overview.slice(0, 150)}`
-                  : `Watch and download ${data.title} in HD on bs247.`
+                  ? `Watch ${data.title}${data.release_date ? ` (${data.release_date.slice(0, 4)})` : ""} online free in HD on bs247 — ${data.overview.slice(0, 140)}`
+                  : `Watch ${data.title} online free in HD on bs247, with download links in every quality.`
               }
+              image={ogImage(data.poster_path)}
               path={`/plex/${mediaType}/${data.id}`}
               type={mediaType === "tv" ? "video.tv_show" : "video.movie"}
             />
+            <JsonLd data={structuredData} />
             <section className="relative overflow-hidden rounded-3xl border border-white/10">
               <Image src={backdrop(data.backdrop_path)} alt={data.title} className="absolute inset-0 h-full w-full object-cover opacity-25" />
               <div className="absolute inset-0 bg-gradient-to-t from-background via-background/90 to-background/30" />

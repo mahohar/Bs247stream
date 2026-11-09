@@ -4,7 +4,7 @@ import PlexCard from "@/components/plex/PlexCard";
 export default function PlexGrid({ items = [], loading, loadingMore, error, onMore, hasMore, empty }) {
   if (loading) {
     return (
-      <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-2.5 min-[420px]:grid-cols-3 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6">
         {Array.from({ length: 12 }).map((_, i) => (
           <div key={i} className="aspect-[2/3] animate-pulse rounded-2xl border border-white/[0.06] bg-white/[0.03]" />
         ))}
@@ -30,7 +30,7 @@ export default function PlexGrid({ items = [], loading, loadingMore, error, onMo
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-2.5 min-[420px]:grid-cols-3 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6">
         {items.map((item, index) => (
           <PlexCard key={`${item.provider}-${item.id}-${index}`} item={item} />
         ))}

@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+# Private / ad-gated pages
+Disallow: /admin
+Disallow: /analytics
+Disallow: /ad-settings
+
+Sitemap: https://terastream.site/sitemap.xml

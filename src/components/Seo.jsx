@@ -26,6 +26,7 @@ function setMeta(key, content, attr = "name") {
 export default function Seo({
   title,
   description = DEFAULT_DESCRIPTION,
+  image = SITE_IMAGE,
   path = "/",
   type = "website",
   noindex = false,
@@ -45,11 +46,11 @@ export default function Seo({
     setMeta("og:url", url, "property");
     setMeta("og:type", type, "property");
     setMeta("og:site_name", SITE_NAME, "property");
-    setMeta("og:image", SITE_IMAGE, "property");
+    setMeta("og:image", image, "property");
     setMeta("twitter:card", "summary_large_image");
     setMeta("twitter:title", fullTitle);
     setMeta("twitter:description", description);
-    setMeta("twitter:image", SITE_IMAGE);
+    setMeta("twitter:image", image);
 
     let link = document.head.querySelector('link[rel="canonical"]');
     if (!link) {
@@ -58,7 +59,7 @@ export default function Seo({
       document.head.appendChild(link);
     }
     link.setAttribute("href", url);
-  }, [fullTitle, description, url, type, noindex]);
+  }, [fullTitle, description, url, image, type, noindex]);
 
   return null;
 }
