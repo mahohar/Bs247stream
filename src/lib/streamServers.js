@@ -6,6 +6,11 @@ export const SERVER_CATEGORIES = ["Premium", "Multi", "Embed", "Direct", "Backup
 
 export const SERVERS = [
   // Premium (clean players)
+  // Full site (not a bare embed) — it may refuse to load inside an iframe,
+  // so the player shows an "Open in new tab" link for it.
+  { n: "StreamEx", tag: "Multi-Server", cat: "Premium", ads: 2, recommended: true, external: true,
+    m: "https://www.streamex.hn/watch/movie/{ID}",
+    tv: "https://www.streamex.hn/watch/tv/{ID}?s={S}&e={E}" },
   { n: "ZenithStream", tag: "Ad-Free", cat: "Premium", ads: 1, recommended: true,
     m: "https://vidfast.pro/movie/{ID}?autoPlay=true",
     tv: "https://vidfast.pro/tv/{ID}/{S}/{E}?autoPlay=true" },
