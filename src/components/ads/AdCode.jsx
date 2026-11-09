@@ -18,7 +18,7 @@ export default function AdCode({ code, height = 100 }) {
     <iframe
       ref={ref}
       title="Advertisement"
-      sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+      sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
       scrolling="no"
       className="w-full border-0 block"
       style={{ height: `${Math.max(50, Number(height) || 100)}px` }}

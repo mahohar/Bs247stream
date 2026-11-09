@@ -209,6 +209,10 @@
     "forward_lock_until": {
       "type": "string",
       "title": "Forward Lock Until (batch in progress)"
+    },
+    "forward_pump_key": {
+      "type": "string",
+      "title": "Forward Pump Key (scheduler-only)"
     }
   },
   "required": [

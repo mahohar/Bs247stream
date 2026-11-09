@@ -90,10 +90,12 @@ export default async function(req) {
   if (!s) return Response.json({ error: 'not_configured' }, { status: 400 });
 
   // Target badalna / rokna / status sirf admin kar sakta hai.
-  // 'tick'/'auto' ko scheduled "Forward Pump" workflow bina user session ke call karta hai —
-  // wo sirf admin ke start kiye hue run ko aage badhata hai aur target badal nahi sakta.
-  const isPumpTick = action === 'tick' || action === 'auto';
-  if (!isPumpTick) {
+  // 'tick'/'auto' scheduled "Forward Pump" workflow bina user session ke call karta hai, isliye
+  // server-side pump key (settings me, sirf admin read kar sakta hai) ya admin session zaroori hai.
+  // Anonymous caller kabhi pump nahi chala sakta.
+  const expectedKey = String(s.forward_pump_key || '');
+  const keyOk = Boolean(expectedKey) && String(body.key || '') === expectedKey;
+  if (!keyOk) {
     const user = await base44.auth.me().catch(() => null);
     if (!user || user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
   }
