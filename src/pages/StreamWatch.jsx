@@ -201,16 +201,6 @@ export default function StreamWatch() {
             or shows too many ads, pick another server or category below. Players are third-party — this
             app does not host any video.
           </p>
-          {server?.external && (
-            <a
-              href={src}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="shrink-0 self-start rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 text-[11px] font-semibold text-sky-200 hover:bg-sky-500/20"
-            >
-              Open on {server.n} ↗
-            </a>
-          )}
         </div>
 
         <div className="mt-6 space-y-6">
