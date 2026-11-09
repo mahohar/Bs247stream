@@ -113,15 +113,19 @@ export default async function (req) {
       const label = String(body.label || 'Plex title').slice(0, 140);
       if (!target) return Response.json({ error: 'target_required' }, { status: 400 });
 
-      const owner = user?.id || String(body.owner || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) || 'web';
+      // Owner sirf server se — body se kabhi nahi. Guest ke liye per-call random id,
+      // taaki kisi doosre user ka unlock token match na ho.
+      const owner = user?.id || `anon_${makeToken()}`;
 
-      // Is user ne ye title pehle unlock kiya hai to dobara timer nahi
-      const done = await base44.asServiceRole.entities.UnlockRequest.filter(
-        { movie_id: target, telegram_user_id: owner, unlocked: true },
-        { limit: 1 }
-      );
-      if (done.items[0]) {
-        return Response.json({ token: done.items[0].token, already: true, credits: 0 });
+      // Signed-in user ne ye title pehle unlock kiya hai to dobara timer nahi
+      if (user) {
+        const done = await base44.asServiceRole.entities.UnlockRequest.filter(
+          { movie_id: target, telegram_user_id: owner, unlocked: true },
+          { limit: 1 }
+        );
+        if (done.items[0]) {
+          return Response.json({ token: done.items[0].token, already: true, credits: 0 });
+        }
       }
 
       let credits = 0;
