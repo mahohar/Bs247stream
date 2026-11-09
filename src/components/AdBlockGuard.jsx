@@ -27,18 +27,37 @@ export default function AdBlockGuard() {
     return () => { alive = false; };
   }, [skip]);
 
-  // Blocked hone par har 3 second me apne aap re-check — ad blocker band karte hi page khul jata hai
+  // Blocked hone par apne aap re-check (timer + tab wapas focus) —
+  // blocker band karte hi popup khud hat jata hai
   useEffect(() => {
     if (!blocked) return;
     let alive = true;
-    const id = setInterval(() => {
-      confirmAdBlock().then((on) => {
-        if (!alive || on) return;
-        markOk();
-        setBlocked(false);
-      });
-    }, 4000);
-    return () => { alive = false; clearInterval(id); };
+    let busy = false;
+
+    const check = () => {
+      if (busy) return;
+      busy = true;
+      confirmAdBlock()
+        .then((on) => {
+          busy = false;
+          if (!alive || on) return;
+          markOk();
+          setBlocked(false);
+        })
+        .catch(() => { busy = false; });
+    };
+
+    const id = setInterval(check, 4000);
+    const onVisible = () => { if (document.visibilityState === "visible") check(); };
+    window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", onVisible);
+
+    return () => {
+      alive = false;
+      clearInterval(id);
+      window.removeEventListener("focus", check);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [blocked]);
 
   const recheck = async () => {
