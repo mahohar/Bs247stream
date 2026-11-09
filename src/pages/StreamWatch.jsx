@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { getProgress, saveProgress } from "@/lib/watchStore";
 import StreamPlayer from "@/components/stream/StreamPlayer";
 import ServerPicker from "@/components/stream/ServerPicker";
+import HubStreamServers from "@/components/stream/HubStreamServers";
 import EpisodePicker from "@/components/stream/EpisodePicker";
 import WatchlistButton from "@/components/stream/WatchlistButton";
 import MediaRow from "@/components/stream/MediaRow";
@@ -28,6 +29,7 @@ export default function StreamWatch() {
   const [reloadKey, setReloadKey] = useState(0);
   const [failed, setFailed] = useState([]);
   const [saved, setSaved] = useState(null);
+  const [hub, setHub] = useState(null);
 
   const isTv = type === "tv";
   const mediaType = isTv ? "tv" : "movie";
@@ -39,6 +41,11 @@ export default function StreamWatch() {
       .then(setDetails)
       .catch((e) => setError(e.code === "not_configured" ? "TMDB key is not configured." : e.message));
   }, [type, id, isTv]);
+
+  // Title ya episode badla to HubStream server reset
+  useEffect(() => {
+    setHub(null);
+  }, [type, id, season, episode]);
 
   useEffect(() => {
     if (!isTv || !id) return;
@@ -72,7 +79,8 @@ export default function StreamWatch() {
 
   const list = ALL_SERVERS;
   const server = list[active] || list[0];
-  const src = buildServerUrl(server, isTv ? "tv" : "movie", id, season, episode);
+  const src = hub ? hub.play : buildServerUrl(server, isTv ? "tv" : "movie", id, season, episode);
+  const playingName = hub ? `HubStream · ${hub.quality}` : server?.n;
   const failedKey = String(active);
 
   const nextIndex = useMemo(() => {
@@ -84,6 +92,11 @@ export default function StreamWatch() {
   }, [list, active, failed]);
 
   const switchToNext = () => {
+    if (hub) {
+      setHub(null);
+      setReloadKey((k) => k + 1);
+      return;
+    }
     setFailed((prev) => (prev.includes(failedKey) ? prev : [...prev, failedKey]));
     if (nextIndex === null) {
       // Sab fail ho gaye — list dobara try karo
@@ -192,14 +205,32 @@ export default function StreamWatch() {
         <div className="mt-3 flex items-start gap-2 text-[11px] text-slate-500 border border-slate-800 rounded-xl px-3.5 py-3">
           <Info className="w-3.5 h-3.5 mt-0.5 shrink-0 text-sky-400" />
           <p>
-            Currently playing on <b className="text-slate-300">{server?.n}</b>. If a server does not load
+            Currently playing on <b className="text-slate-300">{playingName}</b>. If a server does not load
             or shows too many ads, pick another server below. Players are third-party — this
             app does not host any video.
           </p>
         </div>
 
         <div className="mt-6 space-y-6">
-          <ServerPicker active={active} onActive={setActive} />
+          <HubStreamServers
+            type={isTv ? "tv" : "movie"}
+            id={id}
+            season={season}
+            episode={episode}
+            activeId={hub?.id}
+            onPlay={(s) => {
+              setHub(s);
+              setReloadKey((k) => k + 1);
+            }}
+          />
+
+          <ServerPicker
+            active={active}
+            onActive={(i) => {
+              setHub(null);
+              setActive(i);
+            }}
+          />
 
           {isTv && (
             <EpisodePicker

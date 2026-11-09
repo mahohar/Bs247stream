@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Search, Loader2, Sparkles, Send, ChevronLeft, ChevronRight, Info, FolderOpen } from "lucide-react";
 import FileCard from "@/components/files/FileCard";
+import DownloadMatches from "@/components/files/DownloadMatches";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
 
@@ -170,6 +171,8 @@ export default function Files() {
               <Info className="w-4 h-4 mt-0.5 shrink-0" /> {error}
             </div>
           )}
+
+          <DownloadMatches query={query} />
 
           {loading ? (
             <div className="space-y-2.5">
