@@ -136,7 +136,7 @@ export default function Tv() {
         </header>
 
         <div ref={playerAnchor} className="mt-5 scroll-mt-24">
-          {selected && <TvPlayer channel={selected} onClose={() => setSelected(null)} />}
+          {selected && <TvPlayer key={selected.url} channel={selected} onClose={() => setSelected(null)} />}
         </div>
 
         <div className="mt-5 space-y-3">
@@ -257,9 +257,9 @@ export default function Tv() {
         )}
 
         <p className="mt-8 text-[11px] leading-relaxed text-muted-foreground">
-          Channels come from the public iptv-org index. We do not host any stream — every channel plays
-          from the broadcaster's own public link. If a channel does not open in the browser, copy its
-          stream link and play it in VLC.
+          Channels are listed by the public iptv-org index; listings do not guarantee availability or provider authorization.
+          The web player supports HLS and MPEG-TS/FLV. Missing links, provider restrictions, and codecs unsupported by your
+          browser can still prevent playback, and require a valid, authorized source.
         </p>
       </div>
       <SiteFooter />

@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { isAllowedStreamUrl, verifyStreamUrl, baseFromRequest, rewritePlaylist } from '../../shared/tvproxy.ts';
+import { describeStream } from './inspect.ts';
 
 // Live TV stream proxy — HLS playlist aur segments ko https + CORS ke saath serve karta hai,
 // isliye browser me channels chalte hain (VLC ki zarurat nahi). Signed URLs only.
@@ -15,9 +16,13 @@ export default async function (req) {
   try {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
 
+    if (!['GET', 'HEAD', 'POST'].includes(req.method)) return Response.json({ error: 'method_not_allowed' }, { status: 405, headers: cors });
+    const inspection = req.method === 'POST';
+    const body = inspection ? await req.json().catch(() => ({})) : {};
+    if (inspection && body.action !== 'inspect') return Response.json({ error: 'invalid_action' }, { status: 400, headers: cors });
     const url = new URL(req.url);
-    const target = String(url.searchParams.get('u') || '').trim();
-    const sig = String(url.searchParams.get('s') || '').trim();
+    const target = String(inspection ? body.u || '' : url.searchParams.get('u') || '').trim();
+    const sig = String(inspection ? body.s || '' : url.searchParams.get('s') || '').trim();
     if (!target) return Response.json({ error: 'missing_url' }, { status: 400, headers: cors });
     if (!isAllowedStreamUrl(target)) return Response.json({ error: 'blocked_url' }, { status: 400, headers: cors });
 
@@ -31,11 +36,12 @@ export default async function (req) {
     const range = req.headers.get('range');
     if (range) headers.set('Range', range);
 
-    const upstream = await fetch(target, { headers, redirect: 'follow', signal: AbortSignal.timeout(25000) });
+    const upstream = await fetch(target, { headers, redirect: 'follow', signal: AbortSignal.timeout(inspection ? 8000 : 240000) });
+    if (inspection) return Response.json(await describeStream(upstream, target), { headers: { ...cors, 'Cache-Control': 'no-store' } });
     if (!upstream.ok && upstream.status !== 206 && upstream.status !== 416) {
       await upstream.body?.cancel();
       return Response.json(
-        { error: `upstream_${upstream.status}`, message: 'The channel host refused the stream.' },
+        { error: `upstream_${upstream.status}`, upstreamStatus: upstream.status, message: `The channel host returned HTTP ${upstream.status}.` },
         { status: 502, headers: cors }
       );
     }
