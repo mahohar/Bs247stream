@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Gift, Copy, Check, Share2, Ticket, Users, ArrowRight, Loader2 } from "lucide-react";
+import { Gift, Check, Ticket, Users, ArrowRight, Loader2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import { maskedShareUrl, plainShareUrl } from "@/lib/shareLink";
 import AppDownloadCard from "@/components/referral/AppDownloadCard";
 import JoinCodeCard from "@/components/referral/JoinCodeCard";
 import SiteFooter from "@/components/SiteFooter";
@@ -10,7 +9,6 @@ import DeleteAccountCard from "@/components/account/DeleteAccountCard";
 
 export default function ReferralDashboard() {
   const [state, setState] = useState(null);
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -23,17 +21,6 @@ export default function ReferralDashboard() {
     };
   }, []);
 
-  const [masked, setMasked] = useState("");
-
-  useEffect(() => {
-    if (!state?.code) return;
-    let alive = true;
-    maskedShareUrl(`/stream?ref=${state.code}`).then((u) => alive && setMasked(u));
-    return () => {
-      alive = false;
-    };
-  }, [state?.code]);
-
   const refresh = () => {
     base44.functions
       .invoke("referral", { action: "me" })
@@ -41,26 +28,7 @@ export default function ReferralDashboard() {
       .catch(() => {});
   };
 
-  const link = state?.code ? masked || plainShareUrl(`/stream?ref=${state.code}`) : "";
   const amount = state?.reward_amount || 1;
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(link);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch (e) {}
-  };
-
-  const share = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: "bs247", text: "Join and unlock files free", url: link });
-        return;
-      } catch (e) {}
-    }
-    copy();
-  };
 
   return (
     <div className="min-h-screen text-foreground">
@@ -83,8 +51,8 @@ export default function ReferralDashboard() {
             Invite a friend, earn <span className="neon-gradient-text">{amount} free unlock{amount > 1 ? "s" : ""}</span>.
           </h1>
           <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
-            Share your link. When your friend completes their first unlock, your credits land here
-            automatically.
+            Apna referral code share karo. Jab dost apna pehla unlock complete karega, aapke credits yahan
+            aa jayenge.
           </p>
         </section>
 
@@ -103,29 +71,9 @@ export default function ReferralDashboard() {
         ) : (
           <>
             <section className="neon-panel p-5 sm:p-7">
-              <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Your referral link</p>
-              <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-                <div className="min-w-0 flex-1 truncate rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-3 text-sm text-foreground/80">
-                  {link}
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    onClick={copy}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-primary to-accent px-4 py-3 text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.02] sm:flex-none"
-                  >
-                    {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                    {copied ? "Copied" : "Copy"}
-                  </button>
-                  <button
-                    onClick={share}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm font-semibold text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary"
-                  >
-                    <Share2 className="h-4 w-4" /> Share
-                  </button>
-                </div>
-              </div>
+              <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Your rewards</p>
 
-              <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 {[
                   { label: "Invited", value: state.invited || 0, icon: Users },
                   { label: "Completed", value: state.completed || 0, icon: Check },
