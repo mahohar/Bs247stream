@@ -35,8 +35,8 @@ export async function verifyStreamUrl(url, sig, key) {
 
 export function baseFromRequest(req) {
   try {
-    const url = new URL(req.url);
-    return `${url.protocol}//${url.host}`;
+    const url = new URL(req.headers.get('X-Base44-App-Url') || req.url);
+    return url.origin;
   } catch {
     return 'https://telefilter.base44.app';
   }

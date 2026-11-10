@@ -27,8 +27,9 @@ export default function ChannelCard({ channel, active, onSelect }) {
       <span className="min-w-0">
         <span className="block truncate text-[13px] font-semibold leading-tight">{channel.name}</span>
         <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
-          {channel.group || "Live TV"}
+          {(channel.group || "Live TV").split(";").join(" · ")}
         </span>
+        {channel.checkedAt && <span className="mt-1 block text-[10px] text-primary">Media response checked</span>}
       </span>
     </button>
   );

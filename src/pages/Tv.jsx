@@ -5,38 +5,12 @@ import Seo from "@/components/Seo";
 import SiteFooter from "@/components/SiteFooter";
 import TvPlayer from "@/components/tv/TvPlayer";
 import ChannelCard from "@/components/tv/ChannelCard";
-
-const SOURCES = [
-  { key: "in", label: "India" },
-  { key: "world", label: "Worldwide" },
-  { key: "us", label: "USA" },
-  { key: "gb", label: "UK" },
-  { key: "pk", label: "Pakistan" },
-  { key: "bd", label: "Bangladesh" },
-  { key: "np", label: "Nepal" },
-  { key: "ae", label: "UAE" },
-  { key: "sa", label: "Saudi" },
-  { key: "qa", label: "Qatar" },
-  { key: "ca", label: "Canada" },
-  { key: "au", label: "Australia" },
-  { key: "id", label: "Indonesia" },
-  { key: "my", label: "Malaysia" },
-  { key: "ph", label: "Philippines" },
-  { key: "tr", label: "Turkey" },
-  { key: "de", label: "Germany" },
-  { key: "fr", label: "France" },
-  { key: "it", label: "Italy" },
-  { key: "es", label: "Spain" },
-  { key: "br", label: "Brazil" },
-  { key: "ru", label: "Russia" },
-  { key: "ng", label: "Nigeria" },
-  { key: "za", label: "South Africa" },
-];
+import TvSourcePicker from "@/components/tv/TvSourcePicker";
 
 const PAGE_SIZE = 60;
 
 export default function Tv() {
-  const [source, setSource] = useState("in");
+  const [source, setSource] = useState("recommended");
   const [group, setGroup] = useState("");
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
@@ -130,7 +104,7 @@ export default function Tv() {
           </h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
             {data?.sourceTotal
-              ? `${data.sourceTotal} channels in this list. Tap any channel to play, or copy the playlist for VLC.`
+              ? `${data.sourceTotal} channels from ${data.sourceLabel || "public sources"}. Choose a category and tap a channel to play.`
               : "News, movies, music, sports, kids and more — tap a channel to start watching."}
           </p>
         </header>
@@ -150,25 +124,7 @@ export default function Tv() {
             />
           </div>
 
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-            {SOURCES.map((s) => (
-              <button
-                key={s.key}
-                type="button"
-                onClick={() => {
-                  setSource(s.key);
-                  setGroup("");
-                }}
-                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                  source === s.key
-                    ? "bg-gradient-to-r from-primary to-accent text-primary-foreground"
-                    : "border border-white/10 bg-white/[0.03] text-foreground/75 hover:border-primary/35 hover:text-primary"
-                }`}
-              >
-                {s.label}
-              </button>
-            ))}
-          </div>
+          <TvSourcePicker source={source} onChange={(key) => { setSource(key); setGroup(""); }} />
 
           {!!data?.groups?.length && (
             <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
@@ -198,10 +154,18 @@ export default function Tv() {
             </div>
           )}
 
+          {source === "recommended" && (
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Kids, family, learning, movies, sports, news, music, cooking and devotional picks. Only sources whose playlist and media responded to our server are shown; checks refresh every five minutes and do not guarantee playback in every location.
+            </p>
+          )}
+          {!!data?.sourceWarnings?.length && !loading && <p role="status" className="text-xs text-muted-foreground">{data.sourceWarnings.join(" ")}</p>}
+
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={copyPlaylist}
+              disabled={loading || !data?.playlistUrl}
               className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-2 text-[11px] font-semibold text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary"
             >
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
@@ -226,7 +190,7 @@ export default function Tv() {
           </p>
         ) : channels.length === 0 ? (
           <p className="mt-10 rounded-2xl border border-dashed border-white/10 bg-white/[0.02] py-12 text-center text-sm text-muted-foreground">
-            No channels matched. Try a different search or country.
+            No available channels matched. Try another category, source or country.
           </p>
         ) : (
           <>
@@ -257,9 +221,9 @@ export default function Tv() {
         )}
 
         <p className="mt-8 text-[11px] leading-relaxed text-muted-foreground">
-          Channels are listed by the public iptv-org index; listings do not guarantee availability or provider authorization.
-          The web player supports HLS and MPEG-TS/FLV. Missing links, provider restrictions, and codecs unsupported by your
-          browser can still prevent playback, and require a valid, authorized source.
+          Sources: free broadcaster/FAST channel picks, Free-TV/IPTV and iptv-org. Explicit adult listings are excluded;
+          use the Kids category for children's channels, as other categories can contain mature programming.
+          Public listings are not proof of redistribution rights. Regional restrictions and browser compatibility still apply.
         </p>
       </div>
       <SiteFooter />
