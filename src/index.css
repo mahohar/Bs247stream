@@ -48,6 +48,16 @@
     /* depth tokens */
     --shade-dark: 228 45% 5%;
     --shade-light: 220 22% 34%;
+
+    /* status bar / notch ke neeche jagah (desktop par 0) */
+    --safe-top: env(safe-area-inset-top, 0px);
+  }
+
+  /* Mobile: Android WebView env() 0 deta hai, isliye minimum gap rakha hai */
+  @media (max-width: 639px) {
+    :root {
+      --safe-top: max(env(safe-area-inset-top, 0px), 24px);
+    }
   }
 
   .dark {

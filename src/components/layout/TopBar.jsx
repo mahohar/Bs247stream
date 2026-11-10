@@ -3,14 +3,15 @@ import { Menu, Search, Heart, User, Send } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import BrandMark from "@/components/layout/BrandMark";
 
-export default function TopBar({ onMenu, botUsername }) {
+export default function TopBar({ onMenu, botUsername, visible = true }) {
   const { user } = useAuth();
   const botHref = botUsername ? `https://t.me/${botUsername}` : "/#bot";
 
   return (
     <header
-      className="fixed inset-x-0 top-0 z-[100] border-b border-white/[0.06] bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl"
-      style={{ paddingTop: "env(safe-area-inset-top)" }}
+      className={`fixed inset-x-0 top-0 z-[100] border-b border-white/[0.06] bg-background/95 pt-[var(--safe-top)] shadow-[0_10px_30px_-18px_rgba(0,0,0,0.9)] backdrop-blur-xl transition-transform duration-300 ease-out ${
+        visible ? "translate-y-0" : "-translate-y-full"
+      } sm:translate-y-0`}
     >
       <div className="mx-auto flex h-14 w-full max-w-6xl select-none items-center gap-2 px-3 sm:h-16 sm:gap-3 sm:px-6">
         <button

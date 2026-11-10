@@ -37,7 +37,7 @@ export default function SideMenu({ open, onClose, botUsername }) {
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-4">
+        <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] px-4 pb-4 pt-[calc(var(--safe-top)+1rem)]">
           <BrandMark onClick={onClose} />
           <button
             type="button"

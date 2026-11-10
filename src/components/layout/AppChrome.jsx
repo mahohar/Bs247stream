@@ -8,6 +8,8 @@ import { rememberTabPath } from "@/lib/tabStack";
 
 export default function AppChrome() {
   const [open, setOpen] = useState(false);
+  // Mobile par header chhupa rehta hai; footer ke Menu button se slide hota hai
+  const [headerOpen, setHeaderOpen] = useState(false);
   const [botUsername, setBotUsername] = useState("");
   const { pathname } = useLocation();
   const authRoute = ["/login", "/register", "/forgot-password", "/reset-password", "/mfa"].some((p) =>
@@ -17,6 +19,7 @@ export default function AppChrome() {
   // Har deep page yaad rakho taaki tab swap karne par wahi khule
   useEffect(() => {
     rememberTabPath(pathname);
+    setHeaderOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -30,9 +33,9 @@ export default function AppChrome() {
 
   return (
     <>
-      <TopBar onMenu={() => setOpen(true)} botUsername={botUsername} />
+      <TopBar visible={headerOpen} onMenu={() => setOpen(true)} botUsername={botUsername} />
       <SideMenu open={open} onClose={() => setOpen(false)} botUsername={botUsername} />
-      <MobileTabBar onMenu={() => setOpen(true)} />
+      <MobileTabBar onMenu={() => setHeaderOpen((v) => !v)} />
     </>
   );
 }
