@@ -1,83 +1,116 @@
 import { useState } from "react";
-import { Download, Copy, Check, Share2 } from "lucide-react";
-import { maskedShareUrl } from "@/lib/shareLink";
+import { Download, Copy, Check, Share2, Smartphone, Sparkles } from "lucide-react";
 
-// Android app download + apna referral code copy/share karne ka card
+// Share message: sirf APK download link + referral code (site ka short link nahi)
+function buildMessage(appUrl, code) {
+  return [
+    "🎬 bs247 app download karo aur free unlock pao",
+    appUrl ? `📥 Download: ${appUrl}` : "",
+    code ? `🎟️ Mera referral code: ${code}` : "",
+    code ? "App khologe to code daal dena — unlock free ho jayega." : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
 export default function AppDownloadCard({ appUrl = "", code = "" }) {
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState("");
 
-  const flash = () => {
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
+  const flash = (key) => {
+    setCopied(key);
+    window.setTimeout(() => setCopied(""), 1800);
   };
 
-  const copy = async () => {
+  const copyText = async (value, key) => {
     try {
-      await navigator.clipboard.writeText(code);
-      flash();
+      await navigator.clipboard.writeText(value);
+      flash(key);
     } catch (e) {}
   };
 
   const share = async () => {
-    const link = await maskedShareUrl(`/stream?ref=${code}`);
-    const text = `Mera referral code: ${code}. App download karo, code daalo aur free unlock pao.`;
+    const message = buildMessage(appUrl, code);
     if (navigator.share) {
       try {
-        await navigator.share({ title: "bs247", text, url: link });
+        await navigator.share({ title: "bs247 app", text: message });
         return;
       } catch (e) {
         if (e?.name === "AbortError") return;
       }
     }
-    try {
-      await navigator.clipboard.writeText(`${text} ${link}`);
-      flash();
-    } catch (e) {}
+    copyText(message, "msg");
   };
 
   return (
-    <section className="neon-panel p-5">
-      <p className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-        <Download className="h-3 w-3 text-primary" /> Android app
-      </p>
-
-      {appUrl ? (
-        <a
-          href={appUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-4 py-3 text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.02]"
-        >
-          <Download className="h-4 w-4" /> App download karo
-        </a>
-      ) : (
-        <p className="mt-3 rounded-xl border border-dashed border-white/15 bg-white/[0.02] px-3.5 py-3 text-center text-[11px] leading-relaxed text-muted-foreground">
-          Install link abhi set nahi hua. Neeche se code share karo, dost web app se bhi join kar sakte hain.
+    <section className="neon-panel overflow-hidden">
+      <div className="flex items-center justify-between gap-2 border-b border-white/[0.07] bg-white/[0.02] px-5 py-3">
+        <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground">
+          <Smartphone className="h-3.5 w-3.5 text-primary" /> Android app
         </p>
-      )}
+        <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-primary">
+          <Sparkles className="h-2.5 w-2.5" /> Free unlock
+        </span>
+      </div>
 
-      {code && (
-        <div className="mt-3 flex items-center gap-2">
-          <span className="min-w-0 flex-1 truncate rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 font-mono text-sm tracking-[0.12em] text-foreground">
-            {code}
-          </span>
-          <button
-            onClick={copy}
-            aria-label="Copy referral code"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-xs font-semibold text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary"
+      <div className="p-5">
+        {code && (
+          <div className="rounded-2xl border border-primary/25 bg-primary/[0.06] p-3.5 neu-inset">
+            <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Aapka referral code</p>
+            <div className="mt-1.5 flex items-center gap-2">
+              <span className="min-w-0 flex-1 truncate font-mono text-xl font-semibold tracking-[0.16em] text-primary">
+                {code}
+              </span>
+              <button
+                onClick={() => copyText(code, "code")}
+                aria-label="Copy referral code"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.05] px-3 py-2 text-[11px] font-semibold text-foreground/85 transition-colors hover:border-primary/40 hover:text-primary"
+              >
+                {copied === "code" ? <Check className="h-3.5 w-3.5 text-primary" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied === "code" ? "Copied" : "Copy"}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {appUrl ? (
+          <a
+            href={appUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-4 py-3 text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.02]"
           >
-            {copied ? <Check className="h-3.5 w-3.5 text-primary" /> : <Copy className="h-3.5 w-3.5" />}
-            {copied ? "Copied" : "Code"}
-          </button>
-          <button
-            onClick={share}
-            aria-label="Share referral code"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-xs font-semibold text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary"
-          >
-            <Share2 className="h-3.5 w-3.5" /> Share
-          </button>
-        </div>
-      )}
+            <Download className="h-4 w-4" /> App download karo
+          </a>
+        ) : (
+          <p className="mt-3 rounded-xl border border-dashed border-white/15 bg-white/[0.02] px-3.5 py-3 text-center text-[11px] leading-relaxed text-muted-foreground">
+            Install link admin panel se set hote hi yahan aa jayega.
+          </p>
+        )}
+
+        <button
+          onClick={share}
+          disabled={!code}
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm font-semibold text-foreground/85 transition-colors hover:border-primary/40 hover:text-primary disabled:opacity-50"
+        >
+          {copied === "msg" ? <Check className="h-4 w-4 text-primary" /> : <Share2 className="h-4 w-4" />}
+          {copied === "msg" ? "Message copied" : "Download link + code share karo"}
+        </button>
+
+        <ol className="mt-3.5 space-y-1.5 text-[11px] leading-relaxed text-muted-foreground">
+          <li className="flex gap-2">
+            <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-primary/15 text-[9px] font-bold text-primary">1</span>
+            Dost app download kare
+          </li>
+          <li className="flex gap-2">
+            <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-primary/15 text-[9px] font-bold text-primary">2</span>
+            App khole aur aapka code daale
+          </li>
+          <li className="flex gap-2">
+            <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-primary/15 text-[9px] font-bold text-primary">3</span>
+            Uske pehle unlock par aapko credit mil jayega
+          </li>
+        </ol>
+      </div>
     </section>
   );
 }
