@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Settings2, SlidersHorizontal, BarChart3, Megaphone, Upload, Send, Copy, TrendingUp, Database, FileText, Radio, FileJson, Link2, Server } from "lucide-react";
+import { Settings2, SlidersHorizontal, BarChart3, Megaphone, Upload, Send, Copy, TrendingUp, Database, FileText, Radio, FileJson, Link2, Server, ListVideo } from "lucide-react";
 import AdminSetup from "@/components/admin/AdminSetup";
 import AdminSettingsTab from "@/components/admin/AdminSettingsTab";
 import AdminStats from "@/components/admin/AdminStats";
@@ -16,6 +16,7 @@ import AdminBridge from "@/components/admin/AdminBridge";
 import AdminShortener from "@/components/admin/AdminShortener";
 import AdminTeraBoxApis from "@/components/admin/AdminTeraBoxApis";
 import AdminGate from "@/components/AdminGate";
+import AdminPlaylist from "@/components/admin/AdminPlaylist";
 
 const TABS = [
   { id: "setup", label: "Setup", icon: Settings2 },
@@ -26,6 +27,7 @@ const TABS = [
   { id: "bridge", label: "Bridge", icon: Radio },
   { id: "index", label: "Index Tools", icon: Database },
   { id: "importfiles", label: "Import Files", icon: FileText },
+  { id: "playlist", label: "Playlist", icon: ListVideo },
   { id: "chatexport", label: "Chat Export", icon: FileJson },
   { id: "apis", label: "TeraBox APIs", icon: Server },
   { id: "broadcast", label: "Broadcast", icon: Megaphone },
@@ -91,6 +93,7 @@ export default function Admin() {
         {tab === "bridge" && <AdminBridge />}
         {tab === "index" && <AdminIndexTools />}
         {tab === "importfiles" && <AdminImportFiles />}
+        {tab === "playlist" && <AdminPlaylist />}
         {tab === "chatexport" && <AdminChatExport />}
         {tab === "apis" && <AdminTeraBoxApis />}
         {tab === "broadcast" && <AdminBroadcast />}
