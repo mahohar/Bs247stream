@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { signStreamUrl, baseFromRequest } from '../../shared/tvproxy.ts';
 
 // Live TV channels — iptv-org ke GitHub Pages playlists se (public, free-to-air streams).
 // India playlist: countries/in.m3u · Worldwide: index.m3u · koi bhi country code.
@@ -99,7 +100,20 @@ export default async function (req) {
     if (group) list = list.filter((c) => (c.group || 'General').toLowerCase() === group);
     if (q) list = list.filter((c) => c.name.toLowerCase().includes(q) || (c.group || '').toLowerCase().includes(q));
 
-    const page = list.slice(offset, offset + limit).map(({ id, ...rest }) => ({ id: id || rest.url, ...rest }));
+    // Browser playback ke liye har channel ka signed proxy URL (CORS + https fix)
+    const base44 = createClientFromRequest(req);
+    const settingsPage = await base44.asServiceRole.entities.BotSettings.filter({ singleton: true }, { limit: 1 });
+    const s = settingsPage.items?.[0] || {};
+    const key = String(s.webhook_secret || s.import_key || 'tv-proxy-fallback-key').trim();
+    const proxyBase = baseFromRequest(req);
+
+    const channels = await Promise.all(
+      list.slice(offset, offset + limit).map(async ({ id, ...rest }) => ({
+        id: id || rest.url,
+        ...rest,
+        proxyUrl: `${proxyBase}/functions/tvProxy?u=${encodeURIComponent(rest.url)}&s=${await signStreamUrl(rest.url, key)}`,
+      }))
+    );
 
     return Response.json({
       source,
@@ -107,7 +121,7 @@ export default async function (req) {
       total: list.length,
       sourceTotal: data.list.length,
       groups: data.groups,
-      channels: page,
+      channels,
     }, { headers: { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' } });
   } catch (error) {
     return Response.json(
