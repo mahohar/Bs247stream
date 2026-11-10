@@ -96,6 +96,9 @@
     scroll-behavior: smooth;
     overscroll-behavior: none;
     overscroll-behavior-y: none;
+    /* double-tap zoom band, scroll normal (app jaisa feel) */
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {

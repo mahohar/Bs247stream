@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>bs247 — You are offline</title>
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 28px 20px;
+        background: #191c24;
+        color: #f3f5f7;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background-image:
+          radial-gradient(44rem 44rem at 100% -10%, rgba(62, 224, 207, 0.12), transparent 60%),
+          radial-gradient(40rem 40rem at -10% 6%, rgba(56, 200, 236, 0.09), transparent 58%);
+        background-attachment: fixed;
+      }
+      .card {
+        width: 100%;
+        max-width: 360px;
+        text-align: center;
+        background: #1f232c;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 20px;
+        padding: 30px 22px 26px;
+        box-shadow: 0 18px 48px -20px rgba(0, 0, 0, 0.8);
+      }
+      .logo {
+        width: 62px;
+        height: 62px;
+        margin: 0 auto 18px;
+        border-radius: 18px;
+        object-fit: cover;
+        display: block;
+        background: #2a2f3a;
+      }
+      h1 {
+        font-size: 19px;
+        line-height: 1.3;
+        margin: 0 0 10px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      p {
+        font-size: 13.5px;
+        line-height: 1.65;
+        color: #9fa5b2;
+        margin: 0;
+      }
+      .btn {
+        display: block;
+        width: 100%;
+        margin-top: 22px;
+        padding: 14px 18px;
+        border: 0;
+        border-radius: 14px;
+        background: #3ee0cf;
+        color: #0b1015;
+        font-size: 14px;
+        font-weight: 700;
+        font-family: inherit;
+        cursor: pointer;
+      }
+      .btn:active { opacity: 0.85; }
+      .hint {
+        margin-top: 14px;
+        font-size: 11.5px;
+        color: #757c8a;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <img
+        class="logo"
+        alt="bs247"
+        src="https://media.base44.com/images/public/6adcf6f9060335d3af83a6b6/f848ab550_generated_image.png"
+      />
+      <h1>You are offline</h1>
+      <p>bs247 needs an internet connection to load movies, series and files. Check your data or Wi-Fi and try again.</p>
+      <button class="btn" onclick="location.reload()">Try again</button>
+      <p class="hint" id="hint">Will reload automatically when you are back online.</p>
+    </main>
+    <script>
+      window.addEventListener("online", function () {
+        var hint = document.getElementById("hint");
+        if (hint) hint.textContent = "You are back online. Reloading…";
+        location.reload();
+      });
+    </script>
+  </body>
+</html>
