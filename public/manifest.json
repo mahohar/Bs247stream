@@ -12,19 +12,19 @@
   "categories": ["entertainment", "video"],
   "icons": [
     {
-      "src": "https://media.base44.com/images/public/6adcf6f9060335d3af83a6b6/d4ed26b12_logo.png",
+      "src": "https://media.base44.com/images/public/6adcf6f9060335d3af83a6b6/f848ab550_generated_image.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://media.base44.com/images/public/6adcf6f9060335d3af83a6b6/d4ed26b12_logo.png",
+      "src": "https://media.base44.com/images/public/6adcf6f9060335d3af83a6b6/f848ab550_generated_image.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://media.base44.com/images/public/6adcf6f9060335d3af83a6b6/d4ed26b12_logo.png",
+      "src": "https://media.base44.com/images/public/6adcf6f9060335d3af83a6b6/f848ab550_generated_image.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

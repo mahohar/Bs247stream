@@ -48,13 +48,13 @@ export default function ServerPicker({ active, onActive }) {
       <div>
         <h2 className="text-base font-semibold">Choose a server</h2>
         <p className="mt-0.5 text-[11px] text-slate-500">
-          Sabhi servers ek saath neeche dikhe hain — StreamEx wale alag, purane wale alag.
+          All servers are listed below — StreamEx ones first, the older ones after.
         </p>
       </div>
 
       <ServerGrid
         title="StreamEx servers"
-        hint="StreamEx ke apne"
+        hint="StreamEx network"
         list={STREAMEX_SERVERS}
         offset={0}
         active={active}
@@ -63,7 +63,7 @@ export default function ServerPicker({ active, onActive }) {
 
       <ServerGrid
         title="Other servers"
-        hint="Purane servers"
+        hint="Legacy network"
         list={LEGACY_SERVERS}
         offset={STREAMEX_SERVERS.length}
         active={active}

@@ -4,11 +4,11 @@ import { base44 } from "@/api/base44Client";
 import { normalizeRefCode } from "@/lib/referralCode";
 
 const ERRORS = {
-  invalid: "Ye code sahi nahi hai. Dobara check karo.",
-  self: "Apna hi referral code use nahi kar sakte.",
-  already: "Tumhara referral pehle se kisi dost ke saath juda hai.",
-  disabled: "Referral program abhi band hai.",
-  login_required: "Pehle login karo, phir code apply karo.",
+  invalid: "That code is not valid. Please check it and try again.",
+  self: "You cannot use your own referral code.",
+  already: "Your account is already linked to a friend's referral.",
+  disabled: "The referral program is paused right now.",
+  login_required: "Please log in first, then apply the code.",
 };
 
 // Signed-in user apna referral code yahan daal sakta hai (ek hi baar bind hota hai)
@@ -23,7 +23,7 @@ export default function JoinCodeCard({ status = "", enabled = true, onJoined }) 
     setError("");
     const value = normalizeRefCode(code);
     if (value.length < 4) {
-      setError("Code kam se kam 4 characters ka hota hai.");
+      setError("A referral code is at least 4 characters long.");
       return;
     }
     setBusy(true);
@@ -37,12 +37,12 @@ export default function JoinCodeCard({ status = "", enabled = true, onJoined }) 
         setDone(true);
         onJoined?.();
       } else if (res.data?.error) {
-        setError(ERRORS[res.data.error] || "Code apply nahi hua. Dobara try karo.");
+        setError(ERRORS[res.data.error] || "The code could not be applied. Please try again.");
       } else {
-        setError(ERRORS[result] || "Code apply nahi hua. Dobara try karo.");
+        setError(ERRORS[result] || "The code could not be applied. Please try again.");
       }
     } catch (err) {
-      setError(ERRORS[err?.response?.data?.error] || "Code apply nahi hua. Dobara try karo.");
+      setError(ERRORS[err?.response?.data?.error] || "The code could not be applied. Please try again.");
     }
     setBusy(false);
   };
@@ -55,14 +55,14 @@ export default function JoinCodeCard({ status = "", enabled = true, onJoined }) 
 
       {done ? (
         <p className="mt-3 rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-3.5 py-3 text-[11px] leading-relaxed text-emerald-200">
-          Tumhara referral jud gaya. Reward tumhare dost ko tumhare pehle successful unlock par milega.
+          Your referral is linked. Your friend's reward is released after your first successful unlock.
         </p>
       ) : !enabled ? (
-        <p className="mt-3 text-[11px] text-muted-foreground">Referral program abhi band hai.</p>
+        <p className="mt-3 text-[11px] text-muted-foreground">The referral program is paused right now.</p>
       ) : (
         <form onSubmit={submit} className="mt-3">
           <p className="text-[11px] leading-relaxed text-muted-foreground">
-            Dost se mila code yahan daalo — credit unke pehle unlock par release hota hai.
+            Enter the code a friend shared with you — their credit is released after your first unlock.
           </p>
           <div className="mt-2.5 flex gap-2">
             <input

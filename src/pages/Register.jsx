@@ -227,13 +227,13 @@ export default function Register() {
             autoComplete="off"
             spellCheck={false}
             maxLength={12}
-            placeholder="Dost ka code"
+            placeholder="Friend's code"
             value={refCode}
             onChange={(e) => setRefCode(e.target.value.toUpperCase())}
             className="h-12 font-mono uppercase tracking-[0.12em]"
           />
           <p className="text-[11px] leading-relaxed text-muted-foreground">
-            Verify hone ke baad code apply hoga. Reward dost ko tumhare pehle unlock par milega.
+            The code is applied after verification. Your friend's reward is released on your first unlock.
           </p>
         </div>
         <Button type="submit" className="w-full h-12 font-medium" disabled={loading}>

@@ -4,10 +4,10 @@ import { Download, Copy, Check, Share2, Smartphone, Sparkles } from "lucide-reac
 // Share message: sirf APK download link + referral code (site ka short link nahi)
 function buildMessage(appUrl, code) {
   return [
-    "🎬 bs247 app download karo aur free unlock pao",
+    "🎬 Download the bs247 app and get free unlocks",
     appUrl ? `📥 Download: ${appUrl}` : "",
-    code ? `🎟️ Mera referral code: ${code}` : "",
-    code ? "App khologe to code daal dena — unlock free ho jayega." : "",
+    code ? `🎟️ My referral code: ${code}` : "",
+    code ? "Enter this code in the app to unlock for free." : "",
   ]
     .filter(Boolean)
     .join("\n");
@@ -55,7 +55,7 @@ export default function AppDownloadCard({ appUrl = "", code = "" }) {
       <div className="p-5">
         {code && (
           <div className="rounded-2xl border border-primary/25 bg-primary/[0.06] p-3.5 neu-inset">
-            <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Aapka referral code</p>
+            <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Your referral code</p>
             <div className="mt-1.5 flex items-center gap-2">
               <span className="min-w-0 flex-1 truncate font-mono text-xl font-semibold tracking-[0.16em] text-primary">
                 {code}
@@ -79,11 +79,11 @@ export default function AppDownloadCard({ appUrl = "", code = "" }) {
             rel="noreferrer"
             className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-4 py-3 text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.02]"
           >
-            <Download className="h-4 w-4" /> App download karo
+            <Download className="h-4 w-4" /> Download the app
           </a>
         ) : (
           <p className="mt-3 rounded-xl border border-dashed border-white/15 bg-white/[0.02] px-3.5 py-3 text-center text-[11px] leading-relaxed text-muted-foreground">
-            Install link admin panel se set hote hi yahan aa jayega.
+            The install link will appear here as soon as it is set in the admin panel.
           </p>
         )}
 
@@ -93,21 +93,21 @@ export default function AppDownloadCard({ appUrl = "", code = "" }) {
           className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm font-semibold text-foreground/85 transition-colors hover:border-primary/40 hover:text-primary disabled:opacity-50"
         >
           {copied === "msg" ? <Check className="h-4 w-4 text-primary" /> : <Share2 className="h-4 w-4" />}
-          {copied === "msg" ? "Message copied" : "Download link + code share karo"}
+          {copied === "msg" ? "Message copied" : "Share download link + code"}
         </button>
 
         <ol className="mt-3.5 space-y-1.5 text-[11px] leading-relaxed text-muted-foreground">
           <li className="flex gap-2">
             <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-primary/15 text-[9px] font-bold text-primary">1</span>
-            Dost app download kare
+            Your friend downloads the app
           </li>
           <li className="flex gap-2">
             <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-primary/15 text-[9px] font-bold text-primary">2</span>
-            App khole aur aapka code daale
+            They open it and enter your code
           </li>
           <li className="flex gap-2">
             <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-primary/15 text-[9px] font-bold text-primary">3</span>
-            Uske pehle unlock par aapko credit mil jayega
+            You get the credit on their first unlock
           </li>
         </ol>
       </div>

@@ -50,7 +50,7 @@ export default function EpisodePicker({ seasons, season, onSeason, episodes, epi
       </div>
 
       {loading ? (
-        <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="w-4 h-4 animate-spin" /> Episodes load ho rahe hain…</div>
+        <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="w-4 h-4 animate-spin" /> Loading episodes…</div>
       ) : (
         <div className="flex flex-wrap gap-2">
           {(episodes || []).map((ep) => {

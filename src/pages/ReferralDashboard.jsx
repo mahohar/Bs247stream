@@ -51,8 +51,8 @@ export default function ReferralDashboard() {
             Invite a friend, earn <span className="neon-gradient-text">{amount} free unlock{amount > 1 ? "s" : ""}</span>.
           </h1>
           <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
-            Apna referral code share karo. Jab dost apna pehla unlock complete karega, aapke credits yahan
-            aa jayenge.
+            Share your referral code. When your friend completes their first unlock, your credits land
+            here automatically.
           </p>
         </section>
 
