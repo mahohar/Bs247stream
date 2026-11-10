@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Gift, Loader2, Save, CheckCircle2, Users, Ticket } from "lucide-react";
+import { Gift, Loader2, Save, CheckCircle2, Users, Ticket, Download } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 
 const inputCls =
@@ -31,9 +31,11 @@ export default function AdminReferrals() {
   const save = async () => {
     setSaving(true);
     setSaved(false);
+    const appUrl = String(cfg.android_app_url || "").trim();
     const payload = {
       referral_enabled: cfg.referral_enabled !== false,
       referral_rewards: Math.max(1, Math.min(20, Number(cfg.referral_rewards) || 1)),
+      android_app_url: /^https?:\/\//i.test(appUrl) ? appUrl : "",
     };
     try {
       if (cfg.id) {
@@ -79,6 +81,21 @@ export default function AdminReferrals() {
               className={`${inputCls} sm:w-32`}
             />
             <p className="text-[11px] text-slate-600 mt-1">Default 1. Max 20.</p>
+          </div>
+          <div>
+            <label className="text-xs text-slate-400 flex items-center gap-1.5 mb-1.5">
+              <Download className="w-3.5 h-3.5 text-sky-400" /> Android app download link
+            </label>
+            <input
+              type="url"
+              value={cfg.android_app_url || ""}
+              onChange={(e) => setCfg({ ...cfg, android_app_url: e.target.value })}
+              placeholder="https://play.google.com/store/apps/details?id=..."
+              className={inputCls}
+            />
+            <p className="text-[11px] text-slate-600 mt-1">
+              Khali chhodo to dashboard par download button nahi dikhega.
+            </p>
           </div>
         </div>
 

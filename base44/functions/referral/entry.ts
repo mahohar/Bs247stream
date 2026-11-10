@@ -16,6 +16,7 @@ export default async function(req: Request): Promise<Response> {
           logged_in: false,
           enabled: settings.enabled,
           reward_amount: settings.amount,
+          app_url: settings.appUrl,
         });
       }
       const profile = await getProfile(base44, user);
@@ -31,6 +32,7 @@ export default async function(req: Request): Promise<Response> {
         logged_in: true,
         enabled: settings.enabled,
         reward_amount: settings.amount,
+        app_url: settings.appUrl,
         code: profile.code,
         balance: profile.balance || 0,
         completed: profile.completed || 0,

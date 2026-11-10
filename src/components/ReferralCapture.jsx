@@ -1,8 +1,7 @@
 import { useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
-
-const REF_KEY = "telefilter_ref";
+import { REF_KEY, clearRefCode } from "@/lib/referralCode";
 
 /**
  * Kisi bhi page par ?ref=CODE se aaye visitor ka code save karta hai,
@@ -31,7 +30,7 @@ export default function ReferralCapture() {
     if (!code) return;
     base44.functions
       .invoke("referral", { action: "join", code })
-      .then(() => localStorage.removeItem(REF_KEY))
+      .then(() => clearRefCode())
       .catch(() => {});
   }, [user?.id]);
 

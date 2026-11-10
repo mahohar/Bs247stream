@@ -63,6 +63,10 @@
     "referral_rewards": {
       "type": "integer",
       "title": "Free Unlocks per Referral"
+    },
+    "android_app_url": {
+      "type": "string",
+      "title": "Android App Download URL"
     }
   },
   "required": [

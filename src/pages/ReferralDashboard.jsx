@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { Gift, Copy, Check, Share2, Ticket, Users, ArrowRight, Loader2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { maskedShareUrl, plainShareUrl } from "@/lib/shareLink";
+import AppDownloadCard from "@/components/referral/AppDownloadCard";
+import JoinCodeCard from "@/components/referral/JoinCodeCard";
 import SiteFooter from "@/components/SiteFooter";
 import DeleteAccountCard from "@/components/account/DeleteAccountCard";
 
@@ -31,6 +33,13 @@ export default function ReferralDashboard() {
       alive = false;
     };
   }, [state?.code]);
+
+  const refresh = () => {
+    base44.functions
+      .invoke("referral", { action: "me" })
+      .then((res) => setState(res.data || {}))
+      .catch(() => {});
+  };
 
   const link = state?.code ? masked || plainShareUrl(`/stream?ref=${state.code}`) : "";
   const amount = state?.reward_amount || 1;
@@ -157,6 +166,15 @@ export default function ReferralDashboard() {
                 Use your credits on the unlock page — one credit skips both sponsor stages.
               </p>
             </section>
+
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <AppDownloadCard appUrl={state.app_url} code={state.code} />
+              <JoinCodeCard
+                status={state.referred_by_status}
+                enabled={state.enabled !== false}
+                onJoined={refresh}
+              />
+            </div>
 
             <div className="mt-4 flex flex-wrap gap-2 pb-16">
               <Link

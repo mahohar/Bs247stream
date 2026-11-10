@@ -36,10 +36,13 @@ export async function referralSettings(base44: any) {
   } catch {
     cfg = null;
   }
+  const rawUrl = String((cfg && cfg.android_app_url) || '').trim();
+  const appUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : '';
   return {
     enabled: !cfg || cfg.referral_enabled !== false,
     amount: Math.max(1, Math.min(20, Number(cfg && cfg.referral_rewards) || 1)),
     type: 'free_unlock',
+    appUrl,
   };
 }
 
