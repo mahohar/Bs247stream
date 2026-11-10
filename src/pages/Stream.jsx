@@ -10,7 +10,6 @@ import MediaRow from "@/components/stream/MediaRow";
 import MediaCard from "@/components/stream/MediaCard";
 import ContinueWatching from "@/components/stream/ContinueWatching";
 import DiscoveryBar from "@/components/stream/DiscoveryBar";
-import ReferralCard from "@/components/referral/ReferralCard";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
 
@@ -166,15 +165,15 @@ export default function Stream() {
   }));
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen bg-background text-foreground">
       <Seo
         title="bs247 Stream — Movies & Series Online"
         description="Stream movies and web series on bs247. Browse trending titles, search any movie and continue watching where you left off."
         path="/stream"
       />
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-40 -left-40 w-[30rem] h-[30rem] bg-sky-500/15 rounded-full blur-[120px]" />
-        <div className="absolute top-1/3 -right-40 w-[26rem] h-[26rem] bg-indigo-600/15 rounded-full blur-[120px]" />
+        <div className="absolute -top-40 -left-40 w-[30rem] h-[30rem] bg-primary/15 rounded-full blur-[120px]" />
+        <div className="absolute top-1/3 -right-40 w-[26rem] h-[26rem] bg-accent/15 rounded-full blur-[120px]" />
       </div>
 
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pb-16">
@@ -183,7 +182,7 @@ export default function Stream() {
           <ShareButton path="/stream" title="Stream movies and series on bs247" />
           <Link
             to="/files"
-            className="text-xs font-medium text-slate-400 hover:text-white transition-colors"
+            className="text-xs font-medium text-muted-foreground hover:text-white transition-colors"
           >
             File index
           </Link>
@@ -191,23 +190,23 @@ export default function Stream() {
 
         {/* Search */}
         <form onSubmit={submit} className="relative mb-8">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Type a movie or series name…"
-            className="w-full bg-slate-900/80 border border-slate-800 rounded-2xl pl-11 pr-24 py-3.5 text-sm placeholder:text-slate-500 focus:outline-none focus:border-sky-500/60"
+            className="w-full bg-card/80 border border-border rounded-2xl pl-11 pr-24 py-3.5 text-sm placeholder:text-muted-foreground focus:outline-none focus:border-primary/60"
           />
           <button
             type="submit"
-            className="absolute right-2 top-1/2 -translate-y-1/2 bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white text-xs font-semibold rounded-xl px-4 py-2"
+            className="absolute right-2 top-1/2 -translate-y-1/2 bg-gradient-to-r from-primary to-accent hover:opacity-90 text-primary-foreground text-xs font-semibold rounded-xl px-4 py-2"
           >
             Search
           </button>
         </form>
 
         {error && (
-          <div className="flex items-start gap-2 text-sm text-rose-300 border border-rose-500/30 bg-rose-500/10 rounded-xl px-4 py-3 mb-6">
+          <div className="flex items-start gap-2 text-sm text-destructive border border-destructive/40 bg-destructive/10 rounded-xl px-4 py-3 mb-6">
             <Info className="w-4 h-4 mt-0.5 shrink-0" /> {error}
           </div>
         )}
@@ -219,7 +218,7 @@ export default function Stream() {
               Results for "{query}" {results ? `· ${results.length}` : ""}
             </h1>
             {searching ? (
-              <div className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="w-4 h-4 animate-spin" /> Searching…</div>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="w-4 h-4 animate-spin" /> Searching…</div>
             ) : results && results.length > 0 ? (
               <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
                 {results.map((item) => (
@@ -227,31 +226,31 @@ export default function Stream() {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-slate-500">No results. Check the spelling and try again.</p>
+              <p className="text-sm text-muted-foreground">No results. Check the spelling and try again.</p>
             )}
           </section>
         ) : loading ? (
-          <div className="flex items-center gap-2 text-sm text-slate-500 py-20 justify-center">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground py-20 justify-center">
             <Loader2 className="w-5 h-5 animate-spin" /> Loading…
           </div>
         ) : (
           <div className="space-y-10">
             {/* Hero */}
             {hero && (
-              <section className="relative overflow-hidden rounded-3xl border border-slate-800">
+              <section className="relative overflow-hidden rounded-3xl border border-border">
                 {hero.backdrop_path && (
                   <img src={img(hero.backdrop_path, "w780")} alt={hero.title} className="absolute inset-0 w-full h-full object-cover" />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-slate-950/20" />
+                <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-background/20" />
                 <div className="relative p-6 sm:p-10 max-w-xl">
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-sky-300 bg-sky-500/15 border border-sky-500/30 rounded-full px-2.5 py-1 mb-3">
-                    <Star className="w-2.5 h-2.5 fill-sky-300" /> Trending now
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/15 border border-primary/30 rounded-full px-2.5 py-1 mb-3">
+                    <Star className="w-2.5 h-2.5 fill-current" /> Trending now
                   </span>
                   <h1 className="text-xl sm:text-4xl font-bold tracking-tight leading-tight">{hero.title || hero.name}</h1>
-                  <p className="mt-2 text-sm text-slate-400 line-clamp-3">{hero.overview}</p>
+                  <p className="mt-2 text-sm text-muted-foreground line-clamp-3">{hero.overview}</p>
                   <Link
                     to={`/stream/${hero.media_type === "tv" ? "tv" : "movie"}/${hero.id}`}
-                    className="mt-5 inline-flex items-center gap-2 bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white text-sm font-semibold rounded-xl px-5 py-2.5"
+                    className="mt-5 inline-flex items-center gap-2 bg-gradient-to-r from-primary to-accent text-primary-foreground text-sm font-semibold rounded-xl px-5 py-2.5"
                   >
                     <Play className="w-4 h-4 fill-white" /> Play now
                   </Link>
@@ -262,12 +261,11 @@ export default function Stream() {
             <ContinueWatching items={continueItems} />
             {listItems.length > 0 && <MediaRow title="My List" items={listItems} />}
 
-            <ReferralCard />
 
             {/* Browse */}
             <section className="space-y-5">
               <div className="flex items-center gap-2">
-                <Compass className="w-4 h-4 text-sky-400" />
+                <Compass className="w-4 h-4 text-primary" />
                 <h2 className="text-lg sm:text-xl font-semibold tracking-tight">Browse</h2>
               </div>
 
@@ -282,11 +280,11 @@ export default function Stream() {
               />
 
               {browseLoading ? (
-                <div className="flex items-center gap-2 text-sm text-slate-500 py-10 justify-center">
+                <div className="flex items-center gap-2 text-sm text-muted-foreground py-10 justify-center">
                   <Loader2 className="w-4 h-4 animate-spin" /> Loading titles…
                 </div>
               ) : browse.length === 0 ? (
-                <p className="text-sm text-slate-500">Nothing found for this filter. Try another genre.</p>
+                <p className="text-sm text-muted-foreground">Nothing found for this filter. Try another genre.</p>
               ) : (
                 <>
                   <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
@@ -298,7 +296,7 @@ export default function Stream() {
                     <button
                       onClick={loadMore}
                       disabled={moreLoading}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 px-5 py-2.5 text-xs font-semibold text-slate-300 hover:border-slate-600 hover:text-white disabled:opacity-50 transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border px-5 py-2.5 text-xs font-semibold text-foreground/80 hover:border-border hover:text-white disabled:opacity-50 transition-colors"
                     >
                       {moreLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Load more
                     </button>
@@ -313,7 +311,7 @@ export default function Stream() {
             <MediaRow title="Top Rated" items={home?.top_rated} />
             <MediaRow title="Upcoming" items={home?.upcoming} />
 
-            <p className="text-[11px] text-slate-600 leading-relaxed">
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
               This page only shows movie and series information from TMDB. Playback happens on third-party
               players — this app does not host any video file. If a server shows ads or errors, try another server.
             </p>

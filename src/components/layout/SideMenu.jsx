@@ -4,6 +4,7 @@ import { X, Send, ArrowUpRight } from "lucide-react";
 import { NAV_GROUPS } from "@/lib/navLinks";
 import BrandMark from "@/components/layout/BrandMark";
 import { useAuth } from "@/lib/AuthContext";
+import ThemePicker from "@/components/layout/ThemePicker";
 
 export default function SideMenu({ open, onClose, botUsername }) {
   const { pathname } = useLocation();
@@ -86,6 +87,8 @@ export default function SideMenu({ open, onClose, botUsername }) {
             </div>
           ))}
         </nav>
+
+        <ThemePicker />
 
         <div className="border-t border-white/[0.06] p-3">
           <a
