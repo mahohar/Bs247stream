@@ -11,6 +11,7 @@ import { Navigate } from 'react-router-dom';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import Home from '@/pages/Home';
 import Stream from '@/pages/Stream';
+import Tv from '@/pages/Tv';
 import Files from '@/pages/Files';
 import StreamWatch from '@/pages/StreamWatch';
 import Plex from '@/pages/Plex';
@@ -88,6 +89,7 @@ const AuthenticatedApp = () => {
       <Route path="/blog" element={<Blog />} />
       <Route path="/blog/:slug" element={<BlogPost />} />
       <Route path="/stream" element={<Stream />} />
+      <Route path="/tv" element={<Tv />} />
       <Route path="/files" element={<Files />} />
       <Route path="/stream/:type/:id" element={<StreamWatch />} />
       <Route path="/plex" element={<Plex />} />
