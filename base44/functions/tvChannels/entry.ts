@@ -59,6 +59,37 @@ function groupCounts(list) {
     .map(([name, count]) => ({ name, count }));
 }
 
+// iptv-org ke saare streams (channel id → mirror URLs). Ek channel ke kai public
+// streams hote hain, isliye dead link par browser agla mirror khud try kar sakta hai.
+const STREAMS_CACHE = { data: null, exp: 0 };
+
+async function loadStreams() {
+  if (STREAMS_CACHE.data && STREAMS_CACHE.exp > Date.now()) return STREAMS_CACHE.data;
+  const map = new Map();
+  try {
+    const res = await fetch('https://iptv-org.github.io/api/streams.json', {
+      headers: { 'User-Agent': 'bs247-iptv/1.0' },
+      signal: AbortSignal.timeout(25000),
+    });
+    if (res.ok) {
+      const rows = await res.json();
+      for (const s of rows) {
+        const id = String(s.channel || '');
+        const url = String(s.url || '');
+        if (!id || !/^https?:\/\//i.test(url) || /\.mpd(\?|$)/i.test(url)) continue;
+        const arr = map.get(id) || [];
+        if (arr.length < 6 && !arr.includes(url)) arr.push(url);
+        map.set(id, arr);
+      }
+    }
+  } catch {
+    /* mirrors are optional */
+  }
+  STREAMS_CACHE.data = map;
+  STREAMS_CACHE.exp = Date.now() + TTL;
+  return map;
+}
+
 async function loadSource(source) {
   const hit = CACHE.get(source);
   if (hit && hit.exp > Date.now()) return hit.data;
@@ -106,13 +137,25 @@ export default async function (req) {
     const s = settingsPage.items?.[0] || {};
     const key = String(s.webhook_secret || s.import_key || 'tv-proxy-fallback-key').trim();
     const proxyBase = baseFromRequest(req);
+    const streams = await loadStreams();
+    const signed = async (u) =>
+      `${proxyBase}/functions/tvProxy?u=${encodeURIComponent(u)}&s=${await signStreamUrl(u, key)}`;
 
     const channels = await Promise.all(
-      list.slice(offset, offset + limit).map(async ({ id, ...rest }) => ({
-        id: id || rest.url,
-        ...rest,
-        proxyUrl: `${proxyBase}/functions/tvProxy?u=${encodeURIComponent(rest.url)}&s=${await signStreamUrl(rest.url, key)}`,
-      }))
+      list.slice(offset, offset + limit).map(async ({ id, ...rest }) => {
+        // tvg-id me "@SD"/"@HD" suffix hota hai, streams.json me base id — dono se mirror lo
+        const baseId = String(id || '').split('@')[0];
+        const alt = [...new Set([...(streams.get(id) || []), ...(streams.get(baseId) || [])])]
+          .filter((u) => u !== rest.url)
+          .slice(0, 4);
+        const mirrors = await Promise.all(alt.map(async (u) => ({ url: u, proxyUrl: await signed(u) })));
+        return {
+          id: id || rest.url,
+          ...rest,
+          proxyUrl: await signed(rest.url),
+          mirrors,
+        };
+      })
     );
 
     return Response.json({

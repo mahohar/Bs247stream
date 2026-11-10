@@ -1,18 +1,28 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { X, Loader2, Copy, Check, ExternalLink, Radio } from "lucide-react";
 
-// HLS live player — pehle apne signed proxy se (CORS/https fix), fail hone par direct stream.
+// HLS live player — channel ke saare public mirrors ek ke baad ek try karta hai,
+// har source apne signed proxy se (CORS + https fix). Sab fail ho tab hi error.
+function buildSources(channel) {
+  if (!channel) return [];
+  const list = [channel.proxyUrl, ...(channel.mirrors || []).map((m) => m.proxyUrl), channel.url];
+  return [...new Set(list.filter(Boolean))];
+}
+
 export default function TvPlayer({ channel, onClose }) {
   const videoRef = useRef(null);
   const [state, setState] = useState("loading");
-  const [attempt, setAttempt] = useState(0);
+  const [idx, setIdx] = useState(0);
+  const [nonce, setNonce] = useState(0);
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    setAttempt(0);
-  }, [channel?.url]);
+  const sources = useMemo(() => buildSources(channel), [channel]);
+  const src = sources[idx];
 
-  const src = attempt === 0 && channel?.proxyUrl ? channel.proxyUrl : channel?.url;
+  useEffect(() => {
+    setIdx(0);
+    setNonce((n) => n + 1);
+  }, [channel?.url]);
 
   useEffect(() => {
     if (!src || !videoRef.current) return undefined;
@@ -23,14 +33,21 @@ export default function TvPlayer({ channel, onClose }) {
 
     const canNative = video.canPlayType("application/vnd.apple.mpegurl");
     const Hls = window.Hls;
+    const next = () => {
+      if (cancelled) return;
+      if (idx + 1 < sources.length) setIdx(idx + 1);
+      else setState("error");
+    };
 
     if (Hls && Hls.isSupported()) {
       hls = new Hls({
         maxBufferLength: 20,
         enableWorker: true,
         lowLatencyMode: false,
-        manifestLoadingTimeOut: 15000,
+        manifestLoadingTimeOut: 12000,
         manifestLoadingMaxRetry: 1,
+        levelLoadingMaxRetry: 1,
+        fragLoadingMaxRetry: 2,
       });
       hls.loadSource(src);
       hls.attachMedia(video);
@@ -40,16 +57,15 @@ export default function TvPlayer({ channel, onClose }) {
         video.play().catch(() => {});
       });
       hls.on(Hls.Events.ERROR, (_e, data) => {
-        if (!data?.fatal || cancelled) return;
-        if (attempt === 0 && channel?.proxyUrl) {
-          setAttempt(1);
-        } else {
-          setState("error");
-        }
+        if (cancelled || !data?.fatal) return;
+        next();
       });
     } else if (canNative) {
       video.src = src;
-      video.play().then(() => !cancelled && setState("ready")).catch(() => !cancelled && setState("ready"));
+      video
+        .play()
+        .then(() => !cancelled && setState("ready"))
+        .catch(() => !cancelled && setState("ready"));
     } else {
       setState("unsupported");
     }
@@ -60,7 +76,7 @@ export default function TvPlayer({ channel, onClose }) {
       video.removeAttribute("src");
       video.load?.();
     };
-  }, [src, attempt, channel?.proxyUrl]);
+  }, [src, idx, nonce, sources.length]);
 
   const copy = async () => {
     try {
@@ -75,7 +91,13 @@ export default function TvPlayer({ channel, onClose }) {
   if (!channel) return null;
 
   const label =
-    state === "loading" ? "connecting…" : state === "ready" ? "live" : "stream issue";
+    state === "loading"
+      ? sources.length > 1
+        ? `connecting · source ${idx + 1}/${sources.length}`
+        : "connecting…"
+      : state === "ready"
+        ? "live"
+        : "sources offline";
 
   return (
     <div className="neon-panel overflow-hidden">
@@ -124,14 +146,18 @@ export default function TvPlayer({ channel, onClose }) {
         {(state === "error" || state === "unsupported") && (
           <div className="absolute inset-0 grid place-items-center bg-black/85 px-6 text-center">
             <div>
-              <p className="text-sm font-semibold">This channel's host is refusing both routes</p>
+              <p className="text-sm font-semibold">Every public source for this channel is offline</p>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                We tried the secure proxy and then the direct stream. The broadcaster blocks browser
-                playback for this channel — pick another one, or copy the stream link for VLC.
+                We tried {sources.length} {sources.length === 1 ? "link" : "links"} from the broadcaster
+                through our secure proxy and directly. This channel is currently down for everyone — pick
+                another channel, or copy the stream link for VLC.
               </p>
               <button
                 type="button"
-                onClick={() => setAttempt(0)}
+                onClick={() => {
+                  setIdx(0);
+                  setNonce((n) => n + 1);
+                }}
                 className="mt-3 rounded-full bg-white/10 px-4 py-1.5 text-[11px] font-semibold text-foreground"
               >
                 Retry
