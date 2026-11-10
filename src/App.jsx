@@ -21,6 +21,9 @@ import PlexDownloads from '@/pages/PlexDownloads';
 import PlexLibrary from '@/pages/PlexLibrary';
 import PlexOtts from '@/pages/PlexOtts';
 import PlexOtt from '@/pages/PlexOtt';
+import Castle from '@/pages/Castle';
+import CastleBrowse from '@/pages/CastleBrowse';
+import CastleWatch from '@/pages/CastleWatch';
 import Blog from '@/pages/Blog';
 import BlogPost from '@/pages/BlogPost';
 import UnlockPage from '@/pages/UnlockPage';
@@ -96,6 +99,11 @@ const AuthenticatedApp = () => {
       <Route path="/plex/watch/:type/:id" element={<PlexWatch />} />
       <Route path="/plex/download/:type/:id" element={<PlexDownloads />} />
       <Route path="/plex/:type/:id" element={<PlexTitle />} />
+      <Route path="/castle" element={<Castle />} />
+      <Route path="/castle/movies" element={<CastleBrowse kind="movie" />} />
+      <Route path="/castle/series" element={<CastleBrowse kind="tv" />} />
+      <Route path="/castle/anime" element={<CastleBrowse kind="anime" />} />
+      <Route path="/castle/watch/:type/:id" element={<CastleWatch />} />
       <Route path="/unlock" element={<UnlockPage />} />
       <Route path="/watch" element={<TgWatch />} />
       <Route path="/terabox" element={<TeraBox />} />

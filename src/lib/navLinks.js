@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   ChartLine,
   Megaphone,
+  Castle,
 } from "lucide-react";
 
 export const NAV_GROUPS = [
@@ -23,6 +24,7 @@ export const NAV_GROUPS = [
     items: [
       { to: "/", label: "Home", icon: House },
       { to: "/plex", label: "Plex hub", icon: Clapperboard },
+      { to: "/castle", label: "Castle", icon: Castle },
       { to: "/plex/movies", label: "Movies", icon: Film },
       { to: "/plex/series", label: "Series", icon: Tv },
       { to: "/plex/anime", label: "Anime", icon: MonitorPlay },
