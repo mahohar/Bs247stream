@@ -8,8 +8,9 @@ export default async function(req) {
     const settings = await getSettings(base44);
     return Response.json({
       ok: true,
-      bot_username: settings ? settings.bot_username || "" : "",
-      brand: "TeleFilter",
+      // Admin panel me chuna hua display bot pehle, warna active bot
+      bot_username: settings ? settings.display_bot_username || settings.bot_username || "" : "",
+      brand: "Bs247",
     });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

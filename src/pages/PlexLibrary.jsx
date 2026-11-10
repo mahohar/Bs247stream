@@ -51,8 +51,8 @@ export default function PlexLibrary() {
       <div className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6">
         <PlexHeader />
         <Seo
-          title="bs247 My Library — Saved Titles & Continue Watching"
-          description="Your saved titles and watch progress on bs247, synced to your account."
+          title="Bs247 My Library — Saved Titles & Continue Watching"
+          description="Your saved titles and watch progress on Bs247, synced to your account."
           path="/plex/library"
           noindex
         />

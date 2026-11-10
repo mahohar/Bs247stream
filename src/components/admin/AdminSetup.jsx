@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { Loader2, Save, KeyRound, Globe, CheckCircle2, XCircle, Bot, Users, Trash2, Plus, RefreshCw, Star } from "lucide-react";
+import { Loader2, Save, KeyRound, Globe, CheckCircle2, XCircle, Bot, Users, Trash2, Plus, RefreshCw, Star, Eye } from "lucide-react";
 
 export default function AdminSetup() {
   const [info, setInfo] = useState(null);
@@ -13,6 +13,8 @@ export default function AdminSetup() {
   const [newChannelId, setNewChannelId] = useState("");
   const [newChannelTitle, setNewChannelTitle] = useState("");
   const [channelBusy, setChannelBusy] = useState(false);
+  const [displayId, setDisplayId] = useState("");
+  const [displayBusy, setDisplayBusy] = useState(false);
   const [message, setMessage] = useState(null);
 
   const load = async () => {
@@ -21,6 +23,10 @@ export default function AdminSetup() {
       setInfo(res.data);
       setBots(res.data.bots || []);
       setChannels(res.data.channels || []);
+      const shown = (res.data.bots || []).find(
+        (b) => b.username && b.username === res.data.display_bot_username
+      );
+      setDisplayId(shown ? shown.id : "");
     } catch (e) {
       setMessage({ ok: false, text: "Setup data load nahi hua. Dobara try karo." });
     }
@@ -102,6 +108,24 @@ export default function AdminSetup() {
       setMessage({ ok: false, text: msg ? `Update fail: ${msg}` : "Update fail — naya token sahi hai?" });
     }
     setBotBusy(false);
+  };
+
+  const saveDisplay = async () => {
+    setDisplayBusy(true);
+    setMessage(null);
+    try {
+      const res = await base44.functions.invoke("setupBot", { set_display_bot: displayId });
+      setInfo((prev) => ({ ...(prev || {}), ...res.data }));
+      setMessage({
+        ok: true,
+        text: res.data.display_bot_username
+          ? `Site par ab @${res.data.display_bot_username} dikhega.`
+          : "Site par active bot dikhega (default).",
+      });
+    } catch (e) {
+      setMessage({ ok: false, text: "Display bot save nahi hua. Dobara try karo." });
+    }
+    setDisplayBusy(false);
   };
 
   const addChannel = async () => {
@@ -247,6 +271,38 @@ export default function AdminSetup() {
             Abhi koi bot nahi — niche token paste karke pehla bot add karo.
           </p>
         )}
+
+        <div className="border-t border-slate-800 pt-4 space-y-2">
+          <label className="text-xs text-slate-500 mb-1.5 flex items-center gap-1.5">
+            <Eye className="w-3.5 h-3.5" /> Website par kaunsa bot dikhe
+          </label>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <select
+              value={displayId}
+              onChange={(e) => setDisplayId(e.target.value)}
+              className="flex-1 bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-sky-500/60"
+            >
+              <option value="">
+                Default — active bot{info?.bot_username ? ` (@${info.bot_username})` : ""}
+              </option>
+              {bots.map((b) => (
+                <option key={b.id} value={b.id}>
+                  @{b.username}{b.active ? " (active)" : ""}
+                </option>
+              ))}
+            </select>
+            <button
+              onClick={saveDisplay}
+              disabled={displayBusy || !bots.length}
+              className="inline-flex items-center justify-center gap-2 border border-sky-500/30 text-sky-300 hover:bg-sky-500/10 text-sm font-medium rounded-xl px-5 py-3 disabled:opacity-40 transition-all whitespace-nowrap"
+            >
+              {displayBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save
+            </button>
+          </div>
+          <p className="text-[11px] text-slate-500">
+            Site ke bot buttons aur bot username isi bot ka dikhega. Search, filter aur webhook waise hi active bot par chalte hain.
+          </p>
+        </div>
 
         <div className="border-t border-slate-800 pt-4">
           <label className="text-xs text-slate-500 mb-1.5 block">Naya Bot Add Karo (BotFather Token)</label>

@@ -4,7 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { Lock, Loader2, ShieldCheck } from "lucide-react";
 
 // Har video (plex ya stream) unlock ke baad hi chalta hai — download jaisa hi gate
-const passKey = (path) => `bs247_watch_pass:${path}`;
+const passKey = (path) => `Bs247_watch_pass:${path}`;
 
 function toPath(url) {
   try {
@@ -120,7 +120,7 @@ export default function WatchGate({ label, children }) {
         {busy ? "Opening unlock…" : "Unlock to watch"}
       </button>
       <p className="mt-3 inline-flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
-        <ShieldCheck className="h-3.5 w-3.5 text-primary" /> Takes about a minute · ads keep bs247 free
+        <ShieldCheck className="h-3.5 w-3.5 text-primary" /> Takes about a minute · ads keep Bs247 free
       </p>
       {error && <p className="mt-2 text-xs text-rose-300">{error}</p>}
     </div>

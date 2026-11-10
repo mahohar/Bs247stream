@@ -60,7 +60,7 @@ export default function BlogPost() {
     <div className="min-h-screen text-foreground">
       <Seo
         title={post.title}
-        description={post.excerpt || `Read "${post.title}" on the bs247 blog.`}
+        description={post.excerpt || `Read "${post.title}" on the Bs247 blog.`}
         path={`/blog/${slug}`}
         type="article"
       />

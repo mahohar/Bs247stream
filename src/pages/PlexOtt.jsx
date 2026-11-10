@@ -69,8 +69,8 @@ export default function PlexOtt() {
       <div className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6">
         <PlexHeader />
         <Seo
-          title={`bs247 ${name} — ${label} Online`}
-          description={`All ${label.toLowerCase()} available on ${name}, streaming on bs247 with a built-in player and download links.`}
+          title={`Bs247 ${name} — ${label} Online`}
+          description={`All ${label.toLowerCase()} available on ${name}, streaming on Bs247 with a built-in player and download links.`}
           path={`/plex/ott/${id}`}
         />
 

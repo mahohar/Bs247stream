@@ -228,8 +228,8 @@ export default function UnlockPage() {
   return (
     <div className="min-h-screen text-foreground">
       <Seo
-        title="bs247 Unlock — Get Your File or Movie"
-        description="Complete two quick sponsor stages to unlock your bs247 file or movie link."
+        title="Bs247 Unlock — Get Your File or Movie"
+        description="Complete two quick sponsor stages to unlock your Bs247 file or movie link."
         path="/unlock"
         noindex
       />
@@ -332,7 +332,7 @@ export default function UnlockPage() {
             <div className="flex items-start gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-[11px] leading-relaxed text-muted-foreground">
               <Lock className="w-3.5 h-3.5 mt-0.5 shrink-0 text-primary" />
               Each stage has two sponsor visits: the first opens the ad, the second confirms it. The unlock itself is verified on the server.
-              Ads keep bs247 free — an ad blocker stops the stages from loading.
+              Ads keep Bs247 free — an ad blocker stops the stages from loading.
             </div>
           </div>
         )}

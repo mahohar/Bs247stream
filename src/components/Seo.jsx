@@ -1,12 +1,12 @@
 import { useEffect } from "react";
 
-export const SITE_NAME = "bs247";
+export const SITE_NAME = "Bs247";
 export const SITE_ORIGIN = "https://terastream.site";
 export const SITE_IMAGE =
   "https://media.base44.com/images/public/6adcf6f9060335d3af83a6b6/f848ab550_generated_image.png";
 
 const DEFAULT_DESCRIPTION =
-  "bs247 — stream and download movies, web series and anime in HD, and unlock files instantly with the bs247 Telegram bot.";
+  "Bs247 — stream and download movies, web series and anime in HD, and unlock files instantly with the Bs247 Telegram bot.";
 
 function setMeta(key, content, attr = "name") {
   if (!content) return;
@@ -21,7 +21,7 @@ function setMeta(key, content, attr = "name") {
 
 /**
  * Per-page SEO: title, description, canonical, Open Graph and Twitter tags.
- * Keyword is kept to the single brand term "bs247".
+ * Keyword is kept to the single brand term "Bs247".
  */
 export default function Seo({
   title,

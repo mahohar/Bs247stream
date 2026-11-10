@@ -7,7 +7,6 @@ import CastleNav from "@/components/castle/CastleNav";
 import CastleQualityPanel from "@/components/castle/CastleQualityPanel";
 import NxPlayer from "@/components/plex/NxPlayer";
 import WatchGate from "@/components/watch/WatchGate";
-import ShareButton from "@/components/ShareButton";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
 
@@ -67,7 +66,7 @@ export default function CastleWatch() {
           description={
             data
               ? `Watch ${data.title} on Castle in HD, with every available quality and download source in one place.`
-              : "Castle player on bs247."
+              : "Castle player on Bs247."
           }
           path={`/castle/watch/${mediaType}/${id}`}
           type="video.movie"
@@ -94,10 +93,6 @@ export default function CastleWatch() {
                   {mediaType === "tv" ? ` · S${season} E${episode}` : ""}
                 </h1>
               </div>
-              <ShareButton
-                path={`/castle/watch/${mediaType}/${data.id}${mediaType === "tv" ? `?s=${season}&e=${episode}` : ""}`}
-                title={`Watch ${data.title} on Castle`}
-              />
             </div>
 
             <WatchGate label={`Watch ${data.title}${mediaType === "tv" ? ` S${season} E${episode}` : ""}`}>

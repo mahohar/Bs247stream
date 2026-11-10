@@ -7,7 +7,6 @@ import { Image } from "@/components/ui/image";
 import PlexHeader from "@/components/plex/PlexHeader";
 import PlexRow from "@/components/plex/PlexRow";
 import WatchlistButton from "@/components/stream/WatchlistButton";
-import ShareButton from "@/components/ShareButton";
 import SiteFooter from "@/components/SiteFooter";
 import Seo, { SITE_ORIGIN } from "@/components/Seo";
 import JsonLd from "@/components/JsonLd";
@@ -80,8 +79,8 @@ export default function PlexTitle() {
               title={`${data.title}${data.release_date ? ` (${data.release_date.slice(0, 4)})` : ""} — Watch Online Free in HD`}
               description={
                 data.overview
-                  ? `Watch ${data.title}${data.release_date ? ` (${data.release_date.slice(0, 4)})` : ""} online free in HD on bs247 — ${data.overview.slice(0, 140)}`
-                  : `Watch ${data.title} online free in HD on bs247, with download links in every quality.`
+                  ? `Watch ${data.title}${data.release_date ? ` (${data.release_date.slice(0, 4)})` : ""} online free in HD on Bs247 — ${data.overview.slice(0, 140)}`
+                  : `Watch ${data.title} online free in HD on Bs247, with download links in every quality.`
               }
               image={ogImage(data.poster_path)}
               path={`/plex/${mediaType}/${data.id}`}
@@ -143,10 +142,6 @@ export default function PlexTitle() {
                       posterPath={data.poster_path}
                       voteAverage={data.vote_average}
                       releaseDate={data.release_date}
-                    />
-                    <ShareButton
-                      path={`/plex/${mediaType}/${data.id}`}
-                      title={`${data.title} on bs247`}
                     />
                   </div>
                 </div>

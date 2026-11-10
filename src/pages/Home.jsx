@@ -59,8 +59,8 @@ export default function Home() {
   return (
     <div className="min-h-screen text-foreground">
       <Seo
-        title="bs247 — Watch Movies, Series & Anime Online"
-        description="bs247 is the fastest place to stream and download movies, web series and anime in HD. Search the bs247 Telegram bot, unlock a link and play instantly."
+        title="Bs247 — Watch Movies, Series & Anime Online"
+        description="Bs247 is the fastest place to stream and download movies, web series and anime in HD. Search the Bs247 Telegram bot, unlock a link and play instantly."
         path="/"
       />
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
@@ -76,13 +76,13 @@ export default function Home() {
             </span>
 
             <h1 className="mt-5 text-[1.75rem] font-semibold leading-[1.14] tracking-tight sm:text-5xl sm:leading-[1.06] lg:text-6xl">
-              bs247 — paste a link.
+              Bs247 — paste a link.
               <br />
               <span className="neon-gradient-text">Unlock after two ads.</span>
             </h1>
 
             <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">
-              bs247 is a movie, series and file unlock gateway. Search on the bs247 Telegram bot and paste the
+              Bs247 is a movie, series and file unlock gateway. Search on the Bs247 Telegram bot and paste the
               link it gives you here — complete two short sponsor steps and your file or movie unlocks instantly.
             </p>
 
@@ -192,16 +192,16 @@ export default function Home() {
 
         {/* About / SEO content */}
         <section className="pb-14 sm:pb-16">
-          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">What is bs247?</h2>
+          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">What is Bs247?</h2>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-            bs247 is a free movie, series and file unlock platform. Every unlock link comes from the bs247
+            Bs247 is a free movie, series and file unlock platform. Every unlock link comes from the Bs247
             Telegram bot: you search a title, open two short sponsor stages, and the file arrives in the bot
             while movies and series play straight in the built-in player.
           </p>
           <div className="mt-5 grid gap-3 sm:grid-cols-3">
             {[
               { icon: Film, title: "Movies & series", text: "Trending, top rated and new releases with details, player and download links." },
-              { icon: FolderOpen, title: "File index", text: "Search the bs247 index for movies, series and documents by name." },
+              { icon: FolderOpen, title: "File index", text: "Search the Bs247 index for movies, series and documents by name." },
               { icon: Zap, title: "Two-step unlock", text: "Two sponsor stages and a timer, then your link is ready instantly." },
             ].map((c) => (
               <div key={c.title} className="neon-card p-4">

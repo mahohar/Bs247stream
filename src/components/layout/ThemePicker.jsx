@@ -1,6 +1,8 @@
 import { Moon, Sun, Smartphone } from "lucide-react";
 import { useTheme } from "@/lib/theme";
 
+const systemLabel = (resolved) => (resolved === "day" ? "light" : "dark");
+
 const OPTIONS = [
   { key: "night", label: "Night", icon: Moon },
   { key: "day", label: "Day", icon: Sun },
@@ -8,7 +10,7 @@ const OPTIONS = [
 ];
 
 export default function ThemePicker() {
-  const { mode, setMode } = useTheme();
+  const { mode, resolved, setMode } = useTheme();
 
   return (
     <div className="border-t border-white/[0.06] px-3 pt-3">
@@ -38,7 +40,9 @@ export default function ThemePicker() {
         })}
       </div>
       <p className="px-1 pt-2 text-[10px] leading-relaxed text-muted-foreground/70">
-        Night is the default bs247 look. Auto follows your device setting.
+        {mode === "auto"
+          ? `Auto is on — your device is ${systemLabel(resolved)}, so Bs247 shows ${resolved === "day" ? "Day" : "Night"}.`
+          : "Night is the default Bs247 look. Auto follows your device setting."}
       </p>
     </div>
   );

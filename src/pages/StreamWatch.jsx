@@ -12,7 +12,6 @@ import HubStreamServers from "@/components/stream/HubStreamServers";
 import EpisodePicker from "@/components/stream/EpisodePicker";
 import WatchlistButton from "@/components/stream/WatchlistButton";
 import WatchGate from "@/components/watch/WatchGate";
-import ShareButton from "@/components/ShareButton";
 import MediaRow from "@/components/stream/MediaRow";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
@@ -133,7 +132,7 @@ export default function StreamWatch() {
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <Seo
         title={details ? `Watch ${details.title}${type === "tv" ? ` Season ${season} Episode ${episode}` : ""} Online` : "Watch Movies and Series Online"}
-        description={details ? `Watch ${details.title} online in HD on bs247 with a built-in player and multiple servers.` : "Stream movies and web series online on bs247."}
+        description={details ? `Watch ${details.title} online in HD on Bs247 with a built-in player and multiple servers.` : "Stream movies and web series online on Bs247."}
         path={`/stream/${type}/${id}`}
       />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 pb-16">
@@ -179,10 +178,6 @@ export default function StreamWatch() {
                 posterPath={details.poster_path}
                 voteAverage={details.vote_average}
                 releaseDate={details.release_date}
-              />
-              <ShareButton
-                path={`/stream/${type}/${id}${isTv ? `?s=${season}&e=${episode}` : ""}`}
-                title={`Watch ${details.title} on bs247`}
               />
             </div>
           )}

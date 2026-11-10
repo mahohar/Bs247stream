@@ -88,8 +88,8 @@ export default function PlexBrowse({ kind = "movie" }) {
       <div className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6">
         <PlexHeader />
         <Seo
-          title={`bs247 ${label} — Watch & Download Online`}
-          description={`All ${label.toLowerCase()} on bs247 — trending, top rated and newest picks with full details, a built-in player and download links.`}
+          title={`Bs247 ${label} — Watch & Download Online`}
+          description={`All ${label.toLowerCase()} on Bs247 — trending, top rated and newest picks with full details, a built-in player and download links.`}
           path={`/plex/${kind === "movie" ? "movies" : kind === "tv" ? "series" : "anime"}`}
         />
 

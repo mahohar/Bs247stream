@@ -59,6 +59,7 @@ export default async function(req) {
 
     const current = {
       bot_username: settings.bot_username,
+      display_bot_username: settings.display_bot_username || "",
       webhook_set: settings.webhook_set,
       import_key: settings.import_key,
       token_set: !!settings.bot_token,
@@ -187,6 +188,9 @@ export default async function(req) {
       bots = bots.filter((b) => b.id !== id);
       const wasActive = removed && !!settings.bot_token && removed.token === settings.bot_token;
       const updates = { bots };
+      if (removed && settings.display_bot_username && removed.username === settings.display_bot_username) {
+        updates.display_bot_username = '';
+      }
       if (wasActive) {
         updates.bot_token = '';
         updates.bot_username = '';
@@ -199,6 +203,19 @@ export default async function(req) {
         bot_username: wasActive ? '' : settings.bot_username,
         removed_was_active: !!wasActive,
       });
+    }
+
+    // Website par kaunsa bot dikhe — active bot se alag bhi ho sakta hai
+    if (body.set_display_bot !== undefined) {
+      const id = String(body.set_display_bot || "");
+      let username = '';
+      if (id) {
+        const bot = bots.find((b) => String(b.id) === id);
+        if (!bot) return Response.json({ error: 'Bot list me nahi mila' }, { status: 404 });
+        username = bot.username || '';
+      }
+      await base44.asServiceRole.entities.BotSettings.update(settings.id, { display_bot_username: username });
+      return Response.json({ ok: true, bots: viewBots(), ...current, display_bot_username: username });
     }
 
     // Legacy: token = connect & activate this bot

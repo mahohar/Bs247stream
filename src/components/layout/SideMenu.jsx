@@ -103,7 +103,7 @@ export default function SideMenu({ open, onClose, botUsername }) {
             </span>
             <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
-          <p className="mt-2 text-center text-[10px] text-muted-foreground">bs247 · unlock gateway</p>
+          <p className="mt-2 text-center text-[10px] text-muted-foreground">Bs247 · unlock gateway</p>
         </div>
       </aside>
     </div>

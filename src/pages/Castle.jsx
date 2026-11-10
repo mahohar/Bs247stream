@@ -65,7 +65,7 @@ export default function Castle() {
           <CastleNav />
           <Seo
             title="Castle — Watch Movies, Series and Anime Online"
-            description="Castle on bs247 — browse trending movies, web series and anime, then stream or download in every available quality."
+            description="Castle on Bs247 — browse trending movies, web series and anime, then stream or download in every available quality."
             path="/castle"
           />
 

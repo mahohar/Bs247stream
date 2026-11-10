@@ -45,12 +45,12 @@ export default function SiteFooter() {
           <div>
             <Link to="/" className="inline-flex items-center gap-2.5">
               <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl neu-soft">
-                <Image src={BRAND_LOGO} alt="bs247" fittingType="fill" className="h-10 w-10" />
+                <Image src={BRAND_LOGO} alt="Bs247" fittingType="fill" className="h-10 w-10" />
               </span>
-              <span className="font-heading text-base font-semibold tracking-tight">bs247</span>
+              <span className="font-heading text-base font-semibold tracking-tight">Bs247</span>
             </Link>
             <p className="mt-3 max-w-xs text-xs leading-relaxed text-muted-foreground">
-              bs247 — movies, series, file search and link unlock in one calm dark place.
+              Bs247 — movies, series, file search and link unlock in one calm dark place.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Link
@@ -95,7 +95,7 @@ export default function SiteFooter() {
           <div className="rounded-2xl bg-card/60 p-4 neu-inset">
             <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-foreground">Copyright</h2>
             <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-              © {YEAR} bs247. All rights reserved. The bs247 name, logo, layout and site code belong
+              © {YEAR} Bs247. All rights reserved. The Bs247 name, logo, layout and site code belong
               to their respective owner and may not be copied or reused without permission. Movie and series
               titles, posters, ratings and descriptions belong to their original copyright holders and are
               shown here for identification purposes only.
@@ -117,7 +117,7 @@ export default function SiteFooter() {
         </div>
 
         <div className="mt-7 flex flex-col gap-2 border-t border-white/[0.06] pt-5 text-[11px] sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-muted-foreground">bs247 · unlock gateway + file index</p>
+          <p className="text-muted-foreground">Bs247 · unlock gateway + file index</p>
           <p className="text-muted-foreground/70">Built for phones first</p>
         </div>
       </div>

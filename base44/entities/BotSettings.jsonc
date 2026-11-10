@@ -22,6 +22,10 @@
       "type": "string",
       "title": "Active Bot Username"
     },
+    "display_bot_username": {
+      "type": "string",
+      "title": "Website Display Bot Username"
+    },
     "bot_language": {
       "type": "string",
       "title": "Bot Language",

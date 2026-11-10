@@ -62,7 +62,7 @@ export default function DevToolsGuard() {
       <ShieldAlert className="h-9 w-9 text-primary" />
       <p className="font-heading text-lg font-semibold">Developer tools detected</p>
       <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
-        Please close the developer tools panel to continue using bs247.
+        Please close the developer tools panel to continue using Bs247.
       </p>
     </div>
   );

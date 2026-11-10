@@ -4,7 +4,7 @@ import { Download, Copy, Check, Share2, Smartphone, Sparkles } from "lucide-reac
 // Share message: sirf APK download link + referral code (site ka short link nahi)
 function buildMessage(appUrl, code) {
   return [
-    "🎬 Download the bs247 app and get free unlocks",
+    "🎬 Download the Bs247 app and get free unlocks",
     appUrl ? `📥 Download: ${appUrl}` : "",
     code ? `🎟️ My referral code: ${code}` : "",
     code ? "Enter this code in the app to unlock for free." : "",
@@ -32,7 +32,7 @@ export default function AppDownloadCard({ appUrl = "", code = "" }) {
     const message = buildMessage(appUrl, code);
     if (navigator.share) {
       try {
-        await navigator.share({ title: "bs247 app", text: message });
+        await navigator.share({ title: "Bs247 app", text: message });
         return;
       } catch (e) {
         if (e?.name === "AbortError") return;

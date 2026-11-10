@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Search, Loader2, Play, Info, Star, Compass } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import ShareButton from "@/components/ShareButton";
 import { getHome, searchMedia, discoverMedia, getGenres, img } from "@/lib/tmdbClient";
 import { listContinueWatching, listWatchlist } from "@/lib/watchStore";
 import { useAuth } from "@/lib/AuthContext";
@@ -167,8 +166,8 @@ export default function Stream() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Seo
-        title="bs247 Stream — Movies & Series Online"
-        description="Stream movies and web series on bs247. Browse trending titles, search any movie and continue watching where you left off."
+        title="Bs247 Stream — Movies & Series Online"
+        description="Stream movies and web series on Bs247. Browse trending titles, search any movie and continue watching where you left off."
         path="/stream"
       />
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
@@ -179,7 +178,6 @@ export default function Stream() {
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pb-16">
         {/* Section link only — brand TopBar me already hai */}
         <nav className="flex items-center justify-end gap-2 py-3">
-          <ShareButton path="/stream" title="Stream movies and series on bs247" />
           <Link
             to="/files"
             className="text-xs font-medium text-muted-foreground hover:text-white transition-colors"

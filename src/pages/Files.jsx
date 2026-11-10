@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import ShareButton from "@/components/ShareButton";
 import { Search, Loader2, Send, ChevronLeft, ChevronRight, Info, FolderOpen } from "lucide-react";
 import FileCard from "@/components/files/FileCard";
 import DownloadMatches from "@/components/files/DownloadMatches";
@@ -95,8 +94,8 @@ export default function Files() {
   return (
     <div className="min-h-screen text-foreground">
       <Seo
-        title="bs247 File Search — Find and Unlock Files"
-        description="Search the bs247 file index for movies, series, documents and more, then unlock the download link in two quick steps."
+        title="Bs247 File Search — Find and Unlock Files"
+        description="Search the Bs247 file index for movies, series, documents and more, then unlock the download link in two quick steps."
         path="/files"
       />
       <PullToRefresh onRefresh={refresh}>
@@ -104,7 +103,6 @@ export default function Files() {
         <header className="flex items-center justify-between gap-4 py-4 border-b border-white/[0.07]">
           <span className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">File index</span>
           <nav className="flex items-center gap-1.5 text-sm sm:gap-2">
-            <ShareButton path="/files" title="Search files on bs247" />
             <a
               href={botUsername ? `https://t.me/${botUsername}` : "/"}
               target={botUsername ? "_blank" : undefined}
@@ -121,7 +119,7 @@ export default function Files() {
             Site search
           </span>
           <h1 className="mt-4 text-[1.9rem] font-semibold leading-[1.12] tracking-tight sm:text-[2.6rem] sm:leading-[1.08]">
-            Find a file on bs247,
+            Find a file on Bs247,
             <br />
             <span className="neon-gradient-text">unlock it after two ads.</span>
           </h1>

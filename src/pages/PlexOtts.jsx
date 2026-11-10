@@ -27,8 +27,8 @@ export default function PlexOtts() {
       <div className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6">
         <PlexHeader />
         <Seo
-          title="bs247 OTT Platforms — Movies & Series by App"
-          description="Browse the OTT platforms available on bs247 — Netflix, Prime Video, JioHotstar, Zee5, SonyLIV and more. Pick a platform and see every movie and series it has."
+          title="Bs247 OTT Platforms — Movies & Series by App"
+          description="Browse the OTT platforms available on Bs247 — Netflix, Prime Video, JioHotstar, Zee5, SonyLIV and more. Pick a platform and see every movie and series it has."
           path="/plex/otts"
         />
 

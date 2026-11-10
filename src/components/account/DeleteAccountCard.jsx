@@ -56,7 +56,7 @@ export default function DeleteAccountCard() {
         <AlertTriangle className="h-4 w-4" /> Delete account
       </h2>
       <p className="mt-2 max-w-xl text-xs leading-relaxed text-muted-foreground">
-        Remove your bs247 account, its credits and referral history. This cannot be undone and your
+        Remove your Bs247 account, its credits and referral history. This cannot be undone and your
         remaining free unlocks are lost.
       </p>
       <button

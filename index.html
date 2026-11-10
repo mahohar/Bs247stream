@@ -7,22 +7,22 @@
     <link rel="apple-touch-icon" sizes="180x180" href="https://media.base44.com/images/public/6adcf6f9060335d3af83a6b6/f848ab550_generated_image.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#1a1d26" />
-    <title>bs247 — Watch Movies, Series &amp; Anime Online</title>
+    <title>Bs247 — Watch Movies, Series &amp; Anime Online</title>
     <meta
       name="description"
-      content="bs247 — stream and download movies, web series and anime in HD, and unlock files instantly with the bs247 Telegram bot."
+      content="Bs247 — stream and download movies, web series and anime in HD, and unlock files instantly with the Bs247 Telegram bot."
     />
-    <meta name="keywords" content="bs247" />
+    <meta name="keywords" content="Bs247" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="author" content="bs247" />
+    <meta name="author" content="Bs247" />
     <link rel="canonical" href="https://terastream.site/" />
 
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebSite",
-        "name": "bs247",
-        "alternateName": "bs247 movies",
+        "name": "Bs247",
+        "alternateName": "Bs247 movies",
         "url": "https://terastream.site",
         "logo": "https://media.base44.com/images/public/6adcf6f9060335d3af83a6b6/f848ab550_generated_image.png",
         "potentialAction": {
@@ -33,21 +33,21 @@
       }
     </script>
 
-    <meta property="og:site_name" content="bs247" />
+    <meta property="og:site_name" content="Bs247" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="bs247 — Watch Movies, Series &amp; Anime Online" />
+    <meta property="og:title" content="Bs247 — Watch Movies, Series &amp; Anime Online" />
     <meta
       property="og:description"
-      content="bs247 — stream and download movies, web series and anime in HD, and unlock files instantly with the bs247 Telegram bot."
+      content="Bs247 — stream and download movies, web series and anime in HD, and unlock files instantly with the Bs247 Telegram bot."
     />
     <meta property="og:url" content="https://terastream.site/" />
     <meta property="og:image" content="https://media.base44.com/images/public/6adcf6f9060335d3af83a6b6/f848ab550_generated_image.png" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="bs247 — Watch Movies, Series &amp; Anime Online" />
+    <meta name="twitter:title" content="Bs247 — Watch Movies, Series &amp; Anime Online" />
     <meta
       name="twitter:description"
-      content="bs247 — stream and download movies, web series and anime in HD, and unlock files instantly with the bs247 Telegram bot."
+      content="Bs247 — stream and download movies, web series and anime in HD, and unlock files instantly with the Bs247 Telegram bot."
     />
     <meta name="twitter:image" content="https://media.base44.com/images/public/6adcf6f9060335d3af83a6b6/f848ab550_generated_image.png" />
 
@@ -59,15 +59,15 @@
             "@type": "WebSite",
             "@id": "https://terastream.site/#website",
             "url": "https://terastream.site/",
-            "name": "bs247",
-            "alternateName": ["bs247 movies", "bs247 watch online"],
-            "description": "bs247 — watch and download movies, web series and anime online, plus unlock files through the bs247 Telegram bot.",
+            "name": "Bs247",
+            "alternateName": ["Bs247 movies", "Bs247 watch online"],
+            "description": "Bs247 — watch and download movies, web series and anime online, plus unlock files through the Bs247 Telegram bot.",
             "inLanguage": "en"
           },
           {
             "@type": "Organization",
             "@id": "https://terastream.site/#organization",
-            "name": "bs247",
+            "name": "Bs247",
             "url": "https://terastream.site/",
             "logo": {
               "@type": "ImageObject",
@@ -79,8 +79,94 @@
     </script>
 
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" defer></script>
+
+    <script>
+      // App khulte hi saved theme lag jaye (day/night/auto) — flash na ho
+      (function () {
+        try {
+          var mode = localStorage.getItem('bs247_theme') || 'night';
+          if (['night', 'day', 'auto'].indexOf(mode) === -1) mode = 'night';
+          var dark = mode !== 'day' && !(mode === 'auto' && window.matchMedia && !window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var root = document.documentElement;
+          root.classList.toggle('light', !dark);
+          root.classList.toggle('dark', dark);
+          root.style.colorScheme = dark ? 'dark' : 'light';
+        } catch (e) {}
+      })();
+    </script>
+
+    <style>
+      /* ---- App open splash — movie app feel ---- */
+      #boot-splash {
+        position: fixed; inset: 0; z-index: 2147483000; overflow: hidden;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+        background:
+          radial-gradient(58rem 58rem at 50% -6%, rgba(62, 224, 207, 0.2), transparent 62%),
+          radial-gradient(48rem 48rem at 82% 108%, rgba(56, 189, 248, 0.14), transparent 60%),
+          #0b0e15;
+        font-family: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, sans-serif;
+        transition: opacity 0.45s ease, visibility 0.45s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #boot-splash.boot-out { opacity: 0; visibility: hidden; }
+      #boot-splash .bs-stage { position: relative; display: grid; place-items: center; width: 214px; height: 214px; }
+      #boot-splash .bs-ring {
+        position: absolute; inset: 0; border-radius: 50%;
+        border: 1px solid rgba(62, 224, 207, 0.16); border-top-color: rgba(62, 224, 207, 0.9);
+        animation: bs-spin 1.5s linear infinite;
+      }
+      #boot-splash .bs-ring.inner {
+        inset: 26px; border-color: rgba(56, 189, 248, 0.14); border-bottom-color: rgba(56, 189, 248, 0.75);
+        animation-duration: 2.1s; animation-direction: reverse;
+      }
+      #boot-splash .bs-logo {
+        width: 92px; height: 92px; border-radius: 26px; overflow: hidden; display: grid; place-items: center;
+        animation: bs-float 2.6s ease-in-out infinite, bs-glow 2.6s ease-in-out infinite;
+      }
+      #boot-splash .bs-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      #boot-splash .bs-title {
+        margin: 0; font-size: 24px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase;
+        color: #f4f7f9; animation: bs-rise 0.7s ease 0.1s both;
+      }
+      #boot-splash .bs-sub {
+        margin: 0; font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+        color: rgba(244, 247, 249, 0.55); animation: bs-rise 0.7s ease 0.22s both;
+      }
+      #boot-splash .bs-bar {
+        position: relative; width: 132px; height: 3px; margin-top: 8px;
+        border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden;
+      }
+      #boot-splash .bs-bar span {
+        position: absolute; inset: 0; width: 45%; border-radius: 999px;
+        background: linear-gradient(90deg, transparent, #3ee0cf, transparent);
+        animation: bs-slide 1.15s ease-in-out infinite;
+      }
+      @keyframes bs-spin { to { transform: rotate(360deg); } }
+      @keyframes bs-float { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(3px); } }
+      @keyframes bs-glow {
+        0%, 100% { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 18px 44px -14px rgba(62, 224, 207, 0.55); }
+        50% { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 22px 56px -10px rgba(62, 224, 207, 0.85); }
+      }
+      @keyframes bs-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+      @keyframes bs-slide { 0% { transform: translateX(-60%); } 100% { transform: translateX(240%); } }
+      @media (prefers-reduced-motion: reduce) {
+        #boot-splash .bs-ring, #boot-splash .bs-logo, #boot-splash .bs-bar span { animation: none; }
+      }
+    </style>
   </head>
   <body>
+    <div id="boot-splash" role="status" aria-label="Loading Bs247">
+      <div class="bs-stage">
+        <span class="bs-ring"></span>
+        <span class="bs-ring inner"></span>
+        <span class="bs-logo">
+          <img src="https://media.base44.com/images/public/6adcf6f9060335d3af83a6b6/f848ab550_generated_image.png" alt="" width="92" height="92" />
+        </span>
+      </div>
+      <p class="bs-title">Bs247</p>
+      <p class="bs-sub">Movies · Series · Anime</p>
+      <div class="bs-bar"><span></span></div>
+    </div>
     <div id="root"></div>
     <script>
       // Pinch zoom band — browser aur installed app dono me ek jaisa native feel

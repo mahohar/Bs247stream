@@ -62,10 +62,10 @@ export default function Plex() {
       <PullToRefresh onRefresh={loadHome}>
       <div className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6">
         <PlexHeader />
-        <h1 className="sr-only">bs247 — Watch Movies, Web Series and Anime Online</h1>
+        <h1 className="sr-only">Bs247 — Watch Movies, Web Series and Anime Online</h1>
         <Seo
-          title="bs247 Movies & Series — Stream and Download"
-          description="Browse trending movies, web series and anime on bs247. Open any title for full details, a built-in HD player and download links."
+          title="Bs247 Movies & Series — Stream and Download"
+          description="Browse trending movies, web series and anime on Bs247. Open any title for full details, a built-in HD player and download links."
           path="/plex"
         />
 

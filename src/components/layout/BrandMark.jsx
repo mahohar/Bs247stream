@@ -8,10 +8,10 @@ export default function BrandMark({ to = "/", compact = false, onClick, classNam
   return (
     <Link to={to} onClick={onClick} className={`flex shrink-0 items-center gap-2.5 ${className}`}>
       <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-xl neu-soft">
-        <Image src={BRAND_LOGO} alt="bs247" fittingType="fill" className="h-9 w-9" />
+        <Image src={BRAND_LOGO} alt="Bs247" fittingType="fill" className="h-9 w-9" />
       </span>
       {!compact && (
-        <span className="font-heading text-[15px] font-semibold tracking-tight">bs247</span>
+        <span className="font-heading text-[15px] font-semibold tracking-tight">Bs247</span>
       )}
     </Link>
   );
