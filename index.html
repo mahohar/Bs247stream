@@ -119,11 +119,13 @@
         inset: 26px; border-color: rgba(56, 189, 248, 0.14); border-bottom-color: rgba(56, 189, 248, 0.75);
         animation-duration: 2.1s; animation-direction: reverse;
       }
+      /* Gol shape — phone ke app splash (circle mask) se milta hai, isliye koi shape jump nahi */
       #boot-splash .bs-logo {
-        width: 92px; height: 92px; border-radius: 26px; overflow: hidden; display: grid; place-items: center;
+        width: 96px; height: 96px; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+        background: #0b0e15;
         animation: bs-float 2.6s ease-in-out infinite, bs-glow 2.6s ease-in-out infinite;
       }
-      #boot-splash .bs-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      #boot-splash .bs-logo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
       #boot-splash .bs-title {
         margin: 0; font-size: 24px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase;
         color: #f4f7f9; animation: bs-rise 0.7s ease 0.1s both;
@@ -160,7 +162,7 @@
         <span class="bs-ring"></span>
         <span class="bs-ring inner"></span>
         <span class="bs-logo">
-          <img src="https://media.base44.com/images/public/6adcf6f9060335d3af83a6b6/f848ab550_generated_image.png" alt="" width="92" height="92" />
+          <img src="https://media.base44.com/images/public/6adcf6f9060335d3af83a6b6/f848ab550_generated_image.png" alt="" width="96" height="96" />
         </span>
       </div>
       <p class="bs-title">Bs247</p>
