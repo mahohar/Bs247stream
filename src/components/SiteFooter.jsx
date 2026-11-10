@@ -44,8 +44,8 @@ export default function SiteFooter() {
         <div className="grid gap-8 sm:grid-cols-[1.2fr_2fr]">
           <div>
             <Link to="/" className="inline-flex items-center gap-2.5">
-              <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-card neu-soft">
-                <Image src={BRAND_LOGO} alt="bs247" fittingType="fit" className="h-6 w-6" />
+              <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl neu-soft">
+                <Image src={BRAND_LOGO} alt="bs247" fittingType="fill" className="h-10 w-10" />
               </span>
               <span className="font-heading text-base font-semibold tracking-tight">bs247</span>
             </Link>

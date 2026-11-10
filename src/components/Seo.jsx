@@ -3,7 +3,7 @@ import { useEffect } from "react";
 export const SITE_NAME = "bs247";
 export const SITE_ORIGIN = "https://terastream.site";
 export const SITE_IMAGE =
-  "https://media.base44.com/images/public/6adcf6f9060335d3af83a6b6/d4ed26b12_logo.png";
+  "https://media.base44.com/images/public/6adcf6f9060335d3af83a6b6/f848ab550_generated_image.png";
 
 const DEFAULT_DESCRIPTION =
   "bs247 — stream and download movies, web series and anime in HD, and unlock files instantly with the bs247 Telegram bot.";
