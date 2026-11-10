@@ -39,6 +39,7 @@ import AppChrome from '@/components/layout/AppChrome';
 import VisitorPing from '@/components/VisitorPing';
 import ReferralCapture from '@/components/ReferralCapture';
 import AdBlockGuard from '@/components/AdBlockGuard';
+import DevToolsGuard from '@/components/DevToolsGuard';
 import InstallApp from '@/components/InstallApp';
 import Login from '@/pages/Login';
 import Register from '@/pages/Register';
@@ -137,6 +138,7 @@ function App() {
           <VisitorPing />
           <ReferralCapture />
           <AdBlockGuard />
+          <DevToolsGuard />
           <InstallApp />
           <AppChrome />
           <div className="pb-[76px] pt-[calc(3.5rem+env(safe-area-inset-top))] sm:pb-0 sm:pt-[calc(4rem+env(safe-area-inset-top))]">
