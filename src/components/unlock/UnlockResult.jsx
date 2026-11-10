@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Play, Send, Download, CheckCircle2, Copy, X, Film, RefreshCw } from "lucide-react";
+import FullscreenFrame from "@/components/video/FullscreenFrame";
 
 export default function UnlockResult({ data, token, onRefresh }) {
   const [showPlayer, setShowPlayer] = useState(false);
@@ -89,7 +90,7 @@ export default function UnlockResult({ data, token, onRefresh }) {
           {data.direct_play && data.direct_play_url && (
             showDirect ? (
               <div className="space-y-2.5">
-                <div className="relative w-full overflow-hidden rounded-xl border border-white/10 bg-black">
+                <FullscreenFrame className="w-full overflow-hidden rounded-xl border border-white/10 bg-black">
                   <iframe
                     src={data.direct_play_url}
                     title="Direct player"
@@ -98,7 +99,7 @@ export default function UnlockResult({ data, token, onRefresh }) {
                     frameBorder="0"
                     allow="autoplay; fullscreen; encrypted-media"
                   />
-                </div>
+                </FullscreenFrame>
                 <div className="grid grid-cols-2 gap-2">
                   <button onClick={() => setShowDirect(false)} className={secondary}>
                     <X className="h-3.5 w-3.5" /> Close player
@@ -137,13 +138,13 @@ export default function UnlockResult({ data, token, onRefresh }) {
         </div>
       ) : showPlayer && data.play_url ? (
         <div className="space-y-2.5">
-          <div className="relative w-full overflow-hidden rounded-xl border border-white/10 bg-black">
+          <FullscreenFrame className="w-full overflow-hidden rounded-xl border border-white/10 bg-black">
             {data.play_mode === "stream" || data.play_mode === "filebot" ? (
               <video src={data.play_url} controls controlsList="nodownload" playsInline className="aspect-video w-full bg-black" />
             ) : (
               <iframe src={data.play_url} title="Player" className="aspect-video w-full" allowFullScreen frameBorder="0" />
             )}
-          </div>
+          </FullscreenFrame>
           <button onClick={() => setShowPlayer(false)} className="flex w-full items-center justify-center gap-1.5 py-1 text-xs text-muted-foreground hover:text-foreground">
             <X className="h-3.5 w-3.5" /> Close player
           </button>

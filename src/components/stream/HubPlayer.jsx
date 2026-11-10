@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, Loader2, Maximize, Pause, Play, RotateCcw, RotateCw, Volume2, VolumeX } from "lucide-react";
+import { AlertTriangle, Loader2, Maximize, Minimize, Pause, Play, RotateCcw, RotateCw, Smartphone, Volume2, VolumeX } from "lucide-react";
 import { getHubTracks } from "@/lib/hubStream";
+import { useVideoFullscreen } from "@/hooks/useVideoFullscreen";
 import AudioLanguageBar from "@/components/stream/AudioLanguageBar";
 
 const fmt = (v) => {
@@ -17,6 +18,7 @@ const clampAt = (at, total) => Math.min(Math.max(at, 0), Math.max(total - 2, 0))
 export default function HubPlayer({ file }) {
   const videoRef = useRef(null);
   const wrapRef = useRef(null);
+  const { full: isFull, landscape, toggle: toggleFull, rotate } = useVideoFullscreen(wrapRef);
 
   const [meta, setMeta] = useState(null);
   const [metaError, setMetaError] = useState(false);
@@ -118,13 +120,6 @@ export default function HubPlayer({ file }) {
     setMuted(v.muted);
   };
 
-  const full = () => {
-    const el = wrapRef.current;
-    if (!el) return;
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
-  };
-
   const btn = "grid h-9 w-9 place-items-center rounded-lg text-slate-300 transition-colors hover:bg-white/10 hover:text-white";
 
   return (
@@ -213,8 +208,21 @@ export default function HubPlayer({ file }) {
           <span className="ml-1 text-[11px] tabular-nums text-slate-400">
             {fmt(drag ?? pos)} / {fmt(total)}
           </span>
-          <button type="button" onClick={full} className={`${btn} ml-auto`} aria-label="Fullscreen">
-            <Maximize className="h-4 w-4" />
+          <button
+            type="button"
+            onClick={rotate}
+            className={`${btn} ml-auto`}
+            aria-label={landscape ? "Rotate to portrait" : "Rotate to landscape"}
+          >
+            <Smartphone className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={toggleFull}
+            className={btn}
+            aria-label={isFull ? "Exit fullscreen" : "Fullscreen"}
+          >
+            {isFull ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
           </button>
         </div>
 

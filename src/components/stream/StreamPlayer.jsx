@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { RotateCw, Loader2, TriangleAlert, SkipForward } from "lucide-react";
+import FullscreenFrame from "@/components/video/FullscreenFrame";
 
 const SLOW_MS = 11000;
 
@@ -24,7 +25,7 @@ export default function StreamPlayer({ src, title, loading, onReload, nextServer
 
   return (
     <div className="space-y-3">
-      <div className="relative rounded-2xl overflow-hidden bg-black border border-slate-800">
+      <FullscreenFrame className="rounded-2xl overflow-hidden bg-black border border-slate-800">
         {loading ? (
           <div className="aspect-video flex items-center justify-center">
             <Loader2 className="w-7 h-7 animate-spin text-sky-400" />
@@ -57,7 +58,7 @@ export default function StreamPlayer({ src, title, loading, onReload, nextServer
             <RotateCw className="w-4 h-4" />
           </button>
         )}
-      </div>
+      </FullscreenFrame>
 
       {!loading && slow && (
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3.5 space-y-3">

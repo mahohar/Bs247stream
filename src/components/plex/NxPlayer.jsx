@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { embedUrl } from "@/lib/nxClient";
+import FullscreenFrame from "@/components/video/FullscreenFrame";
 
 export default function NxPlayer({ type, id, season, episode, title }) {
   const [loading, setLoading] = useState(true);
@@ -11,7 +12,7 @@ export default function NxPlayer({ type, id, season, episode, title }) {
   }, [src]);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-black">
+    <FullscreenFrame className="overflow-hidden rounded-2xl border border-white/[0.08] bg-black">
       <div className="aspect-video w-full">
         <iframe
           key={src}
@@ -31,6 +32,6 @@ export default function NxPlayer({ type, id, season, episode, title }) {
           </span>
         </div>
       )}
-    </div>
+    </FullscreenFrame>
   );
 }

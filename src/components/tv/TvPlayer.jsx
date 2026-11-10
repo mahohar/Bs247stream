@@ -3,6 +3,7 @@ import { Loader2 } from "lucide-react";
 import useTvPlayback from "@/components/tv/useTvPlayback";
 import TvPlayerHeader from "@/components/tv/TvPlayerHeader";
 import TvPlaybackNotice from "@/components/tv/TvPlaybackNotice";
+import FullscreenFrame from "@/components/video/FullscreenFrame";
 
 export default function TvPlayer({ channel, onClose }) {
   const videoRef = useRef(null);
@@ -14,7 +15,7 @@ export default function TvPlayer({ channel, onClose }) {
   return (
     <div className="neon-panel overflow-hidden">
       <TvPlayerHeader channel={channel} label={label} onClose={onClose} />
-      <div className="relative aspect-video w-full bg-background">
+      <FullscreenFrame className="aspect-video w-full bg-background">
         <video ref={videoRef} controls playsInline preload="auto" className="h-full w-full" />
         {(state === "loading" || state === "buffering") && (
           <div className="pointer-events-none absolute inset-0 grid place-items-center" role="status" aria-label="Loading live stream">
@@ -22,7 +23,7 @@ export default function TvPlayer({ channel, onClose }) {
           </div>
         )}
         {state === "error" && <TvPlaybackNotice failure={failure} onRetry={retry} />}
-      </div>
+      </FullscreenFrame>
     </div>
   );
 }
