@@ -35,7 +35,7 @@ export default function useTvPlayback(channel, videoRef) {
     const ready = () => {
       if (cancelled()) return;
       clearTimeout(startupTimer);
-      setState(video.paused ? "ready" : "live");
+      setState("ready");
     };
     const playing = () => { if (!cancelled()) { clearTimers(); setState("live"); } };
     const waiting = () => {

@@ -36,7 +36,17 @@ export default async function (req) {
     const range = req.headers.get('range');
     if (range) headers.set('Range', range);
 
-    const upstream = await fetch(target, { headers, redirect: 'follow', signal: AbortSignal.timeout(inspection ? 8000 : 240000) });
+    const connecting = new AbortController();
+    const connectTimer = setTimeout(() => connecting.abort(), inspection ? 8000 : 12000);
+    let upstream;
+    try {
+      upstream = await fetch(target, {
+        headers, redirect: 'follow',
+        signal: AbortSignal.any([connecting.signal, AbortSignal.timeout(inspection ? 8000 : 240000)]),
+      });
+    } finally {
+      clearTimeout(connectTimer);
+    }
     if (inspection) return Response.json(await describeStream(upstream, target), { headers: { ...cors, 'Cache-Control': 'no-store' } });
     if (!upstream.ok && upstream.status !== 206 && upstream.status !== 416) {
       await upstream.body?.cancel();
