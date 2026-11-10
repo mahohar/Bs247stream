@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Gift, Copy, Check, Ticket, Users, Sparkles } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { maskedShareUrl, plainShareUrl } from "@/lib/shareLink";
 import { useAuth } from "@/lib/AuthContext";
 
 export default function ReferralCard() {
@@ -22,10 +23,21 @@ export default function ReferralCard() {
     };
   }, [user?.id]);
 
+  const [masked, setMasked] = useState("");
+
+  useEffect(() => {
+    if (!state?.code) return;
+    let alive = true;
+    maskedShareUrl(`/stream?ref=${state.code}`).then((u) => alive && setMasked(u));
+    return () => {
+      alive = false;
+    };
+  }, [state?.code]);
+
   if (!state || state.enabled === false) return null;
 
   const amount = state.reward_amount || 1;
-  const link = state.code ? `${window.location.origin}/stream?ref=${state.code}` : "";
+  const link = state.code ? masked || plainShareUrl(`/stream?ref=${state.code}`) : "";
 
   const copy = async () => {
     try {

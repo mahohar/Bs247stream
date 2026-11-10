@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Gift, Copy, Check, Share2, Ticket, Users, ArrowRight, Loader2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { maskedShareUrl, plainShareUrl } from "@/lib/shareLink";
 import SiteFooter from "@/components/SiteFooter";
 import DeleteAccountCard from "@/components/account/DeleteAccountCard";
 
@@ -20,7 +21,18 @@ export default function ReferralDashboard() {
     };
   }, []);
 
-  const link = state?.code ? `${window.location.origin}/stream?ref=${state.code}` : "";
+  const [masked, setMasked] = useState("");
+
+  useEffect(() => {
+    if (!state?.code) return;
+    let alive = true;
+    maskedShareUrl(`/stream?ref=${state.code}`).then((u) => alive && setMasked(u));
+    return () => {
+      alive = false;
+    };
+  }, [state?.code]);
+
+  const link = state?.code ? masked || plainShareUrl(`/stream?ref=${state.code}`) : "";
   const amount = state?.reward_amount || 1;
 
   const copy = async () => {
