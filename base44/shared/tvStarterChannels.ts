@@ -1,0 +1,21 @@
+// Public broadcaster / free ad-supported channel endpoints, not subscription feeds.
+export const starterChannels = [
+  ['PBSKids.us', 'PBS Kids', 'Kids;Education', 'https://livestream.pbskids.org/out/v1/14507d931bbe48a69287e4850e53443c/est.m3u8', 'https://i.imgur.com/fg8c9WK.png'],
+  ['BabySharkTV.us', 'Baby Shark TV', 'Kids', 'https://newidco-babysharktv-1-us.roku.wurl.tv/playlist.m3u8', 'https://i.imgur.com/SbBKr8L.png'],
+  ['HappyKids.us', 'HappyKids', 'Kids;Family', 'https://dil9xdvretp0f.cloudfront.net/index.m3u8', 'https://i.imgur.com/cPrUCFw.png'],
+  ['ToonGoggles.us', 'ToonGoggles', 'Kids;Animation', 'https://amg01329-otterainc-toongoggles-samsungau-ad-4c.amagi.tv/playlist/amg01329-otterainc-toongoggles-samsungau/playlist.m3u8', 'https://i.imgur.com/JMnxswq.png'],
+  ['KidoodleTV.ca', 'Kidoodle.TV', 'Kids', 'https://amg07653-apmc-amg07653c9-samsung-us-8740.playouts.now.amagi.tv/playlist.m3u8', 'https://i.imgur.com/MaFtbM5.png'],
+  ['MoonbugKids.uk', 'Moonbug Kids', 'Kids', 'https://moonbug-rokuus.amagi.tv/playlist.m3u8', 'https://i.imgur.com/vZHtxQb.png'],
+  ['RedBullTV.at', 'Red Bull TV', 'Sports;Outdoor', 'https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8', 'https://images.pluto.tv/channels/5e7cb84a172a0f0007da69e4/colorLogoPNG.png'],
+  ['MovieSphere.us', 'MovieSphere', 'Movies;Entertainment', 'https://amg00353-lionsgatestudio-moviesphere-xumo-zh5u0.amagi.tv/playlist.m3u8', 'https://i.imgur.com/h1ejU90.png'],
+  ['GravitasMovies.us', 'Gravitas Movies', 'Movies', 'https://d6dg3ebeih71x.cloudfront.net/Gravitas_Movies.m3u8', 'https://i.imgur.com/H2hD4vT.png'],
+  ['WildEarth.za', 'WildEarth', 'Documentary;Education;Outdoor', 'https://dqga3jatxofgx.cloudfront.net/WildEarth.m3u8', 'https://i.imgur.com/Vhv5gjN.png'],
+  ['GustoTV.ca', 'Gusto TV', 'Cooking;Lifestyle', 'https://e75fc053c0d2406fb74cdd71d77e1a7f.mediatailor.us-east-1.amazonaws.com/v1/master/f4e8c53a8367a5b58e20ce054ea3ce25a3e904d3/RakutenTV-eu_GustoTV/playlist.m3u8', 'https://jiotvimages.cdn.jio.com/dare_images/images/Gusto_TV.png'],
+  ['Tastemade.us', 'Tastemade', 'Cooking;Travel;Lifestyle', 'https://rakutenaa-tm-intl-aus-rakuten-eu-n1gtg.amagi.tv/playlist/rakutenAA-tm-intl-aus-rakuten-eu/playlist.m3u8', 'https://i.imgur.com/xP7Ehn8.png'],
+  ['FailArmy.us', 'FailArmy', 'Comedy;Entertainment', 'https://failarmy-international-au.samsung.wurl.tv/playlist.m3u8', 'https://i.imgur.com/VIpQJxL.png'],
+  ['9XJalwa.in', '9X Jalwa', 'Music', 'https://wiselp.wiseplayout.com/9X_Jalwa/master.m3u8', 'https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_9X_JALWA/images/LOGO_HD/image.png'],
+  ['Aastha.in', 'Aastha', 'Religious;Culture', 'https://aasthaott.akamaized.net/110923/smil:aasthatv.smil/index.m3u8', 'https://i.imgur.com/IqgrV92.png'],
+  ['AajTak.in', 'Aaj Tak HD', 'News', 'https://feeds.intoday.in/aajtak/api/aajtakhd/master.m3u8', 'https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_AAJ_TAK/images/LOGO_HD/image.png'],
+  ['ABPNews.in', 'ABP News', 'News', 'https://d1rc86nwwc9fag.cloudfront.net/vglive-sk-472500/abpnews/master.m3u8', 'https://dtil.tmsimg.com/assets/s158138_ld_h15_aa.png?lock=720x540'],
+  ['IndiaTV.in', 'India TV', 'News', 'https://pl-indiatvnews.akamaized.net/out/v1/db79179b608641ceaa5a4d0dd0dca8da/index.m3u8', 'https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_INDIA_TV/images/LOGO_HD/image.png'],
+].map(([id, name, group, url, logo]) => ({ id, name, group, url, logo, provider: 'Free channel picks', mirrors: [] }));
