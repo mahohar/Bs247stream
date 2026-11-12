@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Coins, ArrowUpRight, Loader2, ShieldCheck, Check, Lock } from "lucide-react";
 import OfferStartDialog from "@/components/earn/OfferStartDialog";
 import OfferTimeWarning from "@/components/earn/OfferTimeWarning";
+import OfferViewer from "@/components/earn/OfferViewer";
 
 const minutesLeft = (seconds) => Math.max(1, Math.ceil(seconds / 60));
 
@@ -12,6 +13,7 @@ export default function OfferCard({ offer, busy, onStart, onClaim }) {
   const [locked, setLocked] = useState(Math.max(0, offer.cooldown_left || 0));
   const [verifyLeft, setVerifyLeft] = useState(0);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [viewerUrl, setViewerUrl] = useState("");
 
   useEffect(() => {
     setLocked(Math.max(0, offer.cooldown_left || 0));
@@ -33,11 +35,12 @@ export default function OfferCard({ offer, busy, onStart, onClaim }) {
 
   const open = async () => {
     setDone(false);
-    const res = await onStart(offer);
+    const res = await onStart(offer, { inApp: true });
     if (res?.attempt_id) {
       setAttemptId(res.attempt_id);
       setVerifyLeft(Math.max(5, Number(res.seconds) || Number(offer.seconds) || 30));
       setDialogOpen(false);
+      if (res.url) setViewerUrl(res.url);
     }
     return res;
   };
@@ -140,6 +143,14 @@ export default function OfferCard({ offer, busy, onStart, onClaim }) {
         offer={offer}
         busy={busy}
         onOpenLink={open}
+      />
+
+      <OfferViewer
+        open={!!viewerUrl}
+        url={viewerUrl}
+        title={offer.title}
+        seconds={verifyLeft}
+        onClose={() => setViewerUrl("")}
       />
     </div>
   );

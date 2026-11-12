@@ -23,14 +23,15 @@ export default function Earn() {
     load();
   }, []);
 
-  const start = async (offer) => {
+  const start = async (offer, opts = {}) => {
     setStarting(offer.id);
     setError("");
     setNotice("");
     let out = null;
-    // Click ke turant baad blank tab kholte hain — warna browser ka popup blocker
-    // async response ke baad window.open ko block kar deta hai.
-    const tab = window.open("about:blank", "_blank");
+    // In-app viewer me link site ke andar khulta hai, isliye tab nahi kholte.
+    // Baaki jagah click ke turant baad blank tab kholte hain — warna browser ka
+    // popup blocker async response ke baad window.open ko block kar deta hai.
+    const tab = opts.inApp ? null : window.open("about:blank", "_blank");
     try {
       const res = await base44.functions.invoke("earn", { action: "start", offer_id: offer.id });
       const d = res.data || {};
@@ -38,7 +39,7 @@ export default function Earn() {
         if (tab) {
           tab.opener = null;
           tab.location.href = d.url;
-        } else {
+        } else if (!opts.inApp) {
           window.open(d.url, "_blank", "noopener,noreferrer");
         }
         out = d;
