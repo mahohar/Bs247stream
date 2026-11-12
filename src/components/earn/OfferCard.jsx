@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Coins, ArrowUpRight, Loader2, ShieldCheck, Check, Lock } from "lucide-react";
-import OfferInstructions from "@/components/earn/OfferInstructions";
+import OfferStartDialog from "@/components/earn/OfferStartDialog";
 
 const minutesLeft = (seconds) => Math.max(1, Math.ceil(seconds / 60));
 
@@ -9,6 +9,8 @@ export default function OfferCard({ offer, busy, onStart, onClaim }) {
   const [claiming, setClaiming] = useState(false);
   const [done, setDone] = useState(false);
   const [locked, setLocked] = useState(Math.max(0, offer.cooldown_left || 0));
+  const [verifyLeft, setVerifyLeft] = useState(0);
+  const [dialogOpen, setDialogOpen] = useState(false);
 
   useEffect(() => {
     setLocked(Math.max(0, offer.cooldown_left || 0));
@@ -20,10 +22,23 @@ export default function OfferCard({ offer, busy, onStart, onClaim }) {
     return () => clearTimeout(t);
   }, [locked]);
 
+  // Background verify: admin ke set kiye seconds pure hone tak claim nahi khulta,
+  // aur user ko bacha hua time dikhaya bhi nahi jata.
+  useEffect(() => {
+    if (verifyLeft <= 0) return;
+    const t = setTimeout(() => setVerifyLeft((v) => Math.max(0, v - 1)), 1000);
+    return () => clearTimeout(t);
+  }, [verifyLeft]);
+
   const open = async () => {
     setDone(false);
     const res = await onStart(offer);
-    if (res?.attempt_id) setAttemptId(res.attempt_id);
+    if (res?.attempt_id) {
+      setAttemptId(res.attempt_id);
+      setVerifyLeft(Math.max(5, Number(res.seconds) || Number(offer.seconds) || 30));
+      setDialogOpen(false);
+    }
+    return res;
   };
 
   const claim = async () => {
@@ -64,11 +79,9 @@ export default function OfferCard({ offer, busy, onStart, onClaim }) {
         </span>
       </div>
 
-      <OfferInstructions seconds={offer.seconds} className="mt-3" />
-
-      {attemptId && !isLocked && (
+      {attemptId && !isLocked && verifyLeft > 0 && (
         <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
-          Offer opened. Stay on it for {offer.seconds}s and tap inside that page, then claim here.
+          Offer opened. Click the ad inside that tab, keep it open, then claim here.
         </p>
       )}
 
@@ -79,6 +92,14 @@ export default function OfferCard({ offer, busy, onStart, onClaim }) {
           className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-muted-foreground"
         >
           <Lock className="h-3.5 w-3.5" /> Claimed — available again in {minutesLeft(locked)}m
+        </button>
+      ) : attemptId && verifyLeft > 0 ? (
+        <button
+          type="button"
+          disabled
+          className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-muted-foreground"
+        >
+          <Loader2 className="h-3.5 w-3.5 animate-spin" /> Verifying your visit…
         </button>
       ) : attemptId ? (
         <button
@@ -93,7 +114,7 @@ export default function OfferCard({ offer, busy, onStart, onClaim }) {
       ) : (
         <button
           type="button"
-          onClick={open}
+          onClick={() => setDialogOpen(true)}
           disabled={busy}
           className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-xs font-semibold text-foreground/90 transition-colors hover:border-primary/40 hover:text-primary disabled:opacity-50"
         >
@@ -107,6 +128,14 @@ export default function OfferCard({ offer, busy, onStart, onClaim }) {
           {done ? "Credit added — pick another offer" : "Open offer"}
         </button>
       )}
+
+      <OfferStartDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        offer={offer}
+        busy={busy}
+        onOpenLink={open}
+      />
     </div>
   );
 }

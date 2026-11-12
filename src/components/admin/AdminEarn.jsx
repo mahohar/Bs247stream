@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Coins, Plus, Trash2, Save, Loader2, Copy, Check, RefreshCw } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import EarnTemplates from "@/components/admin/EarnTemplates";
+import { DEFAULT_TEMPLATE_ID, EARN_TEMPLATES } from "@/lib/earnTemplates";
 
 const POSTBACK_BASE = "https://telefilter.base44.app/functions/earnPostback";
 
@@ -37,6 +39,20 @@ export default function AdminEarn() {
   const [error, setError] = useState("");
   const [bulk, setBulk] = useState("");
   const [bulkSaving, setBulkSaving] = useState(false);
+  const [templateId, setTemplateId] = useState(DEFAULT_TEMPLATE_ID);
+
+  const activeTemplate = EARN_TEMPLATES.find((t) => t.id === templateId) || EARN_TEMPLATES[0];
+
+  const applyTemplate = (template) => {
+    setTemplateId(template.id);
+    setForm((f) => ({
+      ...EMPTY,
+      ...template.values,
+      id: f.id,
+      url: f.url || "",
+      postback_key: f.postback_key || newKey(),
+    }));
+  };
 
   const load = async () => {
     try {
@@ -114,13 +130,14 @@ export default function AdminEarn() {
     setBulkSaving(true);
     setError("");
     const base = offers.length;
+    const tpl = activeTemplate.values;
     const payloads = urls.slice(0, 20).map((url, i) => ({
-      title: `Offer ${base + i + 1}`,
-      note: "Open the offer, stay on it, then claim your credit.",
+      title: `${tpl.title} ${base + i + 1}`,
+      note: tpl.note || "",
       url,
-      credits: 1,
-      seconds: 30,
-      cooldown_minutes: 60,
+      credits: Number(tpl.credits) || 1,
+      seconds: Number(tpl.seconds) || 30,
+      cooldown_minutes: Number(tpl.cooldown_minutes) || 60,
       postback_key: newKey(),
       order: base + i,
       enabled: true,
@@ -148,6 +165,8 @@ export default function AdminEarn() {
 
   return (
     <div className="space-y-4">
+      <EarnTemplates activeId={templateId} onPick={applyTemplate} />
+
       <div className="rounded-2xl border border-white/10 bg-card/60 p-4 sm:p-5">
         <div className="flex items-center gap-2">
           <Coins className="h-4 w-4 text-primary" />
@@ -282,8 +301,10 @@ export default function AdminEarn() {
       <div className="rounded-2xl border border-white/10 bg-card/60 p-4 sm:p-5">
         <h2 className="text-sm font-semibold">Quick add — paste Adsterra links</h2>
         <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-          One link per line. Each link becomes a ready offer (1 credit, 30s visit, 1 hour lock) — edit the
-          title later if you want.
+          One link per line. Each link becomes a ready offer from the selected template (
+          {activeTemplate.label}: {activeTemplate.values.credits} credit
+          {Number(activeTemplate.values.credits) > 1 ? "s" : ""}, {activeTemplate.values.seconds}s visit,{" "}
+          {activeTemplate.values.cooldown_minutes}m lock). Edit the title later if you want.
         </p>
         <textarea
           value={bulk}

@@ -28,23 +28,35 @@ export default function Earn() {
     setError("");
     setNotice("");
     let out = null;
+    // Click ke turant baad blank tab kholte hain — warna browser ka popup blocker
+    // async response ke baad window.open ko block kar deta hai.
+    const tab = window.open("about:blank", "_blank");
     try {
       const res = await base44.functions.invoke("earn", { action: "start", offer_id: offer.id });
       const d = res.data || {};
       if (d.url) {
-        window.open(d.url, "_blank", "noopener,noreferrer");
+        if (tab) {
+          tab.opener = null;
+          tab.location.href = d.url;
+        } else {
+          window.open(d.url, "_blank", "noopener,noreferrer");
+        }
         out = d;
-      } else if (d.error === "cooldown") {
-        const mins = Math.max(1, Math.ceil((d.wait || 0) / 60));
-        setError(`This offer is already claimed. Try another offer, or come back in ${mins}m.`);
-      } else if (d.error === "rate_limited") {
-        setError("Too many offer starts today. Please try again tomorrow.");
-      } else if (d.error === "login_required") {
-        setError("Please log in to earn credits.");
       } else {
-        setError("This offer is not available right now.");
+        tab?.close();
+        if (d.error === "cooldown") {
+          const mins = Math.max(1, Math.ceil((d.wait || 0) / 60));
+          setError(`This offer is already claimed. Try another offer, or come back in ${mins}m.`);
+        } else if (d.error === "rate_limited") {
+          setError("Too many offer starts today. Please try again tomorrow.");
+        } else if (d.error === "login_required") {
+          setError("Please log in to earn credits.");
+        } else {
+          setError("This offer is not available right now.");
+        }
       }
     } catch (e) {
+      tab?.close();
       setError("Could not open the offer. Please try again.");
     }
     setStarting("");
@@ -58,7 +70,8 @@ export default function Earn() {
       const res = await base44.functions.invoke("earn", { action: "claim", attempt_id: attemptId });
       const d = res.data || {};
       if (d.ok) {
-        setNotice(`+${d.credits} credit added. Balance: ${d.balance}. This offer is now locked for an hour.`);
+        const lockedMins = Math.max(1, Math.round((Number(d.cooldown_seconds) || 3600) / 60));
+        setNotice(`+${d.credits} credit added. Balance: ${d.balance}. This offer is now locked for ${lockedMins}m.`);
         load();
         return d;
       }
@@ -143,9 +156,9 @@ export default function Earn() {
                   <ShieldCheck className="h-3 w-3" /> How it is confirmed
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                  Open the offer, stay on that page for the required seconds and tap inside it once, then claim.
-                  The server checks the visit against your account, so early taps, refreshes or a page you never
-                  touched do not count. Each offer pays once per hour.
+                  Open the offer, click once on the ad inside that page and let it run in the background, then
+                  claim. The check runs on our server, so instant claims, refreshes or a page you never touched
+                  do not count. Each offer pays once per lock period.
                 </p>
               </div>
             </div>
