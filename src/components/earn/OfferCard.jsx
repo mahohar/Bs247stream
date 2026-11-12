@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Coins, ArrowUpRight, Loader2, ShieldCheck, Check, Lock } from "lucide-react";
 import OfferStartDialog from "@/components/earn/OfferStartDialog";
+import OfferTimeWarning from "@/components/earn/OfferTimeWarning";
 
 const minutesLeft = (seconds) => Math.max(1, Math.ceil(seconds / 60));
 
@@ -83,6 +84,10 @@ export default function OfferCard({ offer, busy, onStart, onClaim }) {
         <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
           Offer opened. Click the ad inside that tab, keep it open, then claim here.
         </p>
+      )}
+
+      {attemptId && !isLocked && verifyLeft > 0 && verifyLeft <= 30 && (
+        <OfferTimeWarning url={offer.url} secondsLeft={verifyLeft} />
       )}
 
       {isLocked ? (
