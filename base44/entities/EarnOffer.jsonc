@@ -1,0 +1,70 @@
+{
+  "name": "EarnOffer",
+  "title": "EarnOffer",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "title": "Offer Title"
+    },
+    "note": {
+      "type": "string",
+      "title": "Short Description"
+    },
+    "url": {
+      "type": "string",
+      "title": "Offer Link (Adsterra direct link)"
+    },
+    "credits": {
+      "type": "integer",
+      "title": "Credits per Completion",
+      "default": 1
+    },
+    "seconds": {
+      "type": "integer",
+      "title": "Suggested Visit Seconds",
+      "default": 30
+    },
+    "postback_key": {
+      "type": "string",
+      "title": "Postback Secret Key"
+    },
+    "order": {
+      "type": "integer",
+      "title": "Order",
+      "default": 0
+    },
+    "enabled": {
+      "type": "boolean",
+      "title": "Enabled",
+      "default": true
+    }
+  },
+  "required": [
+    "title",
+    "url",
+    "credits"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

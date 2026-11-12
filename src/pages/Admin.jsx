@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Settings2, SlidersHorizontal, BarChart3, Megaphone, Upload, Send, Copy, TrendingUp, Database, FileText, Radio, FileJson, Link2, Server, ListVideo } from "lucide-react";
+import { Settings2, SlidersHorizontal, BarChart3, Megaphone, Upload, Send, Copy, TrendingUp, Database, FileText, Radio, FileJson, Link2, Server, ListVideo, Coins } from "lucide-react";
 import AdminSetup from "@/components/admin/AdminSetup";
 import AdminSettingsTab from "@/components/admin/AdminSettingsTab";
 import AdminStats from "@/components/admin/AdminStats";
@@ -17,9 +17,11 @@ import AdminShortener from "@/components/admin/AdminShortener";
 import AdminTeraBoxApis from "@/components/admin/AdminTeraBoxApis";
 import AdminGate from "@/components/AdminGate";
 import AdminPlaylist from "@/components/admin/AdminPlaylist";
+import AdminEarn from "@/components/admin/AdminEarn";
 
 const TABS = [
   { id: "setup", label: "Setup", icon: Settings2 },
+  { id: "earn", label: "Earn Credits", icon: Coins },
   { id: "shortener", label: "Shortener", icon: Link2 },
   { id: "settings", label: "Settings", icon: SlidersHorizontal },
   { id: "stats", label: "Stats", icon: BarChart3 },
@@ -86,6 +88,7 @@ export default function Admin() {
         </div>
 
         {tab === "setup" && <AdminSetup />}
+        {tab === "earn" && <AdminEarn />}
         {tab === "shortener" && <AdminShortener />}
         {tab === "settings" && <AdminSettingsTab />}
         {tab === "stats" && <AdminStats />}

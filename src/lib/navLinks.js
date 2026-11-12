@@ -17,6 +17,7 @@ import {
   Megaphone,
   Castle,
   Radio,
+  Coins,
 } from "lucide-react";
 
 export const NAV_GROUPS = [
@@ -52,6 +53,7 @@ export const NAV_GROUPS = [
   {
     title: "Account",
     items: [
+      { to: "/earn", label: "Earn credits", icon: Coins },
       { to: "/referral-dashboard", label: "Free unlocks", icon: Ticket },
       { to: "/referral-activity", label: "Referral activity", icon: Users },
     ],

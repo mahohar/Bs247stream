@@ -35,6 +35,7 @@ import Admin from '@/pages/Admin';
 import Help from '@/pages/Help';
 import ReferralDashboard from '@/pages/ReferralDashboard';
 import ReferralActivity from '@/pages/ReferralActivity';
+import Earn from '@/pages/Earn';
 import Analytics from '@/pages/Analytics';
 import AdSettings from '@/pages/AdSettings';
 import AppChrome from '@/components/layout/AppChrome';
@@ -110,6 +111,7 @@ const AuthenticatedApp = () => {
       <Route path="/unlock" element={<UnlockPage />} />
       <Route path="/watch" element={<TgWatch />} />
       <Route path="/terabox" element={<TeraBox />} />
+      <Route path="/earn" element={<Earn />} />
       <Route path="/help" element={<Help />} />
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
         <Route path="/admin" element={<Admin />} />

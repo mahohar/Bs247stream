@@ -1,7 +1,4 @@
 import { MousePointerClick, CheckCircle2, Clock, Lock, Loader2, ArrowRight } from "lucide-react";
-import AdVerifyPanel from "@/components/unlock/AdVerifyPanel";
-
-const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
 export default function StageCard({
   step,
@@ -25,7 +22,7 @@ export default function StageCard({
   const retrying = phase === "retry";
   const ready = timerDone && started && (links.length === 0 || (allClicked && retrying));
 
-  // Har waqt saaf instruction — user ko pata rahe next kya karna hai
+  // Har waqt saaf instruction — koi countdown nahi, sirf next step
   const guide = links.length === 0
     ? {
         tone: "border-white/10 bg-white/[0.03] text-muted-foreground",
@@ -36,10 +33,10 @@ export default function StageCard({
         tone: "border-white/10 bg-white/[0.03] text-muted-foreground",
         text: "Step 1 — tap the sponsor link above. It opens in a new tab; stay there a few seconds, then come back here.",
       }
-    : remaining > 0
+    : !timerDone
       ? {
           tone: "border-primary/30 bg-primary/10 text-primary",
-          text: `Step 2 — keep the sponsor page open. ${remaining}s left on the timer; press the button after it finishes.`,
+          text: "Step 2 — keep the sponsor page open for a few seconds, then come back and press the button.",
         }
       : retrying
         ? {
@@ -59,7 +56,7 @@ export default function StageCard({
           <h2 className="mt-1 text-lg font-semibold tracking-tight sm:text-xl">{title}</h2>
         </div>
         <span
-          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium tabular-nums ${
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium ${
             failed
               ? "border-amber-400/30 bg-amber-400/10 text-amber-300"
               : retrying && timerDone
@@ -68,27 +65,8 @@ export default function StageCard({
           }`}
         >
           <Clock className="h-3.5 w-3.5" />
-          {!started
-            ? `${seconds}s timer`
-            : remaining > 0
-              ? fmt(remaining)
-              : retrying
-                ? "Verifying"
-                : failed
-                  ? "2nd visit needed"
-                  : "Timer completed"}
+          {!started ? "Ready" : retrying ? "Verifying" : failed ? "2nd visit needed" : "Visit done"}
         </span>
-      </div>
-
-      <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-        <div
-          className={`h-full rounded-full transition-all duration-500 ${
-            failed ? "bg-amber-400" : timerDone ? "bg-emerald-400" : "bg-gradient-to-r from-primary to-accent"
-          }`}
-          style={{
-            width: `${started ? Math.min(100, Math.round(((seconds - remaining) / Math.max(seconds, 1)) * 100)) : 0}%`,
-          }}
-        />
       </div>
 
       {links.length > 0 ? (
@@ -130,7 +108,7 @@ export default function StageCard({
           })}
         </div>
       ) : (
-        <p className="mt-4 text-sm text-muted-foreground">No sponsor link in this stage — only the timer runs.</p>
+        <p className="mt-4 text-sm text-muted-foreground">No sponsor link in this stage.</p>
       )}
 
       {links.length > 0 && (
@@ -140,7 +118,7 @@ export default function StageCard({
         </p>
       )}
 
-      {failed ? (
+      {failed && (
         <div className="mt-4 rounded-xl border border-amber-400/30 bg-amber-400/10 p-4">
           <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-200">
             <Clock className="h-4 w-4" /> Visit 1 done — one more to confirm
@@ -150,8 +128,6 @@ export default function StageCard({
             button below unlocks.
           </p>
         </div>
-      ) : (
-        <AdVerifyPanel seconds={seconds} remaining={remaining} started={started} />
       )}
 
       {children}

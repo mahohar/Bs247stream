@@ -31,6 +31,7 @@ const COLUMNS = [
     links: [
       { to: "/blog", label: "Blog" },
       { to: "/help", label: "Help" },
+      { to: "/earn", label: "Earn credits" },
       { to: "/referral-dashboard", label: "Free unlocks" },
       { to: "/referral-activity", label: "Referral activity" },
     ],

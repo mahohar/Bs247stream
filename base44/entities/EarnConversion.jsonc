@@ -1,0 +1,88 @@
+{
+  "name": "EarnConversion",
+  "title": "EarnConversion",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "title": "User ID"
+    },
+    "user_email": {
+      "type": "string",
+      "title": "User Email"
+    },
+    "offer_id": {
+      "type": "string",
+      "title": "Offer ID"
+    },
+    "offer_title": {
+      "type": "string",
+      "title": "Offer Title"
+    },
+    "credits": {
+      "type": "integer",
+      "title": "Credits"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "pending",
+        "earned",
+        "rejected"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red"
+      ],
+      "default": "pending"
+    },
+    "event_id": {
+      "type": "string",
+      "title": "Provider Event ID"
+    },
+    "source": {
+      "type": "string",
+      "title": "Source"
+    },
+    "earned_at": {
+      "type": "string",
+      "title": "Earned At"
+    }
+  },
+  "required": [
+    "user_id",
+    "offer_id",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
