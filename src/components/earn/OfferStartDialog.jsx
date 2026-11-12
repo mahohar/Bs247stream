@@ -17,18 +17,20 @@ const STEPS = [
 export default function OfferStartDialog({ open, onOpenChange, offer, busy, onOpenLink }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-h-[90vh] w-[calc(100%-1.25rem)] max-w-md gap-3 overflow-y-auto rounded-2xl p-4 sm:w-full sm:gap-4 sm:p-6">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
             <AlertTriangle className="h-4 w-4 text-amber-400" />
             Read before opening
           </DialogTitle>
-          <DialogDescription className="text-xs">{offer.title}</DialogDescription>
+          <DialogDescription className="line-clamp-2 break-words pr-6 text-xs">
+            {offer.title}
+          </DialogDescription>
         </DialogHeader>
 
-        <ol className="space-y-2.5 text-xs leading-relaxed text-foreground/85">
+        <ol className="space-y-2 text-[12px] leading-relaxed text-foreground/85 sm:space-y-2.5 sm:text-[13px]">
           {STEPS.map((step, i) => (
-            <li key={i} className="flex gap-2.5">
+            <li key={i} className="flex gap-2 sm:gap-2.5">
               <span className="mt-px grid h-4 w-4 shrink-0 place-items-center rounded-full bg-primary/15 text-[10px] font-bold text-primary">
                 {i + 1}
               </span>
@@ -37,11 +39,11 @@ export default function OfferStartDialog({ open, onOpenChange, offer, busy, onOp
           ))}
         </ol>
 
-        <div className="rounded-xl border border-amber-400/25 bg-amber-400/[0.07] p-3">
+        <div className="rounded-xl border border-amber-400/40 bg-amber-400/10 p-3 sm:p-3.5">
           <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-amber-300">
             <MousePointerClick className="h-3 w-3" /> Important
           </p>
-          <p className="mt-1.5 text-[11px] leading-relaxed text-amber-100/90">
+          <p className="mt-1.5 text-[11.5px] leading-relaxed text-amber-200 sm:text-xs">
             The visit is checked in the background. Closing the tab, refreshing it or claiming too fast means no
             credit. One credit per offer, then that offer stays locked for a while.
           </p>
