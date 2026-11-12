@@ -22,10 +22,10 @@ export default function AdminImport() {
 import requests
 from telethon import TelegramClient
 
-# ==== YAHAN APNI VALUES DALO ====
-API_ID = 123456                     # my.telegram.org se "api development tools"
-API_HASH = "your_api_hash"          # wahi se
-# Saare 7/8 channels yahan likho (username ya -100... id) — ek bhi chhoda to uski files nahi aayengi
+# ==== PUT YOUR VALUES HERE ====
+API_ID = 123456                     # from my.telegram.org "api development tools"
+API_HASH = "your_api_hash"          # from the same page
+# List all your 7/8 channels here (username or -100... id) — any channel left out will not send its files
 CHANNELS = [
     "@channel1",
     "@channel2",
@@ -82,17 +82,17 @@ asyncio.run(main())`;
   return (
     <div className="space-y-5">
       <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
-        <h2 className="font-semibold flex items-center gap-2 text-sm sm:text-base"><Upload className="w-4 h-4 shrink-0 text-sky-400" /> One-time bulk import (10 lakh+ purani files)</h2>
+        <h2 className="font-semibold flex items-center gap-2 text-sm sm:text-base"><Upload className="w-4 h-4 shrink-0 text-sky-400" /> One-time bulk import (1M+ old files)</h2>
         <p className="text-sm text-slate-400 leading-relaxed">
-          Aapke computer se ek baar Telethon script chalani hai — wo channel ki poori history scan karke
-          files ko yahin import karti hai. Steps:
+          You need to run the Telethon script once from your own computer — it scans the channel&apos;s full history
+          and imports the files here. Steps:
         </p>
         <ol className="text-sm text-slate-400 space-y-1.5 list-decimal list-inside">
-          <li>Python install karo, phir terminal me: <code className="text-sky-300 font-mono text-xs">pip install telethon requests</code></li>
-          <li><a href="https://my.telegram.org" target="_blank" rel="noopener noreferrer" className="text-sky-300 underline inline-flex items-center gap-1">my.telegram.org <ExternalLink className="w-3 h-3" /></a> se <b>api_id</b> aur <b>api_hash</b> lo</li>
-          <li>Niche script copy karo, values bhar ke save karo (e.g. <code className="font-mono text-xs text-sky-300">import.py</code>)</li>
-          <li>Run karo: <code className="text-sky-300 font-mono text-xs">python import.py</code> — ek baar phone number + code mangega (aapka Telegram login)</li>
-          <li>Script chalti rahegi — 10 lakh files par ghanton lag sakte hain, band mat karo. Beech me ruk jaye to phir se chala do (duplicates auto-skip honge).</li>
+          <li>Install Python, then in the terminal run: <code className="text-sky-300 font-mono text-xs">pip install telethon requests</code></li>
+          <li><a href="https://my.telegram.org" target="_blank" rel="noopener noreferrer" className="text-sky-300 underline inline-flex items-center gap-1">my.telegram.org <ExternalLink className="w-3 h-3" /></a> to get the <b>api_id</b> and <b>api_hash</b></li>
+          <li>Copy the script below, fill in the values and save it (e.g. <code className="font-mono text-xs text-sky-300">import.py</code>)</li>
+          <li>Run it: <code className="text-sky-300 font-mono text-xs">python import.py</code> — it asks for your phone number + code once (your Telegram login)</li>
+          <li>The script keeps running — a million files can take hours, do not stop it. If it stops midway, run it again (duplicates are skipped automatically).</li>
         </ol>
       </div>
 
@@ -110,7 +110,7 @@ asyncio.run(main())`;
           {script}
         </pre>
         <p className="text-[11px] text-slate-600 mt-3">
-          Script me APP_URL aur IMPORT_KEY already bhar diye gaye hain — sirf API_ID, API_HASH aur CHANNELS (saare 7/8 channels) bharo.
+          APP_URL and IMPORT_KEY are already filled in the script — you only fill API_ID, API_HASH and CHANNELS (all your 7/8 channels).
         </p>
       </div>
     </div>

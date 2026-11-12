@@ -31,7 +31,7 @@ export default function AdminTeraBoxApis() {
       setRows(items);
       setDrafts(Object.fromEntries(items.map((r) => [r.id, { ...r }])));
     } catch {
-      setMsg({ type: "error", text: "API list load nahi hui. Page refresh karo." });
+      setMsg({ type: "error", text: "Could not load the API list. Refresh the page." });
     }
     setLoading(false);
   };
@@ -46,7 +46,7 @@ export default function AdminTeraBoxApis() {
   const save = async (row) => {
     const draft = drafts[row.id];
     if (!draft?.name?.trim() || !draft?.url?.trim()) {
-      setMsg({ type: "error", text: "Name aur URL dono zaroori hain." });
+      setMsg({ type: "error", text: "Both name and URL are required." });
       return;
     }
     setBusy(row.id);
@@ -60,10 +60,10 @@ export default function AdminTeraBoxApis() {
         notes: draft.notes || "",
       });
       resetTeraApisCache();
-      setMsg({ type: "ok", text: "API save ho gayi." });
+      setMsg({ type: "ok", text: "API saved." });
       await load();
     } catch {
-      setMsg({ type: "error", text: "Save fail hua — dobara try karo." });
+      setMsg({ type: "error", text: "Save failed — please try again." });
     }
     setBusy("");
   };
@@ -75,18 +75,18 @@ export default function AdminTeraBoxApis() {
       resetTeraApisCache();
       await load();
     } catch {
-      setMsg({ type: "error", text: "Status change nahi hua." });
+      setMsg({ type: "error", text: "The status was not changed." });
     }
     setBusy("");
   };
 
   const remove = async (row) => {
-    if (!window.confirm(`"${row.name}" delete karni hai?`)) return;
+    if (!window.confirm(`Delete "${row.name}"?`)) return;
     setBusy(row.id);
     try {
       await base44.entities.TeraBoxApi.delete(row.id);
       resetTeraApisCache();
-      setMsg({ type: "ok", text: "API delete ho gayi." });
+      setMsg({ type: "ok", text: "API deleted." });
       await load();
     } catch {
       setMsg({ type: "error", text: "Delete fail hua." });
@@ -96,7 +96,7 @@ export default function AdminTeraBoxApis() {
 
   const add = async () => {
     if (!form.name.trim() || !form.url.trim()) {
-      setMsg({ type: "error", text: "Nayi API ke liye name aur URL bharo." });
+      setMsg({ type: "error", text: "Enter a name and URL for the new API." });
       return;
     }
     setBusy("new");
@@ -110,7 +110,7 @@ export default function AdminTeraBoxApis() {
       });
       resetTeraApisCache();
       setForm({ name: "", url: "", param: "url" });
-      setMsg({ type: "ok", text: "Nayi API add ho gayi." });
+      setMsg({ type: "ok", text: "New API added." });
       await load();
     } catch {
       setMsg({ type: "error", text: "Add fail hua." });
@@ -130,7 +130,7 @@ export default function AdminTeraBoxApis() {
         );
       }
       resetTeraApisCache();
-      setMsg({ type: "ok", text: missing.length ? `${missing.length} default APIs wapas add ho gayi.` : "Saari default APIs pehle se maujood hain." });
+      setMsg({ type: "ok", text: missing.length ? `${missing.length} default APIs added back.` : "All default APIs are already present." });
       await load();
     } catch {
       setMsg({ type: "error", text: "Restore fail hua." });
@@ -143,7 +143,7 @@ export default function AdminTeraBoxApis() {
       <div className="neon-panel p-4 sm:p-5">
         <h2 className="text-sm font-semibold">Add a new TeraBox API</h2>
         <p className="mt-1 text-xs text-muted-foreground">
-          Koi bhi API endpoint jo TeraBox link lekar JSON deta hai. Query param usually <b>url</b> hota hai, kuch APIs <b>link</b> maangti hain.
+          Any API endpoint that takes a TeraBox link and returns JSON. The query param is usually <b>url</b>, some APIs expect <b>link</b>.
         </p>
         <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1.4fr_0.6fr_auto]">
           <input className={INPUT} placeholder="API name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
@@ -177,7 +177,7 @@ export default function AdminTeraBoxApis() {
           <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>
         ) : rows.length === 0 ? (
           <p className="mt-4 rounded-xl border border-dashed border-white/10 py-10 text-center text-xs text-muted-foreground">
-            Koi API save nahi hai — built-in 7 APIs chal rahi hain. Upar se add karo ya defaults restore karo.
+            No API is saved — the 7 built-in APIs are in use. Add one above or restore the defaults.
           </p>
         ) : (
           <div className="mt-4 space-y-3">
@@ -224,7 +224,7 @@ export default function AdminTeraBoxApis() {
           </div>
         )}
         <p className="mt-4 text-[11px] leading-relaxed text-muted-foreground">
-          Order number se player ke "API 1, API 2…" ka sequence tay hota hai. Off karne par wo API player aur title/thumbnail fetching me use nahi hoti.
+          The order number sets the player&apos;s "API 1, API 2…" sequence. When off, that API is not used by the player or for title/thumbnail fetching.
         </p>
       </div>
     </div>

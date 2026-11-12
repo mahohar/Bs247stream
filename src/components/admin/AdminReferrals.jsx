@@ -63,8 +63,8 @@ export default function AdminReferrals() {
           <h2 className="font-semibold">Referral rewards</h2>
         </div>
         <p className="text-xs text-slate-500 mt-1">
-          Referrer ko reward sirf tab milta hai jab uska referred user apna pehla unlock complete kare.
-          Reward = free unlock credits, jisse woh sponsor stages skip kar sakta hai.
+          The referrer gets the reward only when their referred user completes their first unlock.
+          The reward is free unlock credits, which let that user skip the sponsor stages.
         </p>
 
         <div className="mt-4 grid sm:grid-cols-2 gap-4">
@@ -94,7 +94,7 @@ export default function AdminReferrals() {
               className={inputCls}
             />
             <p className="text-[11px] text-slate-600 mt-1">
-              Khali chhodo to dashboard par download button nahi dikhega.
+              Leave it empty and no download button is shown on the dashboard.
             </p>
           </div>
         </div>
@@ -106,7 +106,7 @@ export default function AdminReferrals() {
             onChange={(e) => setCfg({ ...cfg, referral_enabled: e.target.checked })}
             className="accent-sky-500"
           />
-          Referral program on rakho
+          Keep the referral program on
         </label>
 
         <button
@@ -115,7 +115,7 @@ export default function AdminReferrals() {
           className="mt-4 inline-flex items-center gap-2 bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-white text-sm font-semibold rounded-xl px-5 py-2.5 transition-colors"
         >
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : saved ? <CheckCircle2 className="w-4 h-4" /> : <Save className="w-4 h-4" />}
-          {saved ? "Save ho gaya" : "Save karo"}
+          {saved ? "Saved" : "Save"}
         </button>
       </div>
 
@@ -125,7 +125,7 @@ export default function AdminReferrals() {
           <h2 className="font-semibold">Top referrers</h2>
         </div>
         {profiles.length === 0 ? (
-          <p className="text-xs text-slate-500 mt-2">Abhi koi referral nahi hua.</p>
+          <p className="text-xs text-slate-500 mt-2">No referrals yet.</p>
         ) : (
           <div className="mt-3 divide-y divide-slate-800">
             {profiles.map((p) => (

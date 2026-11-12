@@ -86,7 +86,7 @@ export default function Earn() {
         return d;
       }
       if (d.error === "click_required") {
-        setError("Click record nahi hua. Offer ke andar “Click karke offer kholen” dabaiye, phir claim karein.");
+        setError("Your click was not recorded. Inside the offer tap “Tap to open the offer”, then claim again.");
       } else if (d.error === "too_early") {
         setError(
           `This click was not counted yet. Stay on the offer page for at least ${offer.seconds || 30} seconds, tap inside it once, then claim again.`

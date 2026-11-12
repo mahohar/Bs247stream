@@ -51,14 +51,14 @@ export default function AdminForward() {
         setMessage({ ok: false, text: r.data.error });
       }
     } catch (e) {
-      const msg = e?.response?.data?.error || "Kuch galat ho gaya — dobara try karo.";
+      const msg = e?.response?.data?.error || "Something went wrong — please try again.";
       setMessage({ ok: false, text: msg });
     }
     setBusy(false);
   };
 
   const start = () => {
-    if (!target.trim()) { setMessage({ ok: false, text: "Pehle target channel ID daalo." }); return; }
+    if (!target.trim()) { setMessage({ ok: false, text: "Enter the target channel ID first." }); return; }
     run("start", { target: target.trim() });
   };
 
@@ -75,7 +75,7 @@ export default function AdminForward() {
       <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
         <h2 className="font-semibold flex items-center gap-2 text-sm sm:text-base"><Send className="w-4 h-4 shrink-0 text-sky-400" /> Forward All Files</h2>
         <p className="text-xs text-slate-500 -mt-2">
-          Database me indexed sabhi channels ki files ek target channel me copy ho jayengi. Source channels par koi effect nahi padta — files wahi rahengi. Bot ko target channel me admin hona zaroori hai.
+          Files from every indexed channel in the database are copied into one target channel. Source channels are not affected — the files stay where they are. The bot must be an admin in the target channel.
         </p>
         <input
           value={target}
@@ -104,12 +104,12 @@ export default function AdminForward() {
           {st?.running && !st?.paused && (
             <span className="inline-flex items-center gap-2 text-sm text-emerald-400">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              {st?.busy ? "Files copy ho rahi hain…" : "Forwarding chal raha hai…"}
+              {st?.busy ? "Copying files…" : "Forwarding is running…"}
             </span>
           )}
           {st?.running && st?.paused && (
             <span className="inline-flex items-center gap-2 text-sm text-amber-400">
-              <Timer className="w-4 h-4" /> Flood cooldown — {st.paused_seconds}s baad khud resume
+              <Timer className="w-4 h-4" /> Flood cooldown — resumes on its own in {st.paused_seconds}s
             </span>
           )}
         </div>
@@ -136,7 +136,7 @@ export default function AdminForward() {
       <div className="flex items-start gap-3 bg-emerald-500/5 border border-emerald-500/25 rounded-2xl p-5">
         <Timer className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
         <p className="text-xs text-emerald-200/80 leading-relaxed">
-          Forwarding ab server par chalta hai — browser ya laptop band hone par bhi files jaati rahengi. Speed flood-safe hai (~12-14 files per minute, Telegram limit ke andar). Agar kabhi flood limit aa jaye to system khud ruk kar cooldown ke baad apne aap resume ho jata hai — tumhe kuch dabana nahi padega. Jahan chhoda tha wahin se aage badhega.
+          Forwarding now runs on the server — files keep going even with your browser or laptop closed. The speed is flood-safe (~12-14 files per minute, inside Telegram&apos;s limits). If a flood limit ever hits, the system pauses on its own and resumes after the cooldown — you do not need to press anything. It continues exactly where it stopped.
         </p>
       </div>
     </div>

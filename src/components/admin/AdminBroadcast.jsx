@@ -13,11 +13,11 @@ export default function AdminBroadcast() {
     setMessage(null);
     try {
       const res = await base44.functions.invoke("broadcastSend", { text: text.trim() });
-      setMessage({ ok: true, text: `Broadcast chal pada — ${res.data.sent_to} users ko bheja jayega (background me).` });
+      setMessage({ ok: true, text: `Broadcast started — it will be sent to ${res.data.sent_to} users (in the background).` });
       setText("");
     } catch (e) {
       const msg = e?.response?.data?.error;
-      setMessage({ ok: false, text: msg === "Forbidden" ? "Sirf admin broadcast kar sakta hai." : "Broadcast fail — dobara try karo." });
+      setMessage({ ok: false, text: msg === "Forbidden" ? "Only an admin can send a broadcast." : "Broadcast failed — please try again." });
     }
     setSending(false);
   };
@@ -26,12 +26,12 @@ export default function AdminBroadcast() {
     <div className="space-y-5">
       <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
         <h2 className="font-semibold flex items-center gap-2 text-sm sm:text-base"><Megaphone className="w-4 h-4 shrink-0 text-sky-400" /> Broadcast to all bot users</h2>
-        <p className="text-xs text-slate-500 -mt-2">Message bot ke har registered user ko jayega. HTML support hai (&lt;b&gt;, &lt;i&gt;).</p>
+        <p className="text-xs text-slate-500 -mt-2">The message goes to every registered user of the bot. HTML is supported (&lt;b&gt;, &lt;i&gt;).</p>
         <textarea
           rows={5}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="🎉 Aaj double upload! Nayi movies channel pe aa gayi — abhi search karo!"
+          placeholder="🎉 Double upload today! New movies are on the channel — search now!"
           className="w-full bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-3 text-sm resize-none focus:outline-none focus:border-sky-500/60"
         />
         <button
@@ -47,7 +47,7 @@ export default function AdminBroadcast() {
       <div className="flex items-start gap-3 bg-amber-500/5 border border-amber-500/25 rounded-2xl p-5">
         <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
         <p className="text-xs text-amber-200/80 leading-relaxed">
-          Telegram rate limits ki wajah se messages batches me jaate hain — bade user base par pura broadcast thoda time le sakta hai.
+          Because of Telegram rate limits messages go out in batches — with a large user base a full broadcast can take a while.
         </p>
       </div>
     </div>

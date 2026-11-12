@@ -52,12 +52,12 @@ export default function AdminIndexTools() {
         setMessage({ ok: true, text: `${res.data.removed} duplicate records hata diye.` });
         load();
       } else if (action === "fix_keywords") {
-        setMessage({ ok: true, text: `${res.data.updated} files ke keywords dobara ban gaye.` });
+        setMessage({ ok: true, text: `Keywords rebuilt for ${res.data.updated} files.` });
         load();
       }
       return res.data;
     } catch (e) {
-      setMessage({ ok: false, text: e?.response?.data?.error || "Kuch galat ho gaya." });
+      setMessage({ ok: false, text: e?.response?.data?.error || "Something went wrong." });
     } finally {
       setBusy("");
     }
@@ -91,7 +91,7 @@ export default function AdminIndexTools() {
       {loading && !overview ? (
         <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-sky-400" /></div>
       ) : !overview ? (
-        <p className="text-sm text-slate-500">Index data load nahi hua — dobara try karo.</p>
+        <p className="text-sm text-slate-500">Could not load index data — please try again.</p>
       ) : (
         <>
           <div className="grid grid-cols-3 gap-3">
@@ -125,7 +125,7 @@ export default function AdminIndexTools() {
               </p>
             )}
             <p className="text-[11px] text-slate-600">
-              {Number(overview.scanned || 0).toLocaleString("en-IN")} records scan hue ({overview.total > overview.scanned ? "pehle " + overview.scanned.toLocaleString("en-IN") + " tak" : "poora index"}).
+              {Number(overview.scanned || 0).toLocaleString("en-IN")} records scanned ({overview.total > overview.scanned ? "up to the first " + overview.scanned.toLocaleString("en-IN") : "the whole index"}).
             </p>
           </div>
 
@@ -138,7 +138,7 @@ export default function AdminIndexTools() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter") runTest(); }}
-                placeholder="jaise: pathan 2023"
+                placeholder="e.g. pathan 2023"
                 className="flex-1 bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-sky-500/60"
               />
               <button
@@ -155,7 +155,7 @@ export default function AdminIndexTools() {
               <div className="space-y-2">
                 <p className="text-[11px] text-slate-500">{(test.results || []).length} results · {test.took_ms} ms</p>
                 {(test.results || []).length === 0 && (
-                  <p className="text-sm text-slate-500">Koi match nahi — file index me nahi hai ya naam alag hai.</p>
+                  <p className="text-sm text-slate-500">No match — the file is not in the index or the name differs.</p>
                 )}
                 {(test.results || []).map((r) => (
                   <div key={r.id} className="bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-2.5 flex items-center gap-3">
@@ -183,14 +183,14 @@ export default function AdminIndexTools() {
           <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6">
             <h3 className="text-sm font-semibold mb-4">Channel wise files</h3>
             {(overview.channels || []).length === 0 ? (
-              <p className="text-sm text-slate-500">Abhi koi indexed channel nahi.</p>
+              <p className="text-sm text-slate-500">No indexed channels yet.</p>
             ) : (
               <div className="space-y-2">
                 {(overview.channels || []).map((c) => (
                   <div key={c.chat_id} className="flex items-center justify-between text-sm bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-2.5">
                     <span className="truncate text-slate-300">
                       {c.title || c.chat_id}
-                      {!c.known && <span className="text-[10px] text-amber-400 ml-2">bot se linked nahi</span>}
+                      {!c.known && <span className="text-[10px] text-amber-400 ml-2">not linked to the bot</span>}
                     </span>
                     <span className="text-sky-400 font-medium shrink-0 ml-3">{Number(c.count || 0).toLocaleString("en-IN")}</span>
                   </div>

@@ -9,7 +9,7 @@ const inputCls =
 const PLACEMENTS = [
   { value: "home_top", label: "Home — top" },
   { value: "home_inline", label: "Home — blog ke niche" },
-  { value: "post_top", label: "Blog post — upar" },
+  { value: "post_top", label: "Blog post — top" },
   { value: "post_bottom", label: "Blog post — niche" },
   { value: "unlock_stage1", label: "Unlock stage 1" },
   { value: "unlock_stage2", label: "Unlock stage 2" },
@@ -65,7 +65,7 @@ export default function AdminBanners() {
       <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
         <div className="flex items-center gap-2">
           <ImageIcon className="w-4 h-4 text-sky-400" />
-          <h2 className="font-semibold">{form.id ? "Banner edit karo" : "Naya banner"}</h2>
+          <h2 className="font-semibold">{form.id ? "Edit banner" : "New banner"}</h2>
         </div>
 
         <div className="grid sm:grid-cols-2 gap-2.5">
@@ -74,7 +74,7 @@ export default function AdminBanners() {
             {PLACEMENTS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
           </select>
         </div>
-        <input value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} placeholder="Banner image URL (Adsterra banner ya apni image)" className={inputCls} />
+        <input value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} placeholder="Banner image URL (Adsterra banner or your own image)" className={inputCls} />
         <input value={form.target_url} onChange={(e) => setForm({ ...form, target_url: e.target.value })} placeholder="Click par kahan jaaye (direct link)" className={inputCls} />
 
         <div className="flex items-center gap-2">
@@ -95,7 +95,7 @@ export default function AdminBanners() {
         <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-sky-400" /></div>
       ) : banners.length === 0 ? (
         <p className="text-xs text-slate-500 text-center py-6 border border-dashed border-slate-800 rounded-2xl">
-          Abhi koi banner nahi — upar se add karo.
+          No banners yet — add one above.
         </p>
       ) : (
         <div className="space-y-2">

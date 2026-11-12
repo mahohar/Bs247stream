@@ -32,13 +32,13 @@ export default function CloneChannels({ clone }) {
           disabled={busy || !clone.token_set}
           className="inline-flex items-center gap-1.5 text-[11px] border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-300 hover:border-slate-500 disabled:opacity-40"
         >
-          {busy && <Loader2 className="w-3 h-3 animate-spin" />} Check karo
+          {busy && <Loader2 className="w-3 h-3 animate-spin" />} Check
         </button>
       </div>
 
       <p className="text-[11px] text-slate-500 leading-relaxed">
-        Telegram file bhejne ke liye clone bot us channel me admin hona chahiye. Neeche se ek tap me add karo — jis channel
-        me add nahi hai, waha bhi file stream/download link se chalti rahegi.
+        The clone bot must be an admin in that channel to send Telegram files. Add it below in one tap — in a channel
+        where it is not added, files still work through the stream/download link.
       </p>
 
       {addLink && clone.token_set && (
@@ -48,7 +48,7 @@ export default function CloneChannels({ clone }) {
           rel="noreferrer"
           className="inline-flex items-center gap-1.5 text-[11px] font-semibold bg-sky-500/10 border border-sky-500/30 text-sky-300 rounded-lg px-2.5 py-1.5 hover:bg-sky-500/20"
         >
-          <Plus className="w-3.5 h-3.5" /> Bot ko channel me add karo
+          <Plus className="w-3.5 h-3.5" /> Add the bot to the channel
         </a>
       )}
 
@@ -57,14 +57,14 @@ export default function CloneChannels({ clone }) {
       {rows && (
         <div className="space-y-1">
           {rows.length === 0 && (
-            <p className="text-[11px] text-slate-500">Abhi koi channel list me nahi — bot ko add karte hi yahan aa jayega.</p>
+            <p className="text-[11px] text-slate-500">No channels in the list yet — one appears here as soon as the bot is added.</p>
           )}
           {rows.map((r) => (
             <div key={r.id} className="flex items-center justify-between gap-2 text-[11px]">
               <span className="truncate text-slate-300">{r.title}</span>
               <span className={`shrink-0 inline-flex items-center gap-1 ${r.ok ? "text-emerald-400" : "text-rose-400"}`}>
                 {r.ok ? <ShieldCheck className="w-3.5 h-3.5" /> : <ShieldAlert className="w-3.5 h-3.5" />}
-                {r.ok ? "admin" : "add nahi hai"}
+                {r.ok ? "admin" : "not added"}
               </span>
             </div>
           ))}
@@ -72,7 +72,7 @@ export default function CloneChannels({ clone }) {
       )}
 
       {!rows && channels.length > 0 && (
-        <p className="text-[11px] text-slate-600">{channels.length} channel list me hain — status dekhne ke liye "Check karo" dabao.</p>
+        <p className="text-[11px] text-slate-600">{channels.length} channels in the list — tap "Check" to see their status.</p>
       )}
     </div>
   );

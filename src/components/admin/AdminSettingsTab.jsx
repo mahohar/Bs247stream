@@ -46,7 +46,7 @@ export default function AdminSettingsTab() {
         web_search_enabled: res.data.web_search_enabled !== false,
       });
     } catch (e) {
-      setMessage({ ok: false, text: "Settings load nahi hui." });
+      setMessage({ ok: false, text: "Could not load the settings." });
     }
   };
 
@@ -61,9 +61,9 @@ export default function AdminSettingsTab() {
     setMessage(null);
     try {
       await base44.functions.invoke("saveSettings", form);
-      setMessage({ ok: true, text: "Settings save ho gayi. Nayi files pe turant apply hongi." });
+      setMessage({ ok: true, text: "Settings saved. They apply to new files right away." });
     } catch (e) {
-      setMessage({ ok: false, text: "Save fail — dobara try karo." });
+      setMessage({ ok: false, text: "Save failed — please try again." });
     }
     setSaving(false);
   };
@@ -104,7 +104,7 @@ export default function AdminSettingsTab() {
               onChange={(e) => setForm({ ...form, auto_delete_minutes: Number(e.target.value) })}
               className={inputCls}
             />
-            <p className="text-[11px] text-slate-600 mt-1">File bhejne ke kitne minute baad delete hogi.</p>
+            <p className="text-[11px] text-slate-600 mt-1">How many minutes after sending a file it is deleted.</p>
           </div>
           <div>
             <label className="text-xs text-slate-500 mb-1.5 block">1 referral par free unlocks</label>
@@ -116,7 +116,7 @@ export default function AdminSettingsTab() {
               onChange={(e) => setForm({ ...form, referral_rewards: Number(e.target.value) })}
               className={inputCls}
             />
-            <p className="text-[11px] text-slate-600 mt-1">Ek successful referral par user ko itni file bilkul free milegi (bina ads/timer).</p>
+            <p className="text-[11px] text-slate-600 mt-1">A user gets this many files completely free per successful referral (no ads/timer).</p>
           </div>
         </div>
 
@@ -139,19 +139,19 @@ export default function AdminSettingsTab() {
       <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
         <div>
           <h2 className="font-semibold flex items-center gap-2"><Search className="w-4 h-4 text-sky-400" /> Search</h2>
-          <p className="text-[11px] text-slate-500 mt-1">Website par Telegram index wali file search aur bot ki search alag-alag on/off karo.</p>
+          <p className="text-[11px] text-slate-500 mt-1">Turn the website&apos;s Telegram file search and the bot&apos;s search on or off separately.</p>
         </div>
         <ToggleRow
           on={form.web_search_enabled}
           onClick={() => setForm({ ...form, web_search_enabled: !form.web_search_enabled })}
           label="Website file search (from Telegram)"
-          hint="Off: site ke Files page par Telegram se koi file nahi dikhegi. Plex aur downloads chalu rahenge."
+          hint="Off: no Telegram files are shown on the site's Files page. Plex and downloads keep working."
         />
         <ToggleRow
           on={form.filter_enabled}
           onClick={() => setForm({ ...form, filter_enabled: !form.filter_enabled })}
           label="Telegram bot search"
-          hint="Off: bot searches ka jawab nahi dega, site par file index bana rahega."
+          hint="Off: the bot will not answer searches; the site index keeps building."
         />
       </div>
 
@@ -159,7 +159,7 @@ export default function AdminSettingsTab() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-semibold flex items-center gap-2"><Lock className="w-4 h-4 text-sky-400" /> Force Join</h2>
-            <p className="text-[11px] text-slate-500 mt-1">Bina join kiye user ko file nahi milegi — search aur delivery dono par check hota hai.</p>
+            <p className="text-[11px] text-slate-500 mt-1">Users who have not joined get no file — both search and delivery are checked.</p>
           </div>
           <button
             type="button"
@@ -205,14 +205,14 @@ export default function AdminSettingsTab() {
         >
           <Plus className="w-3.5 h-3.5" /> Add force-join channel
         </button>
-        <p className="text-[11px] text-slate-600">Private channel ke liye invite link aur chat ID dono do. Bot us channel me admin hona chahiye.</p>
+        <p className="text-[11px] text-slate-600">For a private channel give both the invite link and the chat ID. The bot must be an admin in that channel.</p>
       </div>
 
       <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
         <label className="flex items-center justify-between cursor-pointer">
           <span className="text-sm">
             Chat auto-clean
-            <span className="block text-[11px] text-slate-500">On karne par bot ke saare messages diye gaye time baad khud delete ho jayenge — chat clear rehti hai.</span>
+            <span className="block text-[11px] text-slate-500">When on, all bot messages are deleted on their own after the set time — the chat stays clean.</span>
           </span>
           <button
             type="button"
@@ -224,7 +224,7 @@ export default function AdminSettingsTab() {
         </label>
         {form.clean_chat && (
           <div>
-            <label className="text-xs text-slate-500 mb-1.5 block">Messages delete karo (minutes baad)</label>
+            <label className="text-xs text-slate-500 mb-1.5 block">Delete messages (after minutes)</label>
             <input
               type="number"
               min="1"
@@ -233,7 +233,7 @@ export default function AdminSettingsTab() {
               onChange={(e) => setForm({ ...form, clean_chat_minutes: Number(e.target.value) })}
               className={`${inputCls} sm:w-48`}
             />
-            <p className="text-[11px] text-slate-600 mt-1">Bot ke apne messages itne minute baad delete honge. User ke bheje messages bot delete nahi kar sakta — wo user khud delete kare.</p>
+            <p className="text-[11px] text-slate-600 mt-1">The bot&apos;s own messages are deleted after these many minutes. The bot cannot delete messages sent by users — users delete those themselves.</p>
           </div>
         )}
       </div>
@@ -280,7 +280,7 @@ export default function AdminSettingsTab() {
           rows={3}
           value={form.welcome_message}
           onChange={(e) => setForm({ ...form, welcome_message: e.target.value })}
-          placeholder="/start pe bot jo bhejega. {{name}} = user ka naam. Khali chhodo to default message jayega."
+          placeholder="What the bot sends on /start. {{name}} = the user's name. Leave empty to send the default message."
           className={`${inputCls} resize-none`}
         />
       </div>

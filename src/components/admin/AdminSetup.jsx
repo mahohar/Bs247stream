@@ -28,7 +28,7 @@ export default function AdminSetup() {
       );
       setDisplayId(shown ? shown.id : "");
     } catch (e) {
-      setMessage({ ok: false, text: "Setup data load nahi hua. Dobara try karo." });
+      setMessage({ ok: false, text: "Could not load the setup data. Please try again." });
     }
   };
 
@@ -38,11 +38,11 @@ export default function AdminSetup() {
     setBots(d.bots || []);
     setInfo((prev) => ({ ...(prev || {}), ...d }));
     if (d.webhook_error) {
-      setMessage({ ok: false, text: `Webhook set nahi hua: ${d.webhook_error}. App publish hone ke baad dobara Activate dabao.` });
+      setMessage({ ok: false, text: `Webhook was not set: ${d.webhook_error}. Publish the app, then press Activate again.` });
     } else if (d.webhook_set) {
-      setMessage({ ok: true, text: `@${d.bot_username} active hai + webhook set ho gaya. Ab bot kaam karega!` });
+      setMessage({ ok: true, text: `@${d.bot_username} is active and the webhook is set. The bot will work now!` });
     } else if (!info?.app_url) {
-      setMessage({ ok: true, text: "Bot save ho gaya. Webhook app publish hone ke baad set hota hai — publish karke dobara Activate dabao." });
+      setMessage({ ok: true, text: "Bot saved. The webhook is set once the app is published — publish, then press Activate again." });
     } else {
       setMessage({ ok: true, text: "Done." });
     }
@@ -59,7 +59,7 @@ export default function AdminSetup() {
       setEditingId(null);
     } catch (e) {
       const msg = e?.response?.data?.error;
-      setMessage({ ok: false, text: msg ? `Bot add fail: ${msg}` : "Bot add fail — token sahi hai? BotFather se copy karo." });
+      setMessage({ ok: false, text: msg ? `Could not add the bot: ${msg}` : "Could not add the bot — is the token correct? Copy it from BotFather." });
     }
     setBotBusy(false);
   };
@@ -71,7 +71,7 @@ export default function AdminSetup() {
       const res = await base44.functions.invoke("setupBot", { activate_bot: b.id });
       applyBotRes(res.data);
     } catch (e) {
-      setMessage({ ok: false, text: "Activate fail. Dobara try karo." });
+      setMessage({ ok: false, text: "Activation failed. Please try again." });
     }
     setBotBusy(false);
   };
@@ -85,11 +85,11 @@ export default function AdminSetup() {
       setInfo((prev) => ({ ...(prev || {}), ...res.data }));
       setMessage(
         res.data.removed_was_active
-          ? { ok: false, text: `@${b.username} delete ho gaya — ye active bot tha. Kisi doosre bot ko Activate karo ya naya token add karo.` }
-          : { ok: true, text: `@${b.username} delete ho gaya.` }
+          ? { ok: false, text: `@${b.username} was deleted — it was the active bot. Activate another bot or add a new token.` }
+          : { ok: true, text: `@${b.username} deleted.` }
       );
     } catch (e) {
-      setMessage({ ok: false, text: "Delete fail. Dobara try karo." });
+      setMessage({ ok: false, text: "Delete failed. Please try again." });
     }
     setBotBusy(false);
   };
@@ -105,7 +105,7 @@ export default function AdminSetup() {
       setEditToken("");
     } catch (e) {
       const msg = e?.response?.data?.error;
-      setMessage({ ok: false, text: msg ? `Update fail: ${msg}` : "Update fail — naya token sahi hai?" });
+      setMessage({ ok: false, text: msg ? `Update failed: ${msg}` : "Update failed — is the new token correct?" });
     }
     setBotBusy(false);
   };
@@ -119,11 +119,11 @@ export default function AdminSetup() {
       setMessage({
         ok: true,
         text: res.data.display_bot_username
-          ? `Site par ab @${res.data.display_bot_username} dikhega.`
-          : "Site par active bot dikhega (default).",
+          ? `The site will now show @${res.data.display_bot_username}.`
+          : "The site shows the active bot (default).",
       });
     } catch (e) {
-      setMessage({ ok: false, text: "Display bot save nahi hua. Dobara try karo." });
+      setMessage({ ok: false, text: "Could not save the display bot. Please try again." });
     }
     setDisplayBusy(false);
   };
@@ -139,9 +139,9 @@ export default function AdminSetup() {
       setChannels(res.data.channels || []);
       setNewChannelId("");
       setNewChannelTitle("");
-      setMessage({ ok: true, text: "Channel add ho gaya — bot ko us channel me admin bana mat bhulo." });
+      setMessage({ ok: true, text: "Channel added — remember to make the bot an admin in that channel." });
     } catch (e) {
-      setMessage({ ok: false, text: "Channel add nahi hua. Dobara try karo." });
+      setMessage({ ok: false, text: "Could not add the channel. Please try again." });
     }
     setChannelBusy(false);
   };
@@ -153,7 +153,7 @@ export default function AdminSetup() {
       const res = await base44.functions.invoke("setupBot", { remove_channel: c.id });
       setChannels(res.data.channels || []);
     } catch (e) {
-      setMessage({ ok: false, text: "Channel remove nahi hua. Dobara try karo." });
+      setMessage({ ok: false, text: "Could not remove the channel. Please try again." });
     }
     setChannelBusy(false);
   };
@@ -191,7 +191,7 @@ export default function AdminSetup() {
       {/* Bots */}
       <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
         <h2 className="font-semibold flex items-center gap-2"><KeyRound className="w-4 h-4 text-sky-400" /> My Bots ({bots.length})</h2>
-        <p className="text-[11px] text-slate-500">Jitne bots chaho add karo — ek time pe ek active hota hai (webhook usi pe chalta hai). Baaki list me save rehte hain, kabhi bhi Activate, Update ya Delete kar sakte ho.</p>
+        <p className="text-[11px] text-slate-500">Add as many bots as you want — one is active at a time (the webhook runs on that one). The rest stay saved in the list and you can Activate, Update or Delete them anytime.</p>
 
         {bots.map((b) => (
           <div key={b.id} className="bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-3">
@@ -246,7 +246,7 @@ export default function AdminSetup() {
                   type="password"
                   value={editToken}
                   onChange={(e) => setEditToken(e.target.value)}
-                  placeholder="Naya BotFather token paste karo"
+                  placeholder="Paste the new BotFather token"
                   className="flex-1 bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:border-sky-500/60"
                 />
                 <button
@@ -268,7 +268,7 @@ export default function AdminSetup() {
         ))}
         {!bots.length && (
           <p className="text-xs text-slate-600 border border-dashed border-slate-800 rounded-xl px-4 py-3 text-center">
-            Abhi koi bot nahi — niche token paste karke pehla bot add karo.
+            No bots yet — paste a token below to add your first bot.
           </p>
         )}
 
@@ -300,7 +300,7 @@ export default function AdminSetup() {
             </button>
           </div>
           <p className="text-[11px] text-slate-500">
-            Site ke bot buttons aur bot username isi bot ka dikhega. Search, filter aur webhook waise hi active bot par chalte hain.
+            The site&apos;s bot buttons and bot username come from this bot. Search, filters and the webhook still run on the active bot.
           </p>
         </div>
 
@@ -332,7 +332,7 @@ export default function AdminSetup() {
       <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
           <h3 className="text-sm font-semibold flex items-center gap-2"><Users className="w-4 h-4 text-sky-400" /> Channels ({channels.length})</h3>
-          <p className="text-[11px] text-slate-500">Bot jaise hi kisi channel me admin hota hai, wo yahan auto add ho jata hai.</p>
+          <p className="text-[11px] text-slate-500">As soon as the bot is an admin in a channel, it is added here automatically.</p>
         </div>
         {channels.map((c) => (
           <div key={c.id} className="flex items-center justify-between bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-3">
@@ -352,7 +352,7 @@ export default function AdminSetup() {
         ))}
         {!channels.length && (
           <p className="text-xs text-slate-600 border border-dashed border-slate-800 rounded-xl px-4 py-3 text-center">
-            Abhi koi channel nahi — bot ko channels me admin banao, ya niche se manually add karo.
+            No channels yet — make the bot an admin in your channels, or add them manually below.
           </p>
         )}
         <div className="flex flex-col sm:flex-row gap-2">
@@ -376,12 +376,12 @@ export default function AdminSetup() {
             {channelBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />} Add
           </button>
         </div>
-        <p className="text-[11px] text-slate-600">Private channels me bot ko admin banane par bhi files us channel se aane lagengi — ID manually add karne ki zaroorat nahi, auto-detect ho jayega.</p>
+        <p className="text-[11px] text-slate-600">Once the bot is an admin in private channels, files from those channels start coming in — no need to add the ID manually, it is auto-detected.</p>
       </div>
 
       <div className="text-xs text-slate-500 leading-relaxed border border-slate-800 rounded-2xl p-4 sm:p-5">
         <p className="font-medium text-slate-400 mb-1">Setup steps:</p>
-        <p>1. @BotFather pe bot banao → token copy karo. 2. Token yahan <b>Add Bot</b> karo — jitne bots chaho add karo, phir jo sahi lage us par <b>Activate</b> dabao (ek time pe ek hi active chalta hai). Bot ka token kabhi badle to usi row ke <b>Update</b> button se naya token daal do. 3. Active bot ko <b>saare channels (7/8 sabhi)</b> me admin banao (post + delete rights ke saath) — channels khud detect honge aur sabki files index hongi. 4. App <b>publish</b> karo, phir Activate dobara dabao — webhook set ho jayega.</p>
+        <p>1. Create a bot on @BotFather → copy the token. 2. Add the token here with <b>Add Bot</b> — add as many bots as you want, then press <b>Activate</b> on the one you want (only one is active at a time). If the bot token ever changes, enter the new one with the <b>Update</b> button on that row. 3. Make the active bot an admin in <b>all your channels (all 7/8)</b> (with post + delete rights) — channels are detected on their own and all their files get indexed. 4. <b>Publish</b> the app, then press Activate again — the webhook gets set.</p>
       </div>
     </div>
   );

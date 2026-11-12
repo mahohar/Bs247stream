@@ -23,8 +23,8 @@ export default function AdminShortener() {
           <h2 className="font-semibold">Shortener home</h2>
         </div>
         <p className="text-xs text-slate-500 mt-1">
-          Home page ek link-shortener gateway hai — yahan se unlock stages, banner ads aur blog posts control karo.
-          Movies home par nahi dikhti, sirf bot ke /imdb aur search se unlock hoti hain.
+          The home page is a link-shortener gateway — control unlock stages, banner ads and blog posts from here.
+          Movies are not listed on the home page; they unlock only from the bot&apos;s /imdb and search.
         </p>
       </div>
 

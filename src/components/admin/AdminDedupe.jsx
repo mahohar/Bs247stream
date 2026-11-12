@@ -51,7 +51,7 @@ export default function AdminDedupe() {
       }
       setReport({ total, unique: seen.size, duplicates: dupIds.length, ids: dupIds, samples });
     } catch (e) {
-      setMessage({ ok: false, text: (e && e.message) || "Scan fail hua — dobara try karo." });
+      setMessage({ ok: false, text: (e && e.message) || "Scan failed — please try again." });
     }
     setScanning(false);
   };
@@ -74,7 +74,7 @@ export default function AdminDedupe() {
       setConfirm(false);
       setMessage({ ok: true, text: `${removed.toLocaleString("en-IN")} duplicate records hata diye.` });
     } catch (e) {
-      setMessage({ ok: false, text: `${removed.toLocaleString("en-IN")} hataye, phir ruk gaya — phir se scan karke bache hue hatao.` });
+      setMessage({ ok: false, text: `${removed.toLocaleString("en-IN")} removed, then it stopped — scan again to clear the rest.` });
     }
     setDeleting(false);
   };
@@ -93,13 +93,13 @@ export default function AdminDedupe() {
           className="inline-flex items-center gap-1.5 text-xs border border-slate-700 rounded-lg px-3 py-2 text-slate-300 hover:border-slate-500 disabled:opacity-40"
         >
           {scanning ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ScanSearch className="w-3.5 h-3.5" />}
-          {report ? "Dobara scan" : "Scan karo"}
+          {report ? "Scan again" : "Scan"}
         </button>
       </div>
 
       <p className="text-[11px] text-slate-500 leading-relaxed">
-        Har file ek hi channel + message ID se pehchhani jati hai. Scan poore index ko padhta hai aur sirf extra
-        copies nishaan lagata hai — delete tumhare confirm karne ke baad hota hai. Ek record hamesha bacha rahega.
+        Each file is identified by the same channel + message ID. The scan reads the whole index and only flags
+        extra copies — nothing is deleted until you confirm. One record is always kept.
       </p>
 
       {scanning && (
@@ -146,7 +146,7 @@ export default function AdminDedupe() {
               onClick={() => setConfirm(true)}
               className="inline-flex items-center gap-1.5 text-xs bg-amber-500/15 border border-amber-500/40 text-amber-300 rounded-lg px-3 py-2 hover:bg-amber-500/25"
             >
-              <Trash2 className="w-3.5 h-3.5" /> Duplicates hatao ({report.duplicates.toLocaleString("en-IN")})
+              <Trash2 className="w-3.5 h-3.5" /> Remove duplicates ({report.duplicates.toLocaleString("en-IN")})
             </button>
           )}
 
@@ -158,7 +158,7 @@ export default function AdminDedupe() {
                 className="inline-flex items-center gap-1.5 text-xs bg-rose-500/15 border border-rose-500/40 text-rose-300 rounded-lg px-3 py-2 hover:bg-rose-500/25 disabled:opacity-50"
               >
                 {deleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
-                {deleting ? `${deleted.toLocaleString("en-IN")} / ${report.duplicates.toLocaleString("en-IN")}` : "Haan, pakka hatao"}
+                {deleting ? `${deleted.toLocaleString("en-IN")} / ${report.duplicates.toLocaleString("en-IN")}` : "Yes, remove them"}
               </button>
               <button
                 onClick={() => setConfirm(false)}
@@ -172,7 +172,7 @@ export default function AdminDedupe() {
 
           {report.duplicates === 0 && (
             <p className="text-xs text-emerald-400 flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5" /> Index clean hai — koi duplicate nahi.
+              <CheckCircle2 className="w-3.5 h-3.5" /> The index is clean — no duplicates.
             </p>
           )}
         </div>
@@ -186,7 +186,7 @@ export default function AdminDedupe() {
 
       {deleted > 0 && !message && (
         <p className="text-xs text-slate-400 flex items-center gap-1.5">
-          <RefreshCw className="w-3.5 h-3.5" /> {deleted.toLocaleString("en-IN")} records delete ho rahe hain…
+          <RefreshCw className="w-3.5 h-3.5" /> Deleting {deleted.toLocaleString("en-IN")} records…
         </p>
       )}
     </div>

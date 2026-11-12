@@ -121,7 +121,7 @@ export default function OfferCard({ offer, busy, onStart, onClaim, onConfirmClic
           className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-primary/40 bg-primary/10 px-4 py-2.5 text-xs font-semibold text-primary transition-opacity hover:opacity-90"
         >
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          Verify chal raha hai — offer dobara kholen
+          Verifying — open the offer again
         </button>
       ) : attemptId ? (
         <>
@@ -139,7 +139,7 @@ export default function OfferCard({ offer, busy, onStart, onClaim, onConfirmClic
             onClick={() => attemptUrl && setViewerUrl(attemptUrl)}
             className="mt-2 inline-flex w-full items-center justify-center gap-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-primary"
           >
-            <RotateCw className="h-3 w-3" /> Offer phir se kholen
+            <RotateCw className="h-3 w-3" /> Reopen the offer
           </button>
         </>
       ) : (

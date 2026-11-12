@@ -78,7 +78,7 @@ export default function AdminBlogPosts() {
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <FileText className="w-4 h-4 text-sky-400" />
-            <h2 className="font-semibold">{form.id ? "Post edit karo" : "Naya post"}</h2>
+            <h2 className="font-semibold">{form.id ? "Edit post" : "New post"}</h2>
           </div>
           {form.id && <button onClick={() => setForm(EMPTY)} className="text-xs text-slate-400 hover:text-slate-200">Naya</button>}
         </div>
@@ -90,8 +90,8 @@ export default function AdminBlogPosts() {
           <input type="number" min={1} max={60} value={form.read_minutes} onChange={(e) => setForm({ ...form, read_minutes: e.target.value })} placeholder="Read minutes" className={inputCls} />
         </div>
         <input value={form.cover_image} onChange={(e) => setForm({ ...form, cover_image: e.target.value })} placeholder="Cover image URL" className={inputCls} />
-        <textarea value={form.excerpt} onChange={(e) => setForm({ ...form, excerpt: e.target.value })} placeholder="Short excerpt (list me dikhta hai)" rows={2} className={inputCls} />
-        <textarea value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} placeholder="Content — Markdown chalta hai" rows={8} className={inputCls} />
+        <textarea value={form.excerpt} onChange={(e) => setForm({ ...form, excerpt: e.target.value })} placeholder="Short excerpt (shown in the list)" rows={2} className={inputCls} />
+        <textarea value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} placeholder="Content — Markdown supported" rows={8} className={inputCls} />
 
         <div className="flex items-center gap-4">
           <label className="flex items-center gap-2 text-xs text-slate-300">
@@ -117,7 +117,7 @@ export default function AdminBlogPosts() {
         <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-sky-400" /></div>
       ) : posts.length === 0 ? (
         <p className="text-xs text-slate-500 text-center py-6 border border-dashed border-slate-800 rounded-2xl">
-          Abhi koi post nahi — upar se likho.
+          No posts yet — write one above.
         </p>
       ) : (
         <div className="space-y-2">

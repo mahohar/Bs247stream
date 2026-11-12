@@ -23,7 +23,7 @@ function CloneCard({ clone, onRefresh, onError }) {
       if (res.data.error) onError(res.data.error);
       onRefresh(res.data.clones);
     } catch (e) {
-      onError(e?.response?.data?.error || "Kuch galat ho gaya.");
+      onError(e?.response?.data?.error || "Something went wrong.");
     }
     setBusy(false);
   };
@@ -52,9 +52,9 @@ function CloneCard({ clone, onRefresh, onError }) {
             <Bot className="w-4 h-4 text-sky-400" />
           </div>
           <div>
-            <div className="font-semibold text-sm">{clone.bot_username ? `@${clone.bot_username}` : "Bot connect nahi hai"}</div>
+            <div className="font-semibold text-sm">{clone.bot_username ? `@${clone.bot_username}` : "Bot not connected"}</div>
             <div className="text-[11px] text-slate-500">
-              {clone.token_set ? clone.token_masked : "Token daalo"} · {clone.webhook_set ? "webhook active" : "webhook pending"}
+              {clone.token_set ? clone.token_masked : "Enter token"} · {clone.webhook_set ? "webhook active" : "webhook pending"}
             </div>
           </div>
         </div>
@@ -72,10 +72,10 @@ function CloneCard({ clone, onRefresh, onError }) {
             <Database className="w-3.5 h-3.5 text-sky-400" /> Shared database
           </div>
           <div className="text-[11px] text-slate-500 mt-0.5">
-            {clone.shared_index ? "Poora index + TeraBox data is clone me bhi chalta hai" : "Sirf is clone ki apni files"}
+            {clone.shared_index ? "The full index + TeraBox data works in this clone too" : "Only this clone's own files"}
           </div>
           <div className="text-[11px] text-slate-600 mt-0.5">
-            {clone.own_files ?? 0} apni · {clone.total_files ?? 0} shared files · {clone.terabox_total ?? 0} TeraBox
+            {clone.own_files ?? 0} own · {clone.total_files ?? 0} shared files · {clone.terabox_total ?? 0} TeraBox
           </div>
         </div>
         <button
@@ -135,8 +135,8 @@ function CloneCard({ clone, onRefresh, onError }) {
       </div>
 
       <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-3 text-[11px] text-slate-500 space-y-1">
-        <div>Import key (bulk import ke liye): <span className="font-mono text-slate-300 break-all">{clone.import_key}</span></div>
-        <div>Channels: {(clone.channels || []).length ? clone.channels.map((c) => c.title || c.id).join(", ") : "abhi koi nahi — bot ko channel me admin banao"}</div>
+        <div>Import key (for bulk import): <span className="font-mono text-slate-300 break-all">{clone.import_key}</span></div>
+        <div>Channels: {(clone.channels || []).length ? clone.channels.map((c) => c.title || c.id).join(", ") : "none yet — make the bot an admin in a channel"}</div>
       </div>
     </div>
   );
@@ -152,7 +152,7 @@ export default function AdminClones() {
       const res = await base44.functions.invoke("cloneBot", { action: "list" });
       setClones(res.data.clones || []);
     } catch (e) {
-      setMessage({ ok: false, text: "Clones load nahi hue." });
+      setMessage({ ok: false, text: "Could not load the clones." });
       setClones([]);
     }
   };
@@ -167,7 +167,7 @@ export default function AdminClones() {
       if (res.data.error) setMessage({ ok: false, text: res.data.error });
       else setClones(res.data.clones || []);
     } catch (e) {
-      setMessage({ ok: false, text: e?.response?.data?.error || "Clone nahi bana." });
+      setMessage({ ok: false, text: e?.response?.data?.error || "The clone was not created." });
     }
     setCreating(false);
   };
@@ -177,7 +177,7 @@ export default function AdminClones() {
       <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-3">
         <h2 className="font-semibold flex items-center gap-2"><Bot className="w-4 h-4 text-sky-400" /> Apna Clone Banao</h2>
         <p className="text-xs text-slate-500">
-          Clone me poora system chalta hai — indexing, search, unlock page, ads, auto-delete — aur saath hi poora database (purani + nayi files, TeraBox titles) bhi. Naya clone banate hi main bot ki settings (timer, ad links, force-join, language) copy ho jati hain; sirf bot token apna dalna hota hai.
+          A clone runs the whole system — indexing, search, unlock page, ads, auto-delete — along with the full database (old + new files, TeraBox titles). As soon as a clone is created, the main bot&apos;s settings (timer, ad links, force-join, language) are copied; you only need to enter its own bot token.
         </p>
         <button onClick={create} disabled={creating} className="inline-flex w-full sm:w-auto items-center justify-center gap-2 bg-gradient-to-r from-sky-500 to-indigo-500 text-white font-medium rounded-xl px-5 py-2.5 text-sm disabled:opacity-50">
           {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Naya Clone
@@ -188,7 +188,7 @@ export default function AdminClones() {
       {!clones && <div className="flex justify-center py-12"><Loader2 className="w-7 h-7 animate-spin text-sky-400" /></div>}
 
       {clones && clones.length === 0 && (
-        <p className="text-sm text-slate-500 text-center py-8">Abhi koi clone nahi — upar se banao.</p>
+        <p className="text-sm text-slate-500 text-center py-8">No clones yet — create one above.</p>
       )}
 
       {clones && clones.map((c) => (
@@ -203,7 +203,7 @@ export default function AdminClones() {
       <div className="flex items-start gap-3 bg-amber-500/5 border border-amber-500/25 rounded-2xl p-5">
         <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
         <p className="text-xs text-amber-200/80 leading-relaxed">
-          Setup sirf token se: BotFather se bot banao → token save karo (webhook khud set ho jata hai, main bot ki settings aur poora index bhi copy ho jata hai) → search turant poore database par chalta hai. Telegram file bhejne ke liye clone bot ko channel me admin banana padta hai (Telegram ka rule) — panel me "Bot ko channel me add karo" se ek tap me ho jata hai. Jis channel me add nahi hai, waha bhi file bridge se stream/download link bankar milti hai, aur TeraBox titles bina kisi access ke player me khulte hain.
+          Setup from the token alone: create a bot on BotFather → save the token (the webhook is set automatically and the main bot&apos;s settings and full index are copied) → search runs on the whole database right away. To send Telegram files the clone bot must be an admin in the channel (Telegram&apos;s rule) — the panel&apos;s "Add the bot to the channel" does it in one tap. In a channel where it is not added, the file still comes through the bridge as a stream/download link, and TeraBox titles open in the player without any access.
         </p>
       </div>
     </div>

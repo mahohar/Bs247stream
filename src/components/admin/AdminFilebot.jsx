@@ -21,7 +21,7 @@ export default function AdminFilebot() {
       const res = await base44.functions.invoke("bridgeConfig", { action: "get" });
       apply(res.data);
     } catch (e) {
-      setMessage({ ok: false, text: "Filebot settings load nahi hui." });
+      setMessage({ ok: false, text: "Could not load Filebot settings." });
     }
   };
 
@@ -38,13 +38,13 @@ export default function AdminFilebot() {
         filebot_token: token.trim(),
       });
       if (res.data.error) {
-        setMessage({ ok: false, text: res.data.error === "filebot_token_required" ? "Pehli baar save karte waqt bot token bhi daalo." : "URL sahi nahi hai (https://...)." });
+        setMessage({ ok: false, text: res.data.error === "filebot_token_required" ? "Enter the bot token too on the first save." : "The URL is not valid (https://...)." });
       } else {
         apply(res.data);
-        setMessage({ ok: true, text: "Filebot service save ho gayi — ab Test dabao." });
+        setMessage({ ok: true, text: "Filebot service saved — now press Test." });
       }
     } catch (e) {
-      setMessage({ ok: false, text: "Save fail. Dobara try karo." });
+      setMessage({ ok: false, text: "Save failed. Please try again." });
     }
     setBusy("");
   };
@@ -58,10 +58,10 @@ export default function AdminFilebot() {
       if (res.data.filebot_status === "ok") {
         setMessage({ ok: true, text: `Filebot connected${res.data.filebot_username ? ` — ${res.data.filebot_username}` : ""}` });
       } else {
-        setMessage({ ok: false, text: res.data.filebot_error || "Filebot se connect nahi hua." });
+        setMessage({ ok: false, text: res.data.filebot_error || "Could not connect to Filebot." });
       }
     } catch (e) {
-      setMessage({ ok: false, text: "Test fail — URL aur token check karo." });
+      setMessage({ ok: false, text: "Test failed — check the URL and token." });
     }
     setBusy("");
   };
@@ -85,9 +85,9 @@ export default function AdminFilebot() {
       </div>
 
       <p className="text-[11px] text-slate-500 leading-relaxed">
-        Heroku par chalta aapka filebot yahan se jud jayega. Sirf URL aur bot token yahan daalna hai — token server par
-        save hota hai, browser me kabhi nahi jata. Stream link banane ke liye us deployment me stream API
-        (<span className="font-mono">/health</span> + <span className="font-mono">/stream</span>) hona chahiye.
+        Your filebot running on Heroku connects from here. You only enter the URL and bot token — the token is
+        stored on the server and never reaches the browser. To build stream links, that deployment needs the stream API
+        (<span className="font-mono">/health</span> + <span className="font-mono">/stream</span>) available.
       </p>
 
       <div>
@@ -106,7 +106,7 @@ export default function AdminFilebot() {
           type="password"
           value={token}
           onChange={(e) => setToken(e.target.value)}
-          placeholder={cfg?.filebot_token_set ? "Saved — badalna ho to naya token daalo" : "BotFather ka token"}
+          placeholder={cfg?.filebot_token_set ? "Saved — enter a new token to change it" : "BotFather token"}
           className="w-full bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-3 text-sm font-mono focus:outline-none focus:border-emerald-500/60"
         />
       </div>
@@ -145,7 +145,7 @@ export default function AdminFilebot() {
               {ch.ok ? <CheckCircle2 className="w-3.5 h-3.5 mt-0.5 shrink-0 text-emerald-400" /> : <XCircle className="w-3.5 h-3.5 mt-0.5 shrink-0 text-rose-400" />}
               <span className="text-slate-400 break-all">
                 {ch.title || ch.chat_id}
-                {!ch.ok && <span className="text-rose-300/80"> — bot ko is channel me add karo ({ch.error})</span>}
+                {!ch.ok && <span className="text-rose-300/80"> — add the bot to this channel ({ch.error})</span>}
               </span>
             </div>
           ))}

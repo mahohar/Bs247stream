@@ -24,7 +24,7 @@ export default function AdminBridge() {
       const res = await base44.functions.invoke("bridgeConfig", { action: "get" });
       applyConfig(res.data);
     } catch (e) {
-      setMessage({ ok: false, text: "Bridge settings load nahi hui. Dobara try karo." });
+      setMessage({ ok: false, text: "Could not load bridge settings. Please try again." });
     }
   };
 
@@ -42,13 +42,13 @@ export default function AdminBridge() {
         enabled,
       });
       if (res.data.error) {
-        setMessage({ ok: false, text: res.data.error === "bridge_key_required" ? "Pehli baar save karte waqt bridge key bhi daalo." : "URL sahi nahi hai (https://...)." });
+        setMessage({ ok: false, text: res.data.error === "bridge_key_required" ? "Enter the bridge key too on the first save." : "The URL is not valid (https://...)." });
       } else {
         applyConfig(res.data);
-        setMessage({ ok: true, text: "Bridge settings save ho gayi." });
+        setMessage({ ok: true, text: "Bridge settings saved." });
       }
     } catch (e) {
-      setMessage({ ok: false, text: "Save fail. Dobara try karo." });
+      setMessage({ ok: false, text: "Save failed. Please try again." });
     }
     setBusy("");
   };
@@ -62,10 +62,10 @@ export default function AdminBridge() {
       if (res.data.ok) {
         setMessage({ ok: true, text: `Bridge connected${res.data.account ? ` — account: ${res.data.account}` : ""}` });
       } else {
-        setMessage({ ok: false, text: `Bridge se connect nahi hua: ${res.data.error || "unknown error"}` });
+        setMessage({ ok: false, text: `Could not connect to the bridge: ${res.data.error || "unknown error"}` });
       }
     } catch (e) {
-      setMessage({ ok: false, text: "Test fail — bridge URL/key check karo." });
+      setMessage({ ok: false, text: "Test failed — check the bridge URL and key." });
     }
     setBusy("");
   };
@@ -91,8 +91,8 @@ export default function AdminBridge() {
           </span>
         </div>
         <p className="text-[11px] text-slate-500 leading-relaxed">
-          Private channel ki videos site par stream karne ke liye ek external Telethon bridge server chahiye.
-          Uska chat-member account session wahan hi rehta hai — is app me sirf bridge ka URL aur key save hoti hai.
+          Streaming private channel videos on the site needs an external Telethon bridge server.
+          Its chat-member account session stays there — this app only stores the bridge URL and key.
         </p>
 
         <div>
@@ -111,7 +111,7 @@ export default function AdminBridge() {
             type="password"
             value={key}
             onChange={(e) => setKey(e.target.value)}
-            placeholder={cfg?.key_set ? "Saved — badalna ho to nayi key daalo" : "Bridge par set BRIDGE_KEY"}
+            placeholder={cfg?.key_set ? "Saved — enter a new key to change it" : "Set BRIDGE_KEY on the bridge"}
             className="w-full bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-3 text-sm font-mono focus:outline-none focus:border-sky-500/60"
           />
         </div>
@@ -123,7 +123,7 @@ export default function AdminBridge() {
             onChange={(e) => setEnabled(e.target.checked)}
             className="w-4 h-4 accent-sky-500"
           />
-          Unlock page par in-browser playback chalu rakho
+          Keep in-browser playback on the unlock page
         </label>
 
         <div className="flex flex-wrap gap-2 pt-1">
@@ -159,13 +159,13 @@ export default function AdminBridge() {
       </div>
 
       <div className="text-xs text-slate-500 leading-relaxed border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-1.5 [overflow-wrap:anywhere]">
-        <p className="font-medium text-slate-400">Bridge server par ye do endpoints chahiye</p>
-        <p className="text-slate-400">Ready-made bridge code repo ke <span className="font-mono text-slate-300">bridge/</span> folder me hai — Render par deploy karke yahan URL + key daal do.</p>
+        <p className="font-medium text-slate-400">The bridge server needs these two endpoints</p>
+        <p className="text-slate-400">Ready-made bridge code is in the repo&apos;s <span className="font-mono text-slate-300">bridge/</span> folder — deploy it on Render and enter the URL + key here.</p>
         <p><span className="font-mono text-slate-300">GET /health</span> → <span className="font-mono">{`{ "ok": true, "account": "@username" }`}</span></p>
         <p><span className="font-mono text-slate-300">POST /stream</span> → body <span className="font-mono">{`{ chat_id, message_id }`}</span>, reply <span className="font-mono">{'{ "url": "https://..." }'}</span></p>
-        <p>Dono requests me header <span className="font-mono text-slate-300">X-Bridge-Key</span> aayega — isi key ko yahan save karo. Stream URL short-lived rakho.</p>
-        <p>Bridge me wahi Telegram account login hona chahiye jo aapke private channels me joined hai; Telegram API ID/hash aur session string sirf bridge server par rakho.</p>
-        <p>Bridge error me ho to playback band ho jata hai — Telegram delivery phir bhi chalti rehti hai. Connection theek hone par yahan <b>Test Connection</b> dabao.</p>
+        <p>Both requests carry the <span className="font-mono text-slate-300">X-Bridge-Key</span> header — save that same key here. Keep stream URLs short-lived.</p>
+        <p>The bridge must be logged in with the same Telegram account that is joined to your private channels; keep the Telegram API ID/hash and session string only on the bridge server.</p>
+        <p>If the bridge is in error, playback stops — Telegram delivery keeps working. Once the connection is fixed, press <b>Test Connection</b> here.</p>
       </div>
     </div>
   );

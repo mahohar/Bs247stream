@@ -46,7 +46,7 @@ function StageEditor({ title, hint, links, onLinks }) {
         disabled={links.length >= 5}
         className="mt-2.5 inline-flex items-center gap-1.5 text-xs text-sky-300 border border-sky-500/30 rounded-lg px-3 py-2 hover:bg-sky-500/10 disabled:opacity-40 transition-colors"
       >
-        <Plus className="w-3.5 h-3.5" /> Link add karo
+        <Plus className="w-3.5 h-3.5" /> Add link
       </button>
     </div>
   );
@@ -109,13 +109,13 @@ export default function AdminUnlockStages() {
       <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5">
         <h2 className="font-semibold">Unlock stages</h2>
         <p className="text-xs text-slate-500 mt-1">
-          Dono stage ki Adsterra direct links. Bot file aur bot ki movie unlock — dono isi flow se jaate hain.
+          Adsterra direct links for both stages. Bot file unlocks and bot movie unlocks both use this flow.
         </p>
 
         <div className="mt-4 grid sm:grid-cols-2 gap-4">
           <div>
             <label className="text-xs text-slate-400 flex items-center gap-1.5 mb-1.5">
-              <Clock className="w-3.5 h-3.5 text-sky-400" /> User ko dikhne wala timer (sec)
+              <Clock className="w-3.5 h-3.5 text-sky-400" /> Timer shown to the user (sec)
             </label>
             <input
               type="number"
@@ -125,7 +125,7 @@ export default function AdminUnlockStages() {
               onChange={(e) => setCfg({ ...cfg, visible_seconds: e.target.value })}
               className={`${inputCls} sm:w-32`}
             />
-            <p className="text-[11px] text-slate-600 mt-1">Screen par sirf itna hi time dikhega (default 15).</p>
+            <p className="text-[11px] text-slate-600 mt-1">Only this much time is shown on screen (default 15).</p>
           </div>
           <div>
             <label className="text-xs text-slate-400 flex items-center gap-1.5 mb-1.5">
@@ -139,7 +139,7 @@ export default function AdminUnlockStages() {
               onChange={(e) => setCfg({ ...cfg, background_seconds: e.target.value })}
               className={`${inputCls} sm:w-32`}
             />
-            <p className="text-[11px] text-slate-600 mt-1">Server chupchap itna time verify karta hai (default 40). User ko ye nahi dikhta.</p>
+            <p className="text-[11px] text-slate-600 mt-1">The server verifies silently for this long (default 40). The user does not see it.</p>
           </div>
         </div>
 
@@ -150,20 +150,20 @@ export default function AdminUnlockStages() {
             onChange={(e) => setCfg({ ...cfg, unlock_enabled: e.target.checked })}
             className="accent-sky-500"
           />
-          Two-stage unlock on rakho
+          Keep the two-stage unlock on
         </label>
       </div>
 
       <StageEditor
         title="Stage 1"
-        hint="Pehla page — user yahan ad kholta hai, phir timer chalta hai."
+        hint="First page — the user opens an ad here, then the timer runs."
         links={cfg.stage1_links || []}
         onLinks={(links) => setCfg({ ...cfg, stage1_links: links })}
       />
 
       <StageEditor
         title="Stage 2"
-        hint="Dusra page — yahan bhi ad + timer, uske baad file/movie unlock."
+        hint="Second page — ad + timer here too, then the file/movie unlocks."
         links={cfg.stage2_links || []}
         onLinks={(links) => setCfg({ ...cfg, stage2_links: links })}
       />
@@ -174,7 +174,7 @@ export default function AdminUnlockStages() {
         className="inline-flex items-center gap-2 bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-white text-sm font-semibold rounded-xl px-5 py-2.5 transition-colors"
       >
         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : saved ? <CheckCircle2 className="w-4 h-4" /> : <Save className="w-4 h-4" />}
-        {saved ? "Save ho gaya" : "Save karo"}
+        {saved ? "Saved" : "Save"}
       </button>
     </div>
   );

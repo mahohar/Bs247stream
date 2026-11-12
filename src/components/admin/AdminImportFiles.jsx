@@ -77,7 +77,7 @@ export default function AdminImportFiles() {
       setRows(parsed);
     } catch (err) {
       setRows([]);
-      setResult({ error: "File padhi nahi ja saki — CSV ya JSON check karo." });
+      setResult({ error: "Could not read the file — check the CSV or JSON." });
     }
   };
 
@@ -89,7 +89,7 @@ export default function AdminImportFiles() {
     try {
       const info = await base44.functions.invoke("setupBot", {});
       const key = info.data && info.data.import_key;
-      if (!key) throw new Error("Import key nahi mili — Setup tab check karo.");
+      if (!key) throw new Error("Import key not found — check the Setup tab.");
       let inserted = 0;
       const BATCH = 400;
       for (let i = 0; i < rows.length; i += BATCH) {
@@ -121,12 +121,12 @@ export default function AdminImportFiles() {
       <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
         <h2 className="font-semibold flex items-center gap-2 text-sm sm:text-base"><Upload className="w-4 h-4 shrink-0 text-sky-400" /> Import Files (CSV / JSON)</h2>
         <p className="text-sm text-slate-400 leading-relaxed">
-          Export ki hui list upload karo — records pehle preview honge, phir confirm karne par index me add honge.
-          Har row me <span className="text-sky-300 font-mono text-xs">file_name</span>, <span className="text-sky-300 font-mono text-xs">chat_id</span> aur <span className="text-sky-300 font-mono text-xs">message_id</span> zaroori hai.
+          Upload the exported list — records are previewed first, then added to the index when you confirm.
+          Each row needs <span className="text-sky-300 font-mono text-xs">file_name</span>, <span className="text-sky-300 font-mono text-xs">chat_id</span> and <span className="text-sky-300 font-mono text-xs">message_id</span>.
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <label className="inline-flex items-center gap-2 bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-sm font-medium rounded-xl px-4 py-2.5 cursor-pointer">
-            <FileText className="w-4 h-4" /> File choose karo
+            <FileText className="w-4 h-4" /> Choose file
             <input type="file" accept=".csv,.json" onChange={onFile} className="hidden" />
           </label>
           <button
@@ -138,7 +138,7 @@ export default function AdminImportFiles() {
           {fileName && <span className="text-xs text-slate-500 truncate max-w-[14rem]">{fileName}</span>}
         </div>
         <p className="text-[11px] text-slate-600">
-          Telegram channel ki purani history bot se seedhe nahi padhi ja sakti — uske liye <b>Telethon Script</b> tab ka script chalao. Ye upload un exports ke liye hai jo aapke paas list/CSV me hain.
+          A Telegram channel&apos;s old history cannot be read by the bot directly — run the script in the <b>Telethon Script</b> tab for that. This upload is for exports you already have as a list/CSV.
         </p>
       </div>
 
@@ -157,7 +157,7 @@ export default function AdminImportFiles() {
                 {r.file_name} · {r.chat_id} · #{r.message_id}
               </div>
             ))}
-            {rows.length > 5 && <p className="text-[11px] text-slate-600">+{rows.length - 5} aur records…</p>}
+            {rows.length > 5 && <p className="text-[11px] text-slate-600">+{rows.length - 5} more records…</p>}
           </div>
 
           {importing && (
@@ -175,7 +175,7 @@ export default function AdminImportFiles() {
             className="inline-flex items-center gap-2 bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-sm font-medium rounded-xl px-5 py-2.5 disabled:opacity-50"
           >
             {importing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
-            {importing ? "Import ho raha hai…" : "Import confirm karo"}
+            {importing ? "Importing…" : "Confirm import"}
           </button>
 
           {result && result.error && (
@@ -183,8 +183,8 @@ export default function AdminImportFiles() {
           )}
           {result && !result.error && (
             <p className="text-sm text-emerald-400 flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4" /> {result.inserted.toLocaleString("en-IN")} files index ho gayi
-              {result.total > result.inserted ? ` (${result.total - result.inserted} pehle se thi)` : ""}.
+              <CheckCircle2 className="w-4 h-4" /> {result.inserted.toLocaleString("en-IN")} files indexed
+              {result.total > result.inserted ? ` (${result.total - result.inserted} were already there)` : ""}.
             </p>
           )}
         </div>

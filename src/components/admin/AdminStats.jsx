@@ -48,7 +48,7 @@ export default function AdminStats() {
       {loading && !stats ? (
         <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-sky-400" /></div>
       ) : !stats ? (
-        <p className="text-sm text-slate-500">Stats load nahi hui — dobara try karo.</p>
+        <p className="text-sm text-slate-500">Could not load stats — please try again.</p>
       ) : (
         <>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -63,7 +63,7 @@ export default function AdminStats() {
           <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6">
             <h3 className="text-sm font-semibold mb-4">Searches — last 7 days</h3>
             {!(stats.chart || []).some((d) => d.searches > 0) ? (
-              <p className="text-sm text-slate-500 text-center py-8">Abhi koi search nahi hui — bot chalu hone ke baad yahan chart dikhega.</p>
+              <p className="text-sm text-slate-500 text-center py-8">No searches yet — the chart appears once the bot is live.</p>
             ) : (
               <div className="h-56">
                 <ResponsiveContainer width="100%" height="100%">
@@ -86,7 +86,7 @@ export default function AdminStats() {
           <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6">
             <h3 className="text-sm font-semibold mb-4">Top Searched Queries</h3>
             {(stats.top_searches || []).length === 0 ? (
-              <p className="text-sm text-slate-500">Abhi koi search nahi hui.</p>
+              <p className="text-sm text-slate-500">No searches yet.</p>
             ) : (
               <div className="space-y-2">
                 {stats.top_searches.map((t, i) => (

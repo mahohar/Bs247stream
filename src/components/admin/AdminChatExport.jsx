@@ -63,7 +63,7 @@ export default function AdminChatExport() {
       setRows([]);
       setChats([]);
       setResumeAt(0);
-      setResult({ error: "Ye JSON padhi nahi ja saki — Telegram ka 'result.json' file choose karo." });
+      setResult({ error: "Could not read this JSON — choose Telegram's 'result.json' file." });
     }
     setReading(false);
     input.value = "";
@@ -90,7 +90,7 @@ export default function AdminChatExport() {
     try {
       const info = await base44.functions.invoke("setupBot", {});
       const key = info.data && info.data.import_key;
-      if (!key) throw new Error("Import key nahi mili — Setup tab se bot save karo.");
+      if (!key) throw new Error("Import key not found — save the bot in the Setup tab.");
 
       const batches = [];
       for (let i = startAt; i < rows.length; i += BATCH) batches.push(rows.slice(i, i + BATCH));
@@ -165,14 +165,14 @@ export default function AdminChatExport() {
     <div className="space-y-5">
       <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
         <h2 className="font-semibold flex items-center gap-2 text-sm sm:text-base">
-          <FileJson className="w-4 h-4 shrink-0 text-sky-400" /> Chat Export (JSON) se purani files
+          <FileJson className="w-4 h-4 shrink-0 text-sky-400" /> Old files from a Chat Export (JSON)
         </h2>
         <p className="text-sm text-slate-400 leading-relaxed">
-          Telegram Desktop me channel par right-click → <b>Export chat history</b> → format <b>JSON</b> chuno.
-          Jo <span className="text-sky-300 font-mono text-xs">result.json</span> mile, wo yahan upload karo —
-          uski saari video/document files ek saath index ho jayengi aur search me aane lagengi.
-          Purani files pehle se index hain to duplicate nahi hongi. Import beech me ruk jaye to wahi file
-          dobara choose karo — jahan se ruka tha wahin se aage chalega.
+          In Telegram Desktop, right-click the channel → <b>Export chat history</b> → choose the <b>JSON</b> format.
+          Upload the <span className="text-sky-300 font-mono text-xs">result.json</span> file you got here —
+          all its video/document files get indexed together and start appearing in search.
+          Files already indexed are not duplicated. If an import stops midway, choose the same file
+          again — it continues from exactly where it stopped.
         </p>
 
         {savedJobs.length > 0 && !fileName && (
@@ -183,7 +183,7 @@ export default function AdminChatExport() {
             {savedJobs.slice(0, 3).map((j) => (
               <p key={j.fingerprint} className="text-[11px] text-amber-200/70 truncate">
                 {j.name} · {Number(j.processed).toLocaleString("en-IN")}/{Number(j.total).toLocaleString("en-IN")} files
-                — wahi file dobara choose karo
+                — choose the same file again
               </p>
             ))}
           </div>
@@ -192,14 +192,14 @@ export default function AdminChatExport() {
         <div className="flex flex-wrap items-center gap-2">
           <label className="inline-flex items-center gap-2 bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-sm font-medium rounded-xl px-4 py-2.5 cursor-pointer">
             {reading ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileJson className="w-4 h-4" />}
-            {reading ? "File padh raha hoon…" : "JSON file choose karo"}
+            {reading ? "Reading file…" : "Choose JSON file"}
             <input type="file" accept=".json" onChange={onFile} className="hidden" />
           </label>
           {fileName && <span className="text-xs text-slate-500 truncate max-w-[14rem]">{fileName}</span>}
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-[11px] text-slate-500">Chat ID (sirf tab bharo jab auto-detect galat ho)</label>
+          <label className="text-[11px] text-slate-500">Chat ID (fill only if auto-detect is wrong)</label>
           <input
             value={override}
             onChange={(e) => onOverride(e.target.value)}
@@ -233,7 +233,7 @@ export default function AdminChatExport() {
                 {r.file_name} · #{r.message_id}
               </div>
             ))}
-            {rows.length > 4 && <p className="text-[11px] text-slate-600">+{rows.length - 4} aur…</p>}
+            {rows.length > 4 && <p className="text-[11px] text-slate-600">+{rows.length - 4} more…</p>}
           </div>
 
           {(importing || resumeAt > 0) && (
@@ -253,8 +253,8 @@ export default function AdminChatExport() {
           {showResume && (
             <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2.5">
               <p className="text-[11px] text-amber-200/80 leading-relaxed">
-                Isi file ka import pehle adhura chhoot gaya tha — {resumeAt.toLocaleString("en-IN")} /{" "}
-                {rows.length.toLocaleString("en-IN")} files index hui thi. Continue karne par sirf bachi{" "}
+                An earlier import of this file was left unfinished — {resumeAt.toLocaleString("en-IN")} /{" "}
+                {rows.length.toLocaleString("en-IN")} files were indexed. Continuing runs only the remaining{" "}
                 {remaining.toLocaleString("en-IN")} files index hongi.
               </p>
             </div>
@@ -274,7 +274,7 @@ export default function AdminChatExport() {
                 {s}x
               </button>
             ))}
-            <span className="text-[11px] text-slate-600">4x sabse tez — server limit ke andar rehta hai</span>
+            <span className="text-[11px] text-slate-600">4x is the fastest — still within the server limit</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -285,17 +285,17 @@ export default function AdminChatExport() {
             >
               {importing ? <Loader2 className="w-4 h-4 animate-spin" /> : showResume ? <Play className="w-4 h-4" /> : <Upload className="w-4 h-4" />}
               {importing
-                ? "Index ho raha hai…"
+                ? "Indexing…"
                 : showResume
-                ? `Wahi se continue karo (${remaining.toLocaleString("en-IN")} bachi)`
-                : "Index karo"}
+                ? `Continue from where it stopped (${remaining.toLocaleString("en-IN")} left)`
+                : "Start indexing"}
             </button>
             {showResume && (
               <button
                 onClick={() => start(0)}
                 className="inline-flex items-center gap-2 bg-slate-800 text-slate-300 text-sm font-medium rounded-xl px-4 py-2.5 hover:bg-slate-700"
               >
-                Shuru se karo
+                Start from the beginning
               </button>
             )}
           </div>
@@ -305,15 +305,15 @@ export default function AdminChatExport() {
               <p className="text-sm text-rose-400 flex items-center gap-1.5"><AlertTriangle className="w-4 h-4 shrink-0" /> {result.error}</p>
               {resumeAt > 0 && (
                 <p className="text-[11px] text-slate-500">
-                  Jo files index ho gayi wo save hain — upar wale button se wahi se aage badho.
+                  Indexed files are already saved — use the button above to continue from there.
                 </p>
               )}
             </div>
           )}
           {result && !result.error && (
             <p className="text-sm text-emerald-400 flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4" /> {result.inserted.toLocaleString("en-IN")} files index ho gayi
-              {result.total > result.inserted ? ` (${result.total - result.inserted} pehle se thi)` : ""}.
+              <CheckCircle2 className="w-4 h-4" /> {result.inserted.toLocaleString("en-IN")} files indexed
+              {result.total > result.inserted ? ` (${result.total - result.inserted} were already there)` : ""}.
             </p>
           )}
         </div>

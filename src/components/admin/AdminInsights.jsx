@@ -62,7 +62,7 @@ export default function AdminInsights() {
       {loading && !data ? (
         <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-sky-400" /></div>
       ) : !data ? (
-        <p className="text-sm text-slate-500">Insights load nahi hui — dobara try karo.</p>
+        <p className="text-sm text-slate-500">Could not load insights — please try again.</p>
       ) : (
         <>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -87,7 +87,7 @@ export default function AdminInsights() {
             <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-6">
               <h3 className="text-sm font-semibold mb-4 flex items-center gap-2"><Search className="w-3.5 h-3.5 text-sky-400" /> Top queries</h3>
               {(data.top_searches || []).length === 0 ? (
-                <p className="text-sm text-slate-500">Is period me koi successful search nahi.</p>
+                <p className="text-sm text-slate-500">No successful searches in this period.</p>
               ) : (
                 <div className="space-y-2">
                   {(data.top_searches || []).map((t, i) => (
@@ -115,7 +115,7 @@ export default function AdminInsights() {
                 </div>
               )}
               <p className="text-[11px] text-slate-600 mt-3">
-                Yeh files index me nahi hain — Index Tools me search test karke check karo.
+                These files are not in the index — test a search in Index Tools to check.
               </p>
             </div>
           </div>

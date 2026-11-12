@@ -64,7 +64,7 @@ export default function OfferViewer({ open, url, title, seconds, clicks = 0, onC
           <p className="truncate text-xs font-semibold tracking-tight">{title || "Sponsored offer"}</p>
           <p className="mt-0.5 flex items-start gap-1 text-[10px] font-semibold text-amber-300">
             <MousePointerClick className="mt-px h-3 w-3 shrink-0" />
-            <span>Offer ke upar click karna anivarya hai — click ke bina credit nahi milta</span>
+            <span>Clicking on the offer is required — no click, no credit</span>
           </p>
         </div>
         <button
@@ -109,7 +109,7 @@ export default function OfferViewer({ open, url, title, seconds, clicks = 0, onC
         <div className="flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-400/10 p-2">
           <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
           <p className="min-w-0 flex-1 text-[10px] leading-relaxed text-amber-200">
-            Neeche wale button se click karke offer kholen — click record hone ke baad hi credit claim hota hai.
+            Tap the button below to open the offer — credit can be claimed only after your click is recorded.
           </p>
           {left > 0 && <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-amber-300" />}
         </div>
@@ -124,7 +124,7 @@ export default function OfferViewer({ open, url, title, seconds, clicks = 0, onC
           }`}
         >
           {clicks > 0 ? <Check className="h-4 w-4" /> : <MousePointerClick className="h-4 w-4" />}
-          {clicks > 0 ? `Click ho gaya (${clicks}) — ek aur click karein` : "Click karke offer kholen"}
+          {clicks > 0 ? `Clicked (${clicks}) — tap once more` : "Tap to open the offer"}
         </button>
       </div>
     </div>,

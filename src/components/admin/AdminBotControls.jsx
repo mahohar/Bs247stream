@@ -48,7 +48,7 @@ export default function AdminBotControls() {
           banned: stats.data.banned_users || 0,
         });
       } catch (e) {
-        setMessage({ ok: false, text: "Controls load nahi hue." });
+        setMessage({ ok: false, text: "Could not load the controls." });
       }
     })();
   }, []);
@@ -67,7 +67,7 @@ export default function AdminBotControls() {
       });
       setMessage({ ok: true, text: "Bot controls save ho gaye." });
     } catch (e) {
-      setMessage({ ok: false, text: "Save fail — dobara try karo." });
+      setMessage({ ok: false, text: "Save failed — please try again." });
     }
     setSaving(false);
   };
@@ -90,7 +90,7 @@ export default function AdminBotControls() {
           ))}
         </div>
         <p className="text-[11px] text-slate-500">
-          Delivered file bhejne ke baad queue me daali jaati hai, phir scheduled sweep usko Telegram se delete karti hai. Failed = Telegram ne delete reject kiya (jaise 48 ghante purana message).
+          A delivered file is queued once it is sent, then a scheduled sweep deletes it from Telegram. Failed = Telegram rejected the delete (for example a message older than 48 hours).
         </p>
       </div>
 
@@ -100,7 +100,7 @@ export default function AdminBotControls() {
           on={form.filter_enabled}
           onClick={() => setForm({ ...form, filter_enabled: !form.filter_enabled })}
           label="Auto-filter ON"
-          hint="Off karne par bot searches ka jawab nahi dega."
+          hint="When off, the bot will not answer searches."
         />
         <div>
           <label className="text-xs text-slate-500 mb-1.5 block">Admin Telegram IDs</label>
@@ -110,7 +110,7 @@ export default function AdminBotControls() {
             placeholder="123456789, 987654321"
             className={inputCls}
           />
-          <p className="text-[11px] text-slate-600 mt-1">Comma se alag karo. Apni ID bot me <span className="font-mono text-slate-400">/id</span> bhejkar milegi.</p>
+          <p className="text-[11px] text-slate-600 mt-1">Separate with commas. Send <span className="font-mono text-slate-400">/id</span> in the bot to get your own ID.</p>
         </div>
         <div>
           <label className="text-xs text-slate-500 mb-1.5 block flex items-center gap-1.5"><Radio className="w-3.5 h-3.5" /> Log channel</label>
@@ -120,7 +120,7 @@ export default function AdminBotControls() {
             placeholder="@mychannel ya -1001234567890"
             className={inputCls}
           />
-          <p className="text-[11px] text-slate-600 mt-1">Nayi files, deliveries, bans yahan log honge.</p>
+          <p className="text-[11px] text-slate-600 mt-1">New files, deliveries and bans are logged here.</p>
         </div>
       </div>
 
@@ -129,8 +129,8 @@ export default function AdminBotControls() {
         <Toggle
           on={form.shortener_enabled}
           onClick={() => setForm({ ...form, shortener_enabled: !form.shortener_enabled })}
-          label="Unlock link shorten karo"
-          hint="Off hone par seedha app link jaata hai."
+          label="Shorten unlock links"
+          hint="When off, the direct app link is used."
         />
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
@@ -150,7 +150,7 @@ export default function AdminBotControls() {
               placeholder="API key"
               className={inputCls}
             />
-            <p className="text-[11px] text-slate-600 mt-1">Saved key kabhi wapas nahi dikhti — badalna ho to nayi daalo.</p>
+            <p className="text-[11px] text-slate-600 mt-1">A saved key is never shown again — enter a new one to change it.</p>
           </div>
         </div>
       </div>
