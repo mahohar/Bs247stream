@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Play, Send, Download, CheckCircle2, Copy, X, Film, RefreshCw } from "lucide-react";
 import FullscreenFrame from "@/components/video/FullscreenFrame";
+import { PLAYER_SANDBOX } from "@/lib/playerSandbox";
 
 export default function UnlockResult({ data, token, onRefresh }) {
   const [showPlayer, setShowPlayer] = useState(false);
@@ -97,6 +98,7 @@ export default function UnlockResult({ data, token, onRefresh }) {
                     className="aspect-video w-full"
                     allowFullScreen
                     frameBorder="0"
+                    sandbox={PLAYER_SANDBOX}
                     allow="autoplay; fullscreen; encrypted-media"
                   />
                 </FullscreenFrame>
@@ -142,7 +144,14 @@ export default function UnlockResult({ data, token, onRefresh }) {
             {data.play_mode === "stream" || data.play_mode === "filebot" ? (
               <video src={data.play_url} controls controlsList="nodownload" playsInline className="aspect-video w-full bg-black" />
             ) : (
-              <iframe src={data.play_url} title="Player" className="aspect-video w-full" allowFullScreen frameBorder="0" />
+              <iframe
+                src={data.play_url}
+                title="Player"
+                className="aspect-video w-full"
+                allowFullScreen
+                frameBorder="0"
+                sandbox={PLAYER_SANDBOX}
+              />
             )}
           </FullscreenFrame>
           <button onClick={() => setShowPlayer(false)} className="flex w-full items-center justify-center gap-1.5 py-1 text-xs text-muted-foreground hover:text-foreground">

@@ -13,6 +13,7 @@ const EMPTY = {
   url: "",
   credits: 1,
   seconds: 30,
+  cooldown_minutes: 60,
   postback_key: "",
   order: 0,
   enabled: true,
@@ -34,6 +35,8 @@ export default function AdminEarn() {
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState("");
   const [error, setError] = useState("");
+  const [bulk, setBulk] = useState("");
+  const [bulkSaving, setBulkSaving] = useState(false);
 
   const load = async () => {
     try {
@@ -63,6 +66,7 @@ export default function AdminEarn() {
       url: form.url,
       credits: Math.max(1, Math.min(50, Number(form.credits) || 1)),
       seconds: Math.max(5, Number(form.seconds) || 30),
+      cooldown_minutes: Math.max(1, Math.min(1440, Number(form.cooldown_minutes) || 60)),
       postback_key: form.postback_key || newKey(),
       order: Number(form.order) || 0,
       enabled: form.enabled !== false,
@@ -98,6 +102,39 @@ export default function AdminEarn() {
     }
   };
 
+  const addBulk = async () => {
+    const urls = bulk
+      .split(/[\s,]+/)
+      .map((u) => u.trim())
+      .filter((u) => /^https?:\/\//i.test(u));
+    if (!urls.length) {
+      setError("Paste at least one Adsterra link (one per line).");
+      return;
+    }
+    setBulkSaving(true);
+    setError("");
+    const base = offers.length;
+    const payloads = urls.slice(0, 20).map((url, i) => ({
+      title: `Offer ${base + i + 1}`,
+      note: "Open the offer, stay on it, then claim your credit.",
+      url,
+      credits: 1,
+      seconds: 30,
+      cooldown_minutes: 60,
+      postback_key: newKey(),
+      order: base + i,
+      enabled: true,
+    }));
+    try {
+      await base44.entities.EarnOffer.bulkCreate(payloads);
+      setBulk("");
+      await load();
+    } catch (e) {
+      setError("Could not add those links.");
+    }
+    setBulkSaving(false);
+  };
+
   const copy = async (text, id) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -117,7 +154,9 @@ export default function AdminEarn() {
           <h2 className="text-sm font-semibold">{form.id ? "Edit earn offer" : "New earn offer"}</h2>
         </div>
         <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-          Credit is added only when the provider hits the postback URL with the right key and a unique event ID.
+          Users open the link, stay on it for the visit seconds, then claim — the server checks the visit time.
+          Every offer is locked for the cooldown minutes after a claim, so nobody can farm it. Network postbacks
+          (with the key below) also add credits.
         </p>
 
         <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
@@ -142,7 +181,7 @@ export default function AdminEarn() {
           className={`${inputCls} mt-2.5`}
         />
 
-        <div className="mt-2.5 grid gap-2.5 sm:grid-cols-3">
+        <div className="mt-2.5 grid gap-2.5 sm:grid-cols-4">
           <label className="text-[11px] text-muted-foreground">
             Credits
             <input
@@ -162,6 +201,17 @@ export default function AdminEarn() {
               max={600}
               value={form.seconds}
               onChange={(e) => setForm({ ...form, seconds: e.target.value })}
+              className={`${inputCls} mt-1`}
+            />
+          </label>
+          <label className="text-[11px] text-muted-foreground">
+            Same offer after (min)
+            <input
+              type="number"
+              min={1}
+              max={1440}
+              value={form.cooldown_minutes}
+              onChange={(e) => setForm({ ...form, cooldown_minutes: e.target.value })}
               className={`${inputCls} mt-1`}
             />
           </label>
@@ -229,6 +279,28 @@ export default function AdminEarn() {
         {error && <p className="mt-2 text-xs text-rose-300">{error}</p>}
       </div>
 
+      <div className="rounded-2xl border border-white/10 bg-card/60 p-4 sm:p-5">
+        <h2 className="text-sm font-semibold">Quick add — paste Adsterra links</h2>
+        <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+          One link per line. Each link becomes a ready offer (1 credit, 30s visit, 1 hour lock) — edit the
+          title later if you want.
+        </p>
+        <textarea
+          value={bulk}
+          onChange={(e) => setBulk(e.target.value)}
+          rows={4}
+          placeholder={"https://...adsterra-link-1\nhttps://...adsterra-link-2"}
+          className={`${inputCls} mt-2.5 font-mono text-[11px]`}
+        />
+        <button
+          onClick={addBulk}
+          disabled={bulkSaving || !bulk.trim()}
+          className="mt-2.5 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-40"
+        >
+          {bulkSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Add offers
+        </button>
+      </div>
+
       {loading ? (
         <div className="flex justify-center py-8">
           <Loader2 className="h-5 w-5 animate-spin text-primary" />
@@ -246,7 +318,7 @@ export default function AdminEarn() {
                   <p className="truncate text-sm font-medium">{offer.title}</p>
                   <p className="truncate text-[11px] text-muted-foreground">
                     {offer.credits || 1} credit{(offer.credits || 1) > 1 ? "s" : ""} · {offer.seconds || 30}s ·{" "}
-                    {offer.url}
+                    {offer.cooldown_minutes || 60}m lock · {offer.url}
                   </p>
                 </div>
                 <button

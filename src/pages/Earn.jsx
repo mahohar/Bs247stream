@@ -34,6 +34,9 @@ export default function Earn() {
       if (d.url) {
         window.open(d.url, "_blank", "noopener,noreferrer");
         out = d;
+      } else if (d.error === "cooldown") {
+        const mins = Math.max(1, Math.ceil((d.wait || 0) / 60));
+        setError(`This offer is already claimed. Try another offer, or come back in ${mins}m.`);
       } else if (d.error === "rate_limited") {
         setError("Too many offer starts today. Please try again tomorrow.");
       } else if (d.error === "login_required") {
@@ -55,25 +58,32 @@ export default function Earn() {
       const res = await base44.functions.invoke("earn", { action: "claim", attempt_id: attemptId });
       const d = res.data || {};
       if (d.ok) {
-        setNotice(`+${d.credits} credit added. Balance: ${d.balance}.`);
+        setNotice(`+${d.credits} credit added. Balance: ${d.balance}. This offer is now locked for an hour.`);
         load();
-        return true;
+        return d;
       }
       if (d.error === "too_early") {
-        setError(`Please wait ${d.wait}s more before claiming this click.`);
+        setError(
+          `This click was not counted yet. Stay on the offer page for at least ${offer.seconds || 30} seconds, tap inside it once, then claim again.`
+        );
       } else if (d.error === "already_claimed") {
         setNotice("This click was already claimed.");
         load();
-        return true;
+        return { ok: true };
+      } else if (d.error === "cooldown") {
+        const mins = Math.max(1, Math.ceil((d.wait || 0) / 60));
+        setError(`This offer was already claimed. Try another offer — this one opens again in ${mins}m.`);
+        load();
+        return d;
       } else if (d.error === "expired") {
-        setError("This click expired. Open the link again to earn.");
+        setError("This click expired. Open the offer again to earn.");
       } else {
-        setError("Could not verify this click. Please open the link again.");
+        setError("Could not verify this click. Please open the offer again.");
       }
     } catch (e) {
-      setError("Could not verify this click. Please open the link again.");
+      setError("Could not verify this click. Please open the offer again.");
     }
-    return false;
+    return null;
   };
 
   const offers = state?.offers || [];
@@ -95,8 +105,8 @@ export default function Earn() {
             One offer, <span className="neon-gradient-text">one free unlock</span>.
           </h1>
           <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
-            Pick an offer and complete it on the sponsor page. The provider confirms the completion on our
-            server, and one credit lands in your balance — no clicks counted, no timers to watch.
+            Pick an offer, follow the short steps written on the card, and a credit lands in your balance.
+            Every offer pays once per hour, so rotate between them for more credits.
           </p>
         </section>
 
@@ -133,9 +143,9 @@ export default function Earn() {
                   <ShieldCheck className="h-3 w-3" /> How it is confirmed
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                  Open the link, stay on it for the required seconds, then press Claim. Our server checks the
-                  click duration against your account before adding the credit, so early taps and refreshes do
-                  not count.
+                  Open the offer, stay on that page for the required seconds and tap inside it once, then claim.
+                  The server checks the visit against your account, so early taps, refreshes or a page you never
+                  touched do not count. Each offer pays once per hour.
                 </p>
               </div>
             </div>

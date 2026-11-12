@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { RotateCw, Loader2, TriangleAlert, SkipForward } from "lucide-react";
 import FullscreenFrame from "@/components/video/FullscreenFrame";
+import { PLAYER_SANDBOX } from "@/lib/playerSandbox";
 
 const SLOW_MS = 11000;
 
@@ -36,6 +37,7 @@ export default function StreamPlayer({ src, title, loading, onReload, nextServer
             title={`${title} player`}
             allowFullScreen
             allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+            sandbox={PLAYER_SANDBOX}
             referrerPolicy="origin"
             onLoad={handleLoad}
             className="w-full aspect-video"

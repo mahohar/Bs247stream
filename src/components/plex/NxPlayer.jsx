@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { embedUrl } from "@/lib/nxClient";
 import FullscreenFrame from "@/components/video/FullscreenFrame";
+import { PLAYER_SANDBOX } from "@/lib/playerSandbox";
 
 export default function NxPlayer({ type, id, season, episode, title }) {
   const [loading, setLoading] = useState(true);
@@ -21,6 +22,7 @@ export default function NxPlayer({ type, id, season, episode, title }) {
           className="h-full w-full"
           allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
           allowFullScreen
+          sandbox={PLAYER_SANDBOX}
           referrerPolicy="origin"
           onLoad={() => setLoading(false)}
         />

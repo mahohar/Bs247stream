@@ -22,8 +22,13 @@
     },
     "seconds": {
       "type": "integer",
-      "title": "Suggested Visit Seconds",
+      "title": "Required Visit Seconds",
       "default": 30
+    },
+    "cooldown_minutes": {
+      "type": "integer",
+      "title": "Same Offer Cooldown (minutes)",
+      "default": 60
     },
     "postback_key": {
       "type": "string",
