@@ -31,6 +31,7 @@ async function statusOf(base44, s) {
     failed: Number(s.forward_failed || 0),
     total,
     last_error: s.forward_last_error || '',
+    skipped_chats: (Array.isArray(s.forward_dead_chats) ? s.forward_dead_chats : []).length,
     paused: pausedSeconds > 0,
     paused_seconds: pausedSeconds,
     busy: lockAt > Date.now(),
@@ -38,29 +39,60 @@ async function statusOf(base44, s) {
   };
 }
 
-// Ek batch: cursor (forward_last_date) ke aage se max `limit` files copy karta hai
+// Ek batch: cursor ke aage se max `limit` live files copy karta hai.
+// Cursor = created_date + usi timestamp ke already-process ids, warna bulk-import ki hui
+// files (jinka created_date bilkul same hota hai) hamesha wahi 12 records deti rehti hain.
+// Jo source chat bot ke liye accessible nahi (chat not found) wo permanently skip list me
+// chala jata hai, taaki dead backlog queue ko block na kare.
 async function runBatch(base44, s, limit) {
-  const q = s.id ? { settings_id: s.id } : {};
-  if (s.forward_last_date) q.created_date = { $gt: s.forward_last_date };
+  const dead = new Set((Array.isArray(s.forward_dead_chats) ? s.forward_dead_chats : []).map(String));
+  const cursor = s.forward_last_date || '';
+  let lastIds = Array.isArray(s.forward_last_ids) ? s.forward_last_ids.map(String) : [];
+
+  const q = {};
+  if (s.id) q.settings_id = s.id;
+  if (cursor) {
+    q.$or = lastIds.length
+      ? [{ created_date: { $gt: cursor } }, { created_date: cursor, id: { $nin: lastIds } }]
+      : [{ created_date: { $gt: cursor } }];
+  }
+  if (dead.size) q.chat_id = { $nin: [...dead] };
+
   const page = await base44.asServiceRole.entities.FileIndex.filter(q, { sort: 'created_date', limit });
 
   let done = Number(s.forward_done || 0);
   let failed = Number(s.forward_failed || 0);
-  let lastDate = s.forward_last_date || '';
+  let lastDate = cursor;
   let floodWait = 0;
   let failMsg = '';
   let copied = 0;
+  let skipped = 0;
+
+  const advance = (item) => {
+    if (!lastDate || item.created_date > lastDate) {
+      lastDate = item.created_date;
+      lastIds = [item.id];
+    } else if (item.created_date === lastDate && !lastIds.includes(item.id)) {
+      lastIds.push(item.id);
+    }
+  };
 
   for (const item of page.items) {
     // index record adhura ho to usko chhod kar aage badho (warna loop atak jata hai)
     if (!item.chat_id || !item.message_id) {
-      lastDate = item.created_date;
+      advance(item);
+      continue;
+    }
+    const from = String(item.chat_id);
+    if (dead.has(from)) {
+      advance(item);
+      skipped += 1;
       continue;
     }
     try {
       await tgApi(s.bot_token, 'copyMessage', {
         chat_id: s.forward_target,
-        from_chat_id: String(item.chat_id),
+        from_chat_id: from,
         message_id: item.message_id,
       });
       done += 1;
@@ -71,14 +103,31 @@ async function runBatch(base44, s, limit) {
         floodWait = retryAfterSeconds(msg);
         break;
       }
-      failed += 1;
-      if (!failMsg) failMsg = msg.replace(/^Telegram copyMessage: /, '').slice(0, 160);
+      if (/chat not found|chat_not_found|peer_id_invalid/i.test(msg)) {
+        // source chat bot ke liye band hai — iski baaki files bhi skip, cursor aage badhta rahe
+        dead.add(from);
+        skipped += 1;
+      } else {
+        failed += 1;
+        if (!failMsg) failMsg = msg.replace(/^Telegram copyMessage: /, '').slice(0, 160);
+      }
     }
-    lastDate = item.created_date;
+    advance(item);
     await sleep(GAP_MS);
   }
 
-  return { done, failed, lastDate, floodWait, failMsg, copied, scanned: page.items.length };
+  return {
+    done,
+    failed,
+    lastDate,
+    lastIds,
+    dead: [...dead],
+    floodWait,
+    failMsg,
+    copied,
+    skipped,
+    scanned: page.items.length,
+  };
 }
 
 export default async function(req) {
@@ -113,7 +162,14 @@ export default async function(req) {
       return Response.json({ error: 'Target channel nahi mila — bot ko us channel me admin banao. (' + e.message + ')' }, { status: 400 });
     }
     const patch = { forward_target: target, forward_running: true, forward_last_error: '', forward_paused_until: '', forward_lock_until: '' };
-    if (reset) Object.assign(patch, { forward_done: 0, forward_failed: 0, forward_last_date: '' });
+    if (reset)
+      Object.assign(patch, {
+        forward_done: 0,
+        forward_failed: 0,
+        forward_last_date: '',
+        forward_last_ids: [],
+        forward_dead_chats: [],
+      });
     await B.update(s.id, patch);
     s = await getSettings(base44);
     return Response.json(await statusOf(base44, s));
@@ -149,6 +205,8 @@ export default async function(req) {
       forward_done: res.done,
       forward_failed: res.failed,
       forward_last_date: res.lastDate,
+      forward_last_ids: res.lastIds || [],
+      forward_dead_chats: res.dead || [],
       forward_lock_until: '',
     };
     if (res.floodWait) {
@@ -156,6 +214,8 @@ export default async function(req) {
       patch.forward_last_error = `Telegram flood limit — ${res.floodWait}s baad khud resume hoga (auto).`;
     } else if (res.failMsg) {
       patch.forward_last_error = `${res.failed} files skip hui — Telegram: ${res.failMsg}`;
+    } else if (res.skipped) {
+      patch.forward_last_error = `${res.skipped} files chhodi gayi — unka source chat bot ke liye accessible nahi hai (jaise delete ho gaya ho). Baaki files forward ho rahi hain.`;
     } else {
       patch.forward_last_error = '';
     }

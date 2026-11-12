@@ -202,6 +202,20 @@
       "type": "string",
       "title": "Forward Last Date"
     },
+    "forward_last_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "title": "Forward Cursor IDs (same timestamp ke processed records)"
+    },
+    "forward_dead_chats": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "title": "Unreachable Source Chats (forwarding me skip)"
+    },
     "forward_last_error": {
       "type": "string",
       "title": "Forward Last Error"
