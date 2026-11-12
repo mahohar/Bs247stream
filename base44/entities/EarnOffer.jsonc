@@ -43,6 +43,16 @@
       "type": "boolean",
       "title": "Enabled",
       "default": true
+    },
+    "opens": {
+      "type": "integer",
+      "title": "Link Opens (total)",
+      "default": 0
+    },
+    "claimed": {
+      "type": "integer",
+      "title": "Credits Claimed (total)",
+      "default": 0
     }
   },
   "required": [

@@ -339,7 +339,9 @@ export default function AdminEarn() {
                   <p className="truncate text-sm font-medium">{offer.title}</p>
                   <p className="truncate text-[11px] text-muted-foreground">
                     {offer.credits || 1} credit{(offer.credits || 1) > 1 ? "s" : ""} · {offer.seconds || 30}s ·{" "}
-                    {offer.cooldown_minutes || 60}m lock · {offer.url}
+                    {offer.cooldown_minutes || 60}m lock · {offer.opens || 0} opens · {offer.claimed || 0} claimed
+                  </p>
+                  <p className="truncate text-[11px] text-muted-foreground">{offer.url}
                   </p>
                 </div>
                 <button

@@ -100,6 +100,15 @@ export default async function(req: Request): Promise<Response> {
       const url = String(offer.url || '');
       if (!/^https?:\/\//i.test(url)) return Response.json({ error: 'offer_unavailable' }, { status: 404 });
 
+      // Link open counter — admin panel me har offer ke saamne dikhta hai
+      const bump = async (patch: any) => {
+        try {
+          await base44.asServiceRole.entities.EarnOffer.update(offerId, patch);
+        } catch (e) {
+          // counter fail ho jaye to user ka flow na ruke
+        }
+      };
+
       // Ek offer ek user ke liye cooldown ke andar dobara nahi khulta.
       const earnedPage = await base44.asServiceRole.entities.EarnConversion.filter(
         { user_id: user.id, offer_id: offerId, status: 'earned' },
@@ -118,6 +127,7 @@ export default async function(req: Request): Promise<Response> {
       );
       const pending = (pendingPage.items || [])[0];
       if (pending && Date.now() - new Date(pending.created_date).getTime() < ATTEMPT_TTL_MS) {
+        await bump({ opens: (Number(offer.opens) || 0) + 1 });
         return Response.json({
           ok: true,
           url,
@@ -144,6 +154,8 @@ export default async function(req: Request): Promise<Response> {
         status: 'pending',
         source: 'click_claim',
       });
+
+      await bump({ opens: (Number(offer.opens) || 0) + 1 });
 
       return Response.json({
         ok: true,
@@ -200,6 +212,10 @@ export default async function(req: Request): Promise<Response> {
         earned_at: now,
         event_id: `click_${attemptId}`,
       });
+
+      await base44.asServiceRole.entities.EarnOffer
+        .update(conv.offer_id, { claimed: (Number(offer.claimed) || 0) + 1 })
+        .catch(() => {});
 
       const profile = await getProfile(base44, user);
       const balance = (Number(profile.balance) || 0) + credits;
