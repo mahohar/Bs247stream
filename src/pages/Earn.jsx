@@ -10,6 +10,7 @@ import Seo from "@/components/Seo";
 export default function Earn() {
   const [state, setState] = useState(null);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [starting, setStarting] = useState("");
 
   const load = () =>
@@ -25,14 +26,18 @@ export default function Earn() {
   const start = async (offer) => {
     setStarting(offer.id);
     setError("");
+    setNotice("");
+    let out = null;
     try {
       const res = await base44.functions.invoke("earn", { action: "start", offer_id: offer.id });
       const d = res.data || {};
       if (d.url) {
         window.open(d.url, "_blank", "noopener,noreferrer");
-        load();
+        out = d;
       } else if (d.error === "rate_limited") {
         setError("Too many offer starts today. Please try again tomorrow.");
+      } else if (d.error === "login_required") {
+        setError("Please log in to earn credits.");
       } else {
         setError("This offer is not available right now.");
       }
@@ -40,6 +45,35 @@ export default function Earn() {
       setError("Could not open the offer. Please try again.");
     }
     setStarting("");
+    return out;
+  };
+
+  const claim = async (offer, attemptId) => {
+    setError("");
+    setNotice("");
+    try {
+      const res = await base44.functions.invoke("earn", { action: "claim", attempt_id: attemptId });
+      const d = res.data || {};
+      if (d.ok) {
+        setNotice(`+${d.credits} credit added. Balance: ${d.balance}.`);
+        load();
+        return true;
+      }
+      if (d.error === "too_early") {
+        setError(`Please wait ${d.wait}s more before claiming this click.`);
+      } else if (d.error === "already_claimed") {
+        setNotice("This click was already claimed.");
+        load();
+        return true;
+      } else if (d.error === "expired") {
+        setError("This click expired. Open the link again to earn.");
+      } else {
+        setError("Could not verify this click. Please open the link again.");
+      }
+    } catch (e) {
+      setError("Could not verify this click. Please open the link again.");
+    }
+    return false;
   };
 
   const offers = state?.offers || [];
@@ -78,6 +112,12 @@ export default function Earn() {
           </p>
         )}
 
+        {notice && (
+          <p className="mb-4 rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-2.5 text-xs text-emerald-200">
+            {notice}
+          </p>
+        )}
+
         {state && (
           <div className="space-y-4 pb-14">
             <div className="grid gap-3 sm:grid-cols-2">
@@ -93,8 +133,9 @@ export default function Earn() {
                   <ShieldCheck className="h-3 w-3" /> How it is confirmed
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                  Credit is added only when the ad provider sends a signed completion callback for your
-                  account. Just opening the link does not add credit.
+                  Open the link, stay on it for the required seconds, then press Claim. Our server checks the
+                  click duration against your account before adding the credit, so early taps and refreshes do
+                  not count.
                 </p>
               </div>
             </div>
@@ -123,7 +164,13 @@ export default function Earn() {
               ) : (
                 <div className="grid gap-3 sm:grid-cols-2">
                   {offers.map((offer) => (
-                    <OfferCard key={offer.id} offer={offer} busy={starting === offer.id} onStart={start} />
+                    <OfferCard
+                      key={offer.id}
+                      offer={offer}
+                      busy={starting === offer.id}
+                      onStart={start}
+                      onClaim={claim}
+                    />
                   ))}
                 </div>
               )}
