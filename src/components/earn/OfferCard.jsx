@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Coins, ArrowUpRight, Loader2, ShieldCheck, Check, Lock } from "lucide-react";
+import { Coins, ArrowUpRight, Loader2, ShieldCheck, Check, Lock, RotateCw } from "lucide-react";
 import OfferStartDialog from "@/components/earn/OfferStartDialog";
 import OfferTimeWarning from "@/components/earn/OfferTimeWarning";
 import OfferViewer from "@/components/earn/OfferViewer";
@@ -15,6 +15,8 @@ export default function OfferCard({ offer, busy, onStart, onClaim, onConfirmClic
   const [verifyLeft, setVerifyLeft] = useState(0);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [viewerUrl, setViewerUrl] = useState("");
+  // Attempt ka link yaad rakhte hain — beech me band ho jaye to usi process par wapas ja sakte hain
+  const [attemptUrl, setAttemptUrl] = useState("");
 
   useEffect(() => {
     setLocked(Math.max(0, offer.cooldown_left || 0));
@@ -48,7 +50,10 @@ export default function OfferCard({ offer, busy, onStart, onClaim, onConfirmClic
       setAttemptId(res.attempt_id);
       setVerifyLeft(Math.max(5, Number(res.seconds) || Number(offer.seconds) || 30));
       setDialogOpen(false);
-      if (res.url) setViewerUrl(res.url);
+      if (res.url) {
+        setAttemptUrl(res.url);
+        setViewerUrl(res.url);
+      }
     }
     return res;
   };
@@ -112,21 +117,31 @@ export default function OfferCard({ offer, busy, onStart, onClaim, onConfirmClic
       ) : attemptId && verifyLeft > 0 ? (
         <button
           type="button"
-          disabled
-          className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-muted-foreground"
+          onClick={() => attemptUrl && setViewerUrl(attemptUrl)}
+          className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-primary/40 bg-primary/10 px-4 py-2.5 text-xs font-semibold text-primary transition-opacity hover:opacity-90"
         >
-          <Loader2 className="h-3.5 w-3.5 animate-spin" /> Verifying your visit…
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          Verify chal raha hai — offer dobara kholen
         </button>
       ) : attemptId ? (
-        <button
-          type="button"
-          onClick={claim}
-          disabled={claiming}
-          className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
-        >
-          {claiming ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Coins className="h-3.5 w-3.5" />}
-          Claim {offer.credits} credit
-        </button>
+        <>
+          <button
+            type="button"
+            onClick={claim}
+            disabled={claiming}
+            className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+          >
+            {claiming ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Coins className="h-3.5 w-3.5" />}
+            Claim {offer.credits} credit
+          </button>
+          <button
+            type="button"
+            onClick={() => attemptUrl && setViewerUrl(attemptUrl)}
+            className="mt-2 inline-flex w-full items-center justify-center gap-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-primary"
+          >
+            <RotateCw className="h-3 w-3" /> Offer phir se kholen
+          </button>
+        </>
       ) : (
         <button
           type="button"
