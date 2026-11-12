@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { AlertTriangle, ExternalLink, Loader2, RotateCw, ShieldCheck, X } from "lucide-react";
+import { AlertTriangle, ExternalLink, Loader2, MousePointerClick, RotateCw, ShieldCheck, X } from "lucide-react";
 
 // In-app offer browser.
 // - Portal se document.body me render hota hai, isliye page ke transform/animation ke andar
 //   phase kar ke layout hilta nahi.
 // - iframe sandbox me top-navigation band hai: ad page hamari site ko hijack nahi kar sakta.
 // - Body scroll lock, isliye peeche ka page scroll/hang nahi hota.
+// - Timer user ko nahi dikhta, sirf "click karna anivarya hai" instruction dikhti hai.
 export default function OfferViewer({ open, url, title, seconds, onClose }) {
   const [left, setLeft] = useState(0);
   const [nonce, setNonce] = useState(0);
   const startRef = useRef(0);
 
-  // Timer sirf open hone par ek baar set hota hai — parent re-render se reset nahi hota
   useEffect(() => {
     if (!open) return;
     startRef.current = Date.now();
@@ -54,16 +54,9 @@ export default function OfferViewer({ open, url, title, seconds, onClose }) {
       <div className="flex items-center gap-1.5 border-b border-white/[0.08] px-2.5 py-2 sm:px-4">
         <div className="min-w-0 flex-1">
           <p className="truncate text-xs font-semibold tracking-tight">{title || "Sponsored offer"}</p>
-          <p className="mt-0.5 flex items-center gap-1 text-[10px] text-muted-foreground">
-            {left > 0 ? (
-              <>
-                <Loader2 className="h-3 w-3 animate-spin text-primary" /> Verifying — {left}s left
-              </>
-            ) : (
-              <>
-                <ShieldCheck className="h-3 w-3 text-primary" /> Done — close and claim your credit
-              </>
-            )}
+          <p className="mt-0.5 flex items-start gap-1 text-[10px] font-semibold text-amber-300">
+            <MousePointerClick className="mt-px h-3 w-3 shrink-0" />
+            <span>Is page par click karna anivarya hai — click ke bina credit nahi milta</span>
           </p>
         </div>
         <button
@@ -104,11 +97,29 @@ export default function OfferViewer({ open, url, title, seconds, onClose }) {
         />
       </div>
 
-      <div className="flex items-start gap-1.5 border-t border-white/[0.08] px-3 py-2">
-        <AlertTriangle className="mt-px h-3 w-3 shrink-0 text-amber-400" />
-        <p className="text-[10px] leading-relaxed text-muted-foreground">
-          Page blank ya atka dikhe to Reload ya Tab button dabaiye — credit dono me count hota hai.
-        </p>
+      <div className="border-t border-white/[0.08] px-3 py-2.5">
+        <div className="flex items-start gap-2 rounded-xl border border-amber-400/40 bg-amber-400/10 p-2.5">
+          <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0 text-amber-400" />
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold leading-relaxed text-amber-200">
+              Page khulne ke baad upar ad / banner par ek baar click karein.
+            </p>
+            <p className="mt-1 text-[10px] leading-relaxed text-amber-200/80">
+              Click ke bina ye visit count nahi hoti. Page blank ya atka dikhe to Reload ya “Tab” dabaiye.
+            </p>
+          </div>
+          <span className="ml-auto hidden shrink-0 items-center gap-1 text-[10px] text-muted-foreground sm:flex">
+            {left > 0 ? (
+              <>
+                <Loader2 className="h-3 w-3 animate-spin text-primary" /> Verifying
+              </>
+            ) : (
+              <>
+                <ShieldCheck className="h-3 w-3 text-primary" /> Ready
+              </>
+            )}
+          </span>
+        </div>
       </div>
     </div>,
     document.body
