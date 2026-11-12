@@ -119,7 +119,7 @@ export default function StreamWatch() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-6">
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center px-6">
         <div className="text-center space-y-3">
           <p className="text-sm text-rose-300">{error}</p>
           <Link to="/stream" className="text-sm text-sky-400 hover:underline">Back to Stream</Link>
@@ -129,7 +129,7 @@ export default function StreamWatch() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen bg-background text-foreground">
       <Seo
         title={details ? `Watch ${details.title}${type === "tv" ? ` Season ${season} Episode ${episode}` : ""} Online` : "Watch Movies and Series Online"}
         description={details ? `Watch ${details.title} online in HD on Bs247 with a built-in player and multiple servers.` : "Stream movies and web series online on Bs247."}

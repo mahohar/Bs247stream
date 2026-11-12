@@ -46,7 +46,7 @@ export default function TgWatch() {
 
   if (!token || error) {
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-6">
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center px-6">
         <Seo title="Bs247 Watch — Link Not Valid" path="/watch" noindex />
         <div className="text-center space-y-3">
           <AlertTriangle className="w-7 h-7 mx-auto text-amber-400" />
@@ -59,7 +59,7 @@ export default function TgWatch() {
 
   if (!data) {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <Loader2 className="w-7 h-7 animate-spin text-sky-400" />
       </div>
     );
@@ -68,7 +68,7 @@ export default function TgWatch() {
   const notReady = !data.stream_ready;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen bg-background text-foreground">
       <Seo
         title={data.file_name ? `Watch ${data.file_name} Online` : "Bs247 Watch"}
         description="Play or download your unlocked file on Bs247."

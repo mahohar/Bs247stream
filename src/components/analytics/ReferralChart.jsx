@@ -11,8 +11,8 @@ import {
 import ChartShell from "./ChartShell";
 
 const tip = {
-  contentStyle: { background: "#0f172a", border: "1px solid #1e293b", borderRadius: 10, fontSize: 11 },
-  labelStyle: { color: "#94a3b8", fontSize: 10 },
+  contentStyle: { background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 10, fontSize: 11 },
+  labelStyle: { color: "hsl(var(--muted-foreground))", fontSize: 10 },
 };
 
 function shortDay(day) {
@@ -28,11 +28,11 @@ export default function ReferralChart({ series, subtitle }) {
     >
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={series} margin={{ top: 6, right: 4, bottom: 0, left: -22 }}>
-          <CartesianGrid stroke="#1e293b" vertical={false} />
+          <CartesianGrid stroke="hsl(var(--border))" vertical={false} />
           <XAxis
             dataKey="day"
             tickFormatter={shortDay}
-            tick={{ fill: "#64748b", fontSize: 10 }}
+            tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }}
             tickLine={false}
             axisLine={false}
             minTickGap={18}
@@ -40,7 +40,7 @@ export default function ReferralChart({ series, subtitle }) {
           <YAxis
             yAxisId="left"
             allowDecimals={false}
-            tick={{ fill: "#64748b", fontSize: 10 }}
+            tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }}
             tickLine={false}
             axisLine={false}
             width={40}
@@ -50,7 +50,7 @@ export default function ReferralChart({ series, subtitle }) {
             orientation="right"
             domain={[0, 100]}
             unit="%"
-            tick={{ fill: "#64748b", fontSize: 10 }}
+            tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }}
             tickLine={false}
             axisLine={false}
             width={40}

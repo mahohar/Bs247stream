@@ -48,7 +48,7 @@ export default function ReferralCard() {
   };
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900/70 to-slate-950 p-5 sm:p-7">
+    <section className="neon-panel relative overflow-hidden p-5 sm:p-7">
       <div className="absolute -top-16 -right-10 w-56 h-56 bg-sky-500/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="relative">

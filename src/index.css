@@ -222,6 +222,121 @@
   }
 }
 
+/* ---- Day mode: dark-only utility colours ko theme tokens par map ---- */
+@layer utilities {
+  html.light .bg-slate-950,
+  html.light .bg-slate-950\/85,
+  html.light .bg-slate-950\/80,
+  html.light .bg-slate-950\/70,
+  html.light .bg-slate-950\/60,
+  html.light .bg-slate-950\/50,
+  html.light .bg-slate-900,
+  html.light .bg-slate-900\/70,
+  html.light .bg-slate-900\/60,
+  html.light .bg-slate-900\/50,
+  html.light .bg-slate-900\/40,
+  html.light .bg-slate-800,
+  html.light .bg-slate-800\/60 {
+    background-color: hsl(var(--card) / 0.94);
+  }
+
+  html.light .bg-slate-700,
+  html.light .bg-slate-100,
+  html.light .bg-slate-50,
+  html.light .hover\:bg-slate-700:hover,
+  html.light .hover\:bg-slate-100:hover,
+  html.light .hover\:bg-slate-50:hover {
+    background-color: hsl(var(--secondary));
+  }
+
+  html.light .text-slate-100,
+  html.light .text-slate-200 {
+    color: hsl(var(--foreground));
+  }
+
+  html.light .text-slate-300,
+  html.light .text-slate-400 {
+    color: hsl(var(--foreground) / 0.8);
+  }
+
+  html.light .text-slate-500 {
+    color: hsl(var(--muted-foreground));
+  }
+
+  html.light .text-slate-600 {
+    color: hsl(var(--muted-foreground) / 0.9);
+  }
+
+  html.light .text-slate-700,
+  html.light .text-slate-800,
+  html.light .text-slate-900,
+  html.light .text-slate-950 {
+    color: hsl(var(--foreground) / 0.9);
+  }
+
+  html.light .placeholder\:text-slate-600::placeholder {
+    color: hsl(var(--muted-foreground) / 0.7);
+  }
+
+  html.light .hover\:text-white:hover,
+  html.light .hover\:text-slate-200:hover,
+  html.light .hover\:text-slate-300:hover,
+  html.light .hover\:text-slate-400:hover {
+    color: hsl(var(--primary));
+  }
+
+  html.light .border-slate-800,
+  html.light .border-slate-700,
+  html.light .border-slate-600,
+  html.light .border-slate-500,
+  html.light .border-slate-300,
+  html.light .border-slate-200,
+  html.light .border-slate-100,
+  html.light .divide-slate-800,
+  html.light .hover\:border-slate-800:hover,
+  html.light .hover\:border-slate-600:hover,
+  html.light .hover\:border-slate-500:hover,
+  html.light .hover\:border-slate-300:hover {
+    border-color: hsl(var(--border));
+  }
+
+  /* Tinted text colours ko day mode me gehra karo (warna padhne me mushkil) */
+  html.light .text-sky-100,
+  html.light .text-sky-200,
+  html.light .text-sky-300,
+  html.light .text-sky-400 {
+    color: #0284c7;
+  }
+
+  html.light .text-rose-200,
+  html.light .text-rose-300,
+  html.light .text-rose-400 {
+    color: #be123c;
+  }
+
+  html.light .text-amber-100,
+  html.light .text-amber-200,
+  html.light .text-amber-200\/80,
+  html.light .text-amber-300,
+  html.light .text-amber-400 {
+    color: #b45309;
+  }
+
+  html.light .text-emerald-200,
+  html.light .text-emerald-300,
+  html.light .text-emerald-400 {
+    color: #047857;
+  }
+
+  html.light .text-indigo-300 {
+    color: #4338ca;
+  }
+
+  html.light .text-red-300 {
+    color: #b91c1c;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
