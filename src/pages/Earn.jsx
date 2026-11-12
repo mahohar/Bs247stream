@@ -64,6 +64,15 @@ export default function Earn() {
     return out;
   };
 
+  // Offer ke andar click confirm — server attempt par record karta hai.
+  const confirmClick = async (offer, attemptId) => {
+    try {
+      await base44.functions.invoke("earn", { action: "click", attempt_id: attemptId });
+    } catch (e) {
+      // click record fail ho to claim par dobara batayenge
+    }
+  };
+
   const claim = async (offer, attemptId) => {
     setError("");
     setNotice("");
@@ -76,7 +85,9 @@ export default function Earn() {
         load();
         return d;
       }
-      if (d.error === "too_early") {
+      if (d.error === "click_required") {
+        setError("Click record nahi hua. Offer ke andar “Click karke offer kholen” dabaiye, phir claim karein.");
+      } else if (d.error === "too_early") {
         setError(
           `This click was not counted yet. Stay on the offer page for at least ${offer.seconds || 30} seconds, tap inside it once, then claim again.`
         );
@@ -194,6 +205,7 @@ export default function Earn() {
                       busy={starting === offer.id}
                       onStart={start}
                       onClaim={claim}
+                      onConfirmClick={confirmClick}
                     />
                   ))}
                 </div>

@@ -166,6 +166,27 @@ export default async function(req: Request): Promise<Response> {
       });
     }
 
+    if (action === 'click') {
+      // Offer ke andar actual click (naya tab) — yahi click count hota hai.
+      const attemptId = String(body.attempt_id || '').trim();
+      if (!attemptId) return Response.json({ error: 'nothing_to_click' }, { status: 400 });
+
+      const conv = await base44.asServiceRole.entities.EarnConversion
+        .get(attemptId)
+        .catch((e: any) => (e.status === 404 ? null : Promise.reject(e)));
+      if (!conv || conv.user_id !== user.id) return Response.json({ error: 'nothing_to_click' }, { status: 404 });
+      if (conv.status !== 'pending') return Response.json({ error: 'already_claimed' }, { status: 409 });
+
+      const clicks = (Number(conv.clicks) || 0) + 1;
+      if (clicks <= 20) {
+        await base44.asServiceRole.entities.EarnConversion.update(attemptId, {
+          clicks,
+          clicked_at: conv.clicked_at || new Date().toISOString(),
+        });
+      }
+      return Response.json({ ok: true, clicks });
+    }
+
     if (action === 'claim') {
       const attemptId = String(body.attempt_id || '').trim();
       if (!attemptId) return Response.json({ error: 'nothing_to_claim' }, { status: 400 });
@@ -192,6 +213,9 @@ export default async function(req: Request): Promise<Response> {
         );
       }
       if (elapsed > ATTEMPT_TTL_MS) return Response.json({ error: 'expired' }, { status: 400 });
+
+      // Step 2: offer ke upar kam se kam ek click record hona chahiye.
+      if (!conv.clicked_at) return Response.json({ error: 'click_required' }, { status: 400 });
 
       // Cooldown: is offer ka credit pehle hi mil chuka ho to dobara nahi.
       const earnedPage = await base44.asServiceRole.entities.EarnConversion.filter(

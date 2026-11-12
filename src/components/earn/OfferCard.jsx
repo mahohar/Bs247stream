@@ -6,8 +6,9 @@ import OfferViewer from "@/components/earn/OfferViewer";
 
 const minutesLeft = (seconds) => Math.max(1, Math.ceil(seconds / 60));
 
-export default function OfferCard({ offer, busy, onStart, onClaim }) {
+export default function OfferCard({ offer, busy, onStart, onClaim, onConfirmClick }) {
   const [attemptId, setAttemptId] = useState(null);
+  const [clicks, setClicks] = useState(0);
   const [claiming, setClaiming] = useState(false);
   const [done, setDone] = useState(false);
   const [locked, setLocked] = useState(Math.max(0, offer.cooldown_left || 0));
@@ -33,8 +34,15 @@ export default function OfferCard({ offer, busy, onStart, onClaim }) {
     return () => clearTimeout(t);
   }, [verifyLeft]);
 
+  // Har click server par record hota hai — bina click claim nahi hota.
+  const confirmClick = async () => {
+    setClicks((c) => c + 1);
+    if (attemptId) await onConfirmClick?.(offer, attemptId);
+  };
+
   const open = async () => {
     setDone(false);
+    setClicks(0);
     const res = await onStart(offer, { inApp: true });
     if (res?.attempt_id) {
       setAttemptId(res.attempt_id);
@@ -150,6 +158,8 @@ export default function OfferCard({ offer, busy, onStart, onClaim }) {
         url={viewerUrl}
         title={offer.title}
         seconds={verifyLeft}
+        clicks={clicks}
+        onClickConfirmed={confirmClick}
         onClose={() => setViewerUrl("")}
       />
     </div>

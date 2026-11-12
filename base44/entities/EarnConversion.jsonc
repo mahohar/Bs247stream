@@ -46,6 +46,15 @@
       "type": "string",
       "title": "Source"
     },
+    "clicks": {
+      "type": "integer",
+      "title": "Ad Clicks",
+      "default": 0
+    },
+    "clicked_at": {
+      "type": "string",
+      "title": "First Click At"
+    },
     "earned_at": {
       "type": "string",
       "title": "Earned At"
