@@ -3,7 +3,6 @@ import { AlertTriangle, Loader2, Maximize, Minimize, Pause, Play, RotateCcw, Rot
 import { getHubTracks } from "@/lib/hubStream";
 import { useVideoFullscreen } from "@/hooks/useVideoFullscreen";
 import AudioLanguageBar from "@/components/stream/AudioLanguageBar";
-import { PLAYER_SANDBOX } from "@/lib/playerSandbox";
 
 const fmt = (v) => {
   const t = Math.floor(Number.isFinite(v) && v > 0 ? v : 0);
@@ -78,7 +77,6 @@ export default function HubPlayer({ file }) {
           title={file?.name || "Player"}
           className="h-full w-full"
           allowFullScreen
-          sandbox={PLAYER_SANDBOX}
           referrerPolicy="no-referrer"
         />
       </div>

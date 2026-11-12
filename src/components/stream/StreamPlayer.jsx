@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { RotateCw, Loader2, TriangleAlert, SkipForward } from "lucide-react";
 import FullscreenFrame from "@/components/video/FullscreenFrame";
-import { PLAYER_SANDBOX } from "@/lib/playerSandbox";
 
 const SLOW_MS = 11000;
 
@@ -14,7 +13,11 @@ export default function StreamPlayer({ src, title, loading, onReload, nextServer
     setLoaded(false);
     setSlow(false);
     if (loading) return;
-    timer.current = setTimeout(() => setSlow(true), SLOW_MS);
+    // Kuch players onLoad fire nahi karte — spinner hamesha video ke upar na rahe
+    timer.current = setTimeout(() => {
+      setSlow(true);
+      setLoaded(true);
+    }, SLOW_MS);
     return () => clearTimeout(timer.current);
   }, [src, loading]);
 
@@ -37,7 +40,6 @@ export default function StreamPlayer({ src, title, loading, onReload, nextServer
             title={`${title} player`}
             allowFullScreen
             allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-            sandbox={PLAYER_SANDBOX}
             referrerPolicy="origin"
             onLoad={handleLoad}
             className="w-full aspect-video"

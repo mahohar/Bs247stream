@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Play, Send, Download, CheckCircle2, Copy, X, Film, RefreshCw } from "lucide-react";
 import FullscreenFrame from "@/components/video/FullscreenFrame";
-import { PLAYER_SANDBOX } from "@/lib/playerSandbox";
 
 export default function UnlockResult({ data, token, onRefresh }) {
   const [showPlayer, setShowPlayer] = useState(false);
@@ -98,7 +97,6 @@ export default function UnlockResult({ data, token, onRefresh }) {
                     className="aspect-video w-full"
                     allowFullScreen
                     frameBorder="0"
-                    sandbox={PLAYER_SANDBOX}
                     allow="autoplay; fullscreen; encrypted-media"
                   />
                 </FullscreenFrame>
@@ -150,7 +148,6 @@ export default function UnlockResult({ data, token, onRefresh }) {
                 className="aspect-video w-full"
                 allowFullScreen
                 frameBorder="0"
-                sandbox={PLAYER_SANDBOX}
               />
             )}
           </FullscreenFrame>
