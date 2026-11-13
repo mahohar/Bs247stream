@@ -5,7 +5,6 @@ import { base44 } from "@/api/base44Client";
 import AdminGate from "@/components/AdminGate";
 import VisitorsChart from "@/components/analytics/VisitorsChart";
 import UnlockChart from "@/components/analytics/UnlockChart";
-import ReferralChart from "@/components/analytics/ReferralChart";
 import LiveNowCard from "@/components/analytics/LiveNowCard";
 
 const CARD = "rounded-2xl border border-slate-800 bg-slate-900/70 p-4 sm:p-5";
@@ -50,13 +49,6 @@ export default function Analytics() {
       hint: totals ? `${totals.unlock_done ?? 0} completed of ${(totals.unlock_done ?? 0) + (totals.unlock_attempts ?? 0)} started` : "",
       icon: Unlock,
       tone: "text-emerald-300 border-emerald-500/30 bg-emerald-500/10",
-    },
-    {
-      label: "Referral conversion",
-      value: totals ? `${totals.referral_rate ?? 0}%` : "—",
-      hint: totals ? `${totals.referrals_completed ?? 0} completed of ${(totals.referrals_completed ?? 0) + (totals.referrals_invited ?? 0)} invited` : "",
-      icon: GitBranch,
-      tone: "text-indigo-300 border-indigo-500/30 bg-indigo-500/10",
     },
   ];
 
@@ -146,7 +138,6 @@ export default function Analytics() {
               <>
                 <VisitorsChart series={series} subtitle={`${totals?.visits ?? 0} visits`} />
                 <UnlockChart series={series} subtitle={`${totals?.unlock_rate ?? 0}% success`} />
-                <ReferralChart series={series} subtitle={`${totals?.referral_rate ?? 0}% conversion`} />
               </>
             ) : (
               [0, 1, 2].map((i) => (
@@ -160,7 +151,6 @@ export default function Analytics() {
             <ul className="mt-2.5 space-y-1.5 text-[11px] leading-relaxed text-slate-400">
               <li>· Every browser gets a random first-party id and one record per day, so daily visitors are unique.</li>
               <li>· An unlock counts as completed only when the unlock request is marked complete after its timers.</li>
-              <li>· Referral conversion compares completed referrals against friends invited on the same days.</li>
             </ul>
           </div>
         </div>

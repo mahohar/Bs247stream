@@ -4,7 +4,7 @@ import AdBlockPopup from "@/components/adblock/AdBlockPopup";
 import { confirmAdBlock } from "@/lib/adblock";
 
 // Ye pages ad-dependent nahi hain — yahan blocker check nahi hota
-const SKIP = ["/admin", "/analytics", "/ad-settings", "/login", "/register", "/forgot-password", "/reset-password", "/mfa", "/oauth", "/referral-dashboard", "/referral-activity"];
+const SKIP = ["/admin", "/analytics", "/ad-settings", "/login", "/register", "/forgot-password", "/reset-password", "/mfa", "/oauth"];
 const OK_KEY = "bs247_adblock_ok";
 
 const readOk = () => {

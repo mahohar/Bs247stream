@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { getSettings } from '../../shared/telegram.ts';
-import { getProfile } from '../../shared/referral.ts';
+import { findDevice } from '../../shared/identity.ts';
 
 const BASE = 'https://eliteplex-api.vercel.app';
 const ID_RE = /^\d{6,25}$/;
@@ -104,7 +104,6 @@ async function plexContent(target, opts) {
 export default async function (req) {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
     const body = await req.json().catch(() => ({}));
     const action = String(body.action || '');
 
@@ -113,26 +112,23 @@ export default async function (req) {
       const label = String(body.label || 'Plex title').slice(0, 140);
       if (!target) return Response.json({ error: 'target_required' }, { status: 400 });
 
-      // Owner sirf server se — body se kabhi nahi. Guest ke liye per-call random id,
-      // taaki kisi doosre user ka unlock token match na ho.
-      const owner = user?.id || `anon_${makeToken()}`;
+      // Owner sirf server se — body se kabhi nahi. Browser ID ho to usi ka fixed owner,
+      // warna per-call random id, taaki kisi doosre user ka unlock token match na ho.
+      const device = await findDevice(base44, body.device_id).catch(() => null);
+      const owner = device ? `web:${device.device_id}` : `anon_${makeToken()}`;
 
-      // Signed-in user ne ye title pehle unlock kiya hai to dobara timer nahi
-      if (user) {
+      // Isi browser ne ye title pehle unlock kiya hai to dobara timer nahi
+      if (device) {
         const done = await base44.asServiceRole.entities.UnlockRequest.filter(
           { movie_id: target, telegram_user_id: owner, unlocked: true },
           { limit: 1 }
         );
         if (done.items[0]) {
-          return Response.json({ token: done.items[0].token, already: true, credits: 0 });
+          return Response.json({ token: done.items[0].token, already: true, credits: Number(device.credits) || 0 });
         }
       }
 
-      let credits = 0;
-      if (user) {
-        const profile = await getProfile(base44, user).catch(() => null);
-        credits = profile?.balance || 0;
-      }
+      const credits = device ? Number(device.credits) || 0 : 0;
 
       const settings = await getSettings(base44).catch(() => null);
       const token = makeToken();

@@ -10,7 +10,6 @@ import AuthLayout from "@/components/AuthLayout";
 import GoogleIcon from "@/components/GoogleIcon";
 import { toast } from "@/components/ui/use-toast";
 import { safeReturnTo } from "@/lib/authReturnTo";
-import { readRefCode, saveRefCode } from "@/lib/referralCode";
 
 export default function Register() {
   const [email, setEmail] = useState("");
@@ -20,7 +19,6 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [showOtp, setShowOtp] = useState(false);
   const [otpCode, setOtpCode] = useState("");
-  const [refCode, setRefCode] = useState(() => readRefCode());
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -32,7 +30,6 @@ export default function Register() {
     setLoading(true);
     try {
       await base44.auth.register({ email, password });
-      saveRefCode(refCode);
       setShowOtp(true);
     } catch (err) {
       setError(err.message || "Registration failed");
@@ -218,23 +215,6 @@ export default function Register() {
               required
             />
           </div>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="refcode">Referral code (optional)</Label>
-          <Input
-            id="refcode"
-            type="text"
-            autoComplete="off"
-            spellCheck={false}
-            maxLength={12}
-            placeholder="Friend's code"
-            value={refCode}
-            onChange={(e) => setRefCode(e.target.value.toUpperCase())}
-            className="h-12 font-mono uppercase tracking-[0.12em]"
-          />
-          <p className="text-[11px] leading-relaxed text-muted-foreground">
-            The code is applied after verification. Your friend's reward is released on your first unlock.
-          </p>
         </div>
         <Button type="submit" className="w-full h-12 font-medium" disabled={loading}>
           {loading ? (

@@ -33,15 +33,14 @@ import TgWatch from '@/pages/TgWatch';
 import TeraBox from '@/pages/TeraBox';
 import Admin from '@/pages/Admin';
 import Help from '@/pages/Help';
-import ReferralDashboard from '@/pages/ReferralDashboard';
-import ReferralActivity from '@/pages/ReferralActivity';
+import Account from '@/pages/Account';
 import Earn from '@/pages/Earn';
 import Analytics from '@/pages/Analytics';
 import AdSettings from '@/pages/AdSettings';
 import AppChrome from '@/components/layout/AppChrome';
 import VisitorPing from '@/components/VisitorPing';
 import GoogleTracking from '@/components/GoogleTracking';
-import ReferralCapture from '@/components/ReferralCapture';
+
 import AdBlockGuard from '@/components/AdBlockGuard';
 import DevToolsGuard from '@/components/DevToolsGuard';
 import Login from '@/pages/Login';
@@ -113,13 +112,12 @@ const AuthenticatedApp = () => {
       <Route path="/watch" element={<TgWatch />} />
       <Route path="/terabox" element={<TeraBox />} />
       <Route path="/earn" element={<Earn />} />
+      <Route path="/account" element={<Account />} />
       <Route path="/help" element={<Help />} />
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
         <Route path="/admin" element={<Admin />} />
         <Route path="/analytics" element={<Analytics />} />
         <Route path="/ad-settings" element={<AdSettings />} />
-        <Route path="/referral-dashboard" element={<ReferralDashboard />} />
-        <Route path="/referral-activity" element={<ReferralActivity />} />
       </Route>
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
@@ -143,7 +141,6 @@ function App() {
           <ScrollToTop />
           <VisitorPing />
           <GoogleTracking />
-          <ReferralCapture />
           <AdBlockGuard />
           <DevToolsGuard />
           <AppChrome />

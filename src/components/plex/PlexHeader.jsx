@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Ticket } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { ensureIdentity } from "@/lib/deviceIdentity";
 
 const NAV = [
   { to: "/plex", label: "Home" },
@@ -18,13 +19,18 @@ export default function PlexHeader() {
   const [credits, setCredits] = useState(null);
 
   useEffect(() => {
-    base44.functions
-      .invoke("referral", { action: "me" })
+    let alive = true;
+    ensureIdentity()
+      .then((identity) =>
+        base44.functions.invoke("credits", { action: "me", device_id: identity.device_id })
+      )
       .then((res) => {
-        const d = res.data || {};
-        setCredits(d.logged_in ? d.balance || 0 : null);
+        if (alive) setCredits(Number(res.data?.credits) || 0);
       })
       .catch(() => {});
+    return () => {
+      alive = false;
+    };
   }, [pathname]);
 
   const isActive = (to) => (to === "/plex" ? pathname === "/plex" : pathname.startsWith(to));
@@ -50,7 +56,7 @@ export default function PlexHeader() {
 
         {credits != null && (
           <Link
-            to="/referral-dashboard"
+            to="/account"
             className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1.5 text-[10px] font-semibold text-emerald-600 sm:px-3 sm:text-[11px] dark:text-emerald-300"
           >
             <Ticket className="h-3.5 w-3.5" />

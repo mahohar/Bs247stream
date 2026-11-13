@@ -1,27 +1,13 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Share2, Check } from "lucide-react";
-import { base44 } from "@/api/base44Client";
 import { maskedShareUrl } from "@/lib/shareLink";
 
 // Ek hi compact share button — native share sheet, warna link copy
-// Logged-in user ke saath apna referral code bhi jaata hai (free unlock credit milta hai)
 export default function ShareButton({ path, title, className = "" }) {
   const [copied, setCopied] = useState(false);
-  const [refCode, setRefCode] = useState("");
-
-  useEffect(() => {
-    base44.functions
-      .invoke("referral", { action: "me" })
-      .then((res) => {
-        const d = res.data || {};
-        if (d.logged_in && d.code) setRefCode(d.code);
-      })
-      .catch(() => {});
-  }, []);
 
   const share = async () => {
-    const target = refCode ? `${path}${path.includes("?") ? "&" : "?"}ref=${refCode}` : path;
-    const url = await maskedShareUrl(target);
+    const url = await maskedShareUrl(path);
     try {
       if (navigator.share) {
         await navigator.share({ title, url });

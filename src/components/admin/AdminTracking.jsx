@@ -153,7 +153,7 @@ export default function AdminTracking() {
         <p className="text-xs font-semibold text-sky-200">What you can add from this tracking code</p>
         <ul className="mt-2 space-y-1.5 text-[11px] leading-relaxed text-sky-200/80">
           <li>· Google Analytics 4 traffic, realtime users, sources, countries and devices.</li>
-          <li>· Conversion events: unlock clicks, earn-offer completions, referral signups.</li>
+          <li>· Conversion events: unlock clicks and earn-offer completions.</li>
           <li>· Google Ads and Meta Pixel remarketing for people who searched a file or registered.</li>
           <li>· Custom events from this app are pushed as page views on every route change.</li>
         </ul>

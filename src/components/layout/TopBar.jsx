@@ -1,10 +1,8 @@
 import { Link } from "react-router-dom";
 import { Menu, Search, Heart, User, Send } from "lucide-react";
-import { useAuth } from "@/lib/AuthContext";
 import BrandMark from "@/components/layout/BrandMark";
 
 export default function TopBar({ onMenu, botUsername, visible = true }) {
-  const { user } = useAuth();
   const botHref = botUsername ? `https://t.me/${botUsername}` : "/#bot";
 
   return (
@@ -41,8 +39,8 @@ export default function TopBar({ onMenu, botUsername, visible = true }) {
             <Heart className="h-4 w-4" />
           </Link>
           <Link
-            to={user ? "/referral-dashboard" : "/login"}
-            aria-label={user ? "My account" : "Sign in"}
+            to="/account"
+            aria-label="My ID and credits"
             className="grid h-9 w-9 place-items-center rounded-xl bg-secondary text-muted-foreground neu-soft transition-colors hover:text-primary sm:h-10 sm:w-10"
           >
             <User className="h-4 w-4" />

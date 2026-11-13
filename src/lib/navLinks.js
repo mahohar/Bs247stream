@@ -10,8 +10,7 @@ import {
   HardDriveDownload,
   Newspaper,
   CircleHelp,
-  Ticket,
-  Users,
+  Fingerprint,
   ShieldCheck,
   ChartLine,
   Megaphone,
@@ -54,8 +53,7 @@ export const NAV_GROUPS = [
     title: "Account",
     items: [
       { to: "/earn", label: "Earn credits", icon: Coins },
-      { to: "/referral-dashboard", label: "Free unlocks", icon: Ticket },
-      { to: "/referral-activity", label: "Referral activity", icon: Users },
+      { to: "/account", label: "My ID & credits", icon: Fingerprint },
     ],
   },
   {

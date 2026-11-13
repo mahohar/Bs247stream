@@ -2,37 +2,58 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Ticket, Loader2, Coins } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { ensureIdentity, setCachedCredits } from "@/lib/deviceIdentity";
 
+// Credits browser identity ke hote hain — login ki zarurat nahi.
 export default function CreditUnlock({ token, onUnlocked }) {
   const [credits, setCredits] = useState(0);
-  const [loggedIn, setLoggedIn] = useState(false);
+  const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    base44.functions
-      .invoke("referral", { action: "me" })
-      .then((res) => {
-        const d = res.data || {};
-        setLoggedIn(!!d.logged_in);
-        setCredits(d.logged_in ? d.balance || 0 : 0);
-      })
-      .catch(() => {});
+    (async () => {
+      try {
+        const identity = await ensureIdentity();
+        const res = await base44.functions.invoke("credits", {
+          action: "me",
+          device_id: identity.device_id,
+        });
+        setCredits(Number(res.data?.credits) || 0);
+      } catch (e) {
+        setError("");
+      }
+      setReady(true);
+    })();
   }, []);
 
   const claim = async () => {
     setBusy(true);
     setError("");
     try {
-      const res = await base44.functions.invoke("referral", { action: "claim", token });
-      if (res.data?.ok) onUnlocked();
-      else if (res.data?.error === "no_credits") setCredits(0);
-      else setError("Could not use the credit. Please use the normal unlock below.");
+      const identity = await ensureIdentity();
+      const res = await base44.functions.invoke("credits", {
+        action: "claim",
+        token,
+        device_id: identity.device_id,
+      });
+      const d = res.data || {};
+      if (d.ok) {
+        setCachedCredits(d.credits);
+        onUnlocked();
+      } else if (d.error === "no_credits") {
+        setCredits(0);
+        setError("You are out of credits. Earn one on the Earn page.");
+      } else {
+        setError("Could not use the credit. Please use the normal unlock below.");
+      }
     } catch (e) {
       setError("Could not use the credit. Please use the normal unlock below.");
     }
     setBusy(false);
   };
+
+  if (!ready) return null;
 
   if (credits >= 1) {
     return (
@@ -62,8 +83,6 @@ export default function CreditUnlock({ token, onUnlocked }) {
       </div>
     );
   }
-
-  if (!loggedIn) return null;
 
   return (
     <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">

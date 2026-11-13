@@ -106,18 +106,6 @@ export default function AdminSettingsTab() {
             />
             <p className="text-[11px] text-slate-600 mt-1">How many minutes after sending a file it is deleted.</p>
           </div>
-          <div>
-            <label className="text-xs text-slate-500 mb-1.5 block">1 referral par free unlocks</label>
-            <input
-              type="number"
-              min="1"
-              max="50"
-              value={form.referral_rewards}
-              onChange={(e) => setForm({ ...form, referral_rewards: Number(e.target.value) })}
-              className={inputCls}
-            />
-            <p className="text-[11px] text-slate-600 mt-1">A user gets this many files completely free per successful referral (no ads/timer).</p>
-          </div>
         </div>
 
         <div>

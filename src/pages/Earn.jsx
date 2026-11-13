@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Coins, Loader2, ShieldCheck, Ticket, ArrowRight } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { ensureIdentity, setCachedCredits } from "@/lib/deviceIdentity";
 import OfferCard from "@/components/earn/OfferCard";
 import EarnHistory from "@/components/earn/EarnHistory";
 import SiteFooter from "@/components/SiteFooter";
@@ -13,11 +14,20 @@ export default function Earn() {
   const [notice, setNotice] = useState("");
   const [starting, setStarting] = useState("");
 
-  const load = () =>
-    base44.functions
-      .invoke("earn", { action: "list" })
-      .then((res) => setState(res.data || {}))
-      .catch(() => setError("Could not load the offers. Please refresh the page."));
+  const load = async () => {
+    try {
+      const identity = await ensureIdentity();
+      const res = await base44.functions.invoke("earn", {
+        action: "list",
+        device_id: identity.device_id,
+      });
+      const data = res.data || {};
+      setCachedCredits(data.balance);
+      setState(data);
+    } catch (e) {
+      setError("Could not load the offers. Please refresh the page.");
+    }
+  };
 
   useEffect(() => {
     load();
@@ -33,7 +43,12 @@ export default function Earn() {
     // popup blocker async response ke baad window.open ko block kar deta hai.
     const tab = opts.inApp ? null : window.open("about:blank", "_blank");
     try {
-      const res = await base44.functions.invoke("earn", { action: "start", offer_id: offer.id });
+      const identity = await ensureIdentity();
+      const res = await base44.functions.invoke("earn", {
+        action: "start",
+        offer_id: offer.id,
+        device_id: identity.device_id,
+      });
       const d = res.data || {};
       if (d.url) {
         if (tab) {
@@ -50,8 +65,6 @@ export default function Earn() {
           setError(`This offer is already claimed. Try another offer, or come back in ${mins}m.`);
         } else if (d.error === "rate_limited") {
           setError("Too many offer starts today. Please try again tomorrow.");
-        } else if (d.error === "login_required") {
-          setError("Please log in to earn credits.");
         } else {
           setError("This offer is not available right now.");
         }
@@ -67,7 +80,12 @@ export default function Earn() {
   // Offer ke andar click confirm — server attempt par record karta hai.
   const confirmClick = async (offer, attemptId) => {
     try {
-      await base44.functions.invoke("earn", { action: "click", attempt_id: attemptId });
+      const identity = await ensureIdentity();
+      await base44.functions.invoke("earn", {
+        action: "click",
+        attempt_id: attemptId,
+        device_id: identity.device_id,
+      });
     } catch (e) {
       // click record fail ho to claim par dobara batayenge
     }
@@ -77,10 +95,16 @@ export default function Earn() {
     setError("");
     setNotice("");
     try {
-      const res = await base44.functions.invoke("earn", { action: "claim", attempt_id: attemptId });
+      const identity = await ensureIdentity();
+      const res = await base44.functions.invoke("earn", {
+        action: "claim",
+        attempt_id: attemptId,
+        device_id: identity.device_id,
+      });
       const d = res.data || {};
       if (d.ok) {
         const lockedMins = Math.max(1, Math.round((Number(d.cooldown_seconds) || 3600) / 60));
+        setCachedCredits(d.balance);
         setNotice(`+${d.credits} credit added. Balance: ${d.balance}. This offer is now locked for ${lockedMins}m.`);
         load();
         return d;
@@ -117,7 +141,7 @@ export default function Earn() {
     <div className="min-h-screen text-foreground">
       <Seo
         title="Earn Free Unlocks"
-        description="Complete a short sponsor offer on Bs247 and earn a credit — one credit unlocks any file, playback or download instantly."
+        description="Complete a short sponsor offer on Bs247 and earn a credit — one credit unlocks any file, playback or download instantly. No signup needed."
         path="/earn"
       />
 
@@ -175,21 +199,6 @@ export default function Earn() {
               </div>
             </div>
 
-            {state.logged_in === false && (
-              <div className="rounded-2xl border border-amber-400/30 bg-amber-400/10 px-4 py-3.5">
-                <p className="text-sm font-semibold text-amber-200">Log in to earn credits</p>
-                <p className="mt-1 text-xs leading-relaxed text-amber-200/80">
-                  Credits are tied to your account so they can be spent on any unlock.
-                </p>
-                <Link
-                  to="/login"
-                  className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3.5 py-2 text-[11px] font-semibold text-amber-950"
-                >
-                  Log in <ArrowRight className="h-3 w-3" />
-                </Link>
-              </div>
-            )}
-
             <section>
               <h2 className="mb-2 text-sm font-semibold tracking-tight">Available offers</h2>
               {offers.length === 0 ? (
@@ -219,10 +228,10 @@ export default function Earn() {
 
             <div className="flex flex-wrap gap-2">
               <Link
-                to="/referral-dashboard"
+                to="/account"
                 className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2.5 text-xs font-semibold text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary"
               >
-                Referral rewards <ArrowRight className="h-3.5 w-3.5" />
+                My ID & credits <ArrowRight className="h-3.5 w-3.5" />
               </Link>
               <Link
                 to="/files"

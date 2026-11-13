@@ -1,7 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { getSettings, getSettingsById } from '../../shared/telegram.ts';
 import { getShortlinkConfig, stageTimer, clicksOf } from '../../shared/shortlink.ts';
-import { completeReferral } from '../../shared/referral.ts';
 
 // Stage complete karta hai — server hi timer aur clicks verify karta hai
 export default async function(req) {
@@ -73,20 +72,11 @@ export default async function(req) {
       stage2_at: startedAt || new Date().toISOString(),
     });
 
-    // Referral reward — pehla unlock complete hone par referrer ko credit (ek hi baar)
-    let referralReward = 0;
-    try {
-      const me = await base44.auth.me().catch(() => null);
-      const reward = await completeReferral(base44, me, token);
-      if (reward.completed) referralReward = reward.amount || 0;
-    } catch (e) {}
-
     return Response.json({
       ok: true,
       stage: 2,
       unlocked: true,
       bot_username: settings.bot_username || "",
-      referral_reward: referralReward,
     });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

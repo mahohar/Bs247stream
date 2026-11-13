@@ -1,48 +1,44 @@
 {
-  "title": "Referral",
+  "title": "DeployConfig",
+  "name": "DeployConfig",
   "type": "object",
   "properties": {
-    "settings_id": {
-      "type": "string",
-      "title": "Bot Settings ID"
-    },
-    "referrer_id": {
-      "type": "string",
-      "title": "Referrer Telegram ID"
-    },
-    "referred_id": {
-      "type": "string",
-      "title": "Referred Telegram ID"
-    },
-    "status": {
-      "type": "string",
-      "title": "Status"
-    },
-    "reward_used": {
+    "singleton": {
       "type": "boolean",
-      "title": "Reward Used"
+      "title": "Singleton",
+      "default": true
     },
-    "reward_file": {
+    "site_url": {
       "type": "string",
-      "title": "Reward File"
+      "title": "Public Site URL (Vercel)"
     },
-    "completed_at": {
+    "backend_url": {
       "type": "string",
-      "title": "Completed At"
+      "title": "Backend / API URL"
+    },
+    "database_url": {
+      "type": "string",
+      "title": "Database URL (optional, self-hosted)"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    },
+    "last_check_at": {
+      "type": "string",
+      "title": "Last Health Check"
     }
   },
   "required": [
-    "referrer_id",
-    "referred_id"
+    "singleton"
   ],
-  "name": "Referral",
   "rls": {
-    "create": {
+    "read": {
       "user_condition": {
         "role": "admin"
       }
     },
-    "read": {
+    "create": {
       "user_condition": {
         "role": "admin"
       }

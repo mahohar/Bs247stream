@@ -4,7 +4,6 @@ import { Search, Loader2, Play, Info, Star, Compass } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { getHome, searchMedia, discoverMedia, getGenres, img } from "@/lib/tmdbClient";
 import { listContinueWatching, listWatchlist } from "@/lib/watchStore";
-import { useAuth } from "@/lib/AuthContext";
 import MediaRow from "@/components/stream/MediaRow";
 import MediaCard from "@/components/stream/MediaCard";
 import ContinueWatching from "@/components/stream/ContinueWatching";
@@ -12,12 +11,9 @@ import DiscoveryBar from "@/components/stream/DiscoveryBar";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
 
-const REF_KEY = "telefilter_ref";
-
 export default function Stream() {
   const [params, setParams] = useSearchParams();
   const query = params.get("q") || "";
-  const { user } = useAuth();
 
   const [home, setHome] = useState(null);
   const [results, setResults] = useState(null);
@@ -41,29 +37,6 @@ export default function Stream() {
   useEffect(() => {
     setText(query);
   }, [query]);
-
-  // Referral link → code save karo, URL se hata do
-  useEffect(() => {
-    const sp = new URLSearchParams(window.location.search);
-    const code = sp.get("ref");
-    if (!code) return;
-    localStorage.setItem(REF_KEY, code.trim().toUpperCase());
-    sp.delete("ref");
-    const next = sp.toString();
-    window.history.replaceState({}, "", `${window.location.pathname}${next ? `?${next}` : ""}`);
-    setParams(sp, { replace: true });
-  }, []);
-
-  // Login ke baad pending referral claim karo
-  useEffect(() => {
-    if (!user) return;
-    const code = localStorage.getItem(REF_KEY);
-    if (!code) return;
-    base44.functions
-      .invoke("referral", { action: "join", code })
-      .then(() => localStorage.removeItem(REF_KEY))
-      .catch(() => {});
-  }, [user?.id]);
 
   useEffect(() => {
     setLoading(true);
