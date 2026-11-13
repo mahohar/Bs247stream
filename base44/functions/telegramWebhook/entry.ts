@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { waitUntil } from 'base44:runtime';
+import { storedSecret } from '../../shared/secrets.ts';
 import {
   getSettings, tgApi, normalizeFileName, upsertChannel, removeChannel,
   shortName, isBotAdmin, sendLog, shortenUrl,
@@ -368,7 +369,7 @@ async function handleImdb(req, base44, settings, msg, query) {
     await tgApi(token, "sendMessage", { chat_id: chatId, text: "Use: <code>/imdb movie name</code>", parse_mode: "HTML" });
     return;
   }
-  const key = process.env.TMDB_API_KEY;
+  const key = process.env.TMDB_API_KEY || (await storedSecret(base44, 'TMDB_API_KEY'));
   if (!key) {
     await tgApi(token, "sendMessage", { chat_id: chatId, text: "⚠️ TMDB key set nahi hai." });
     return;

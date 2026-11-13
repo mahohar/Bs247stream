@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { storedSecret } from '../../shared/secrets.ts';
 
 // Admin-only smoke test: har cheez jo site ke chalne ke liye zaruri hai, ek nazar me.
 export default async function (req: Request): Promise<Response> {
@@ -52,6 +53,13 @@ export default async function (req: Request): Promise<Response> {
     await run('Browser IDs', async () => {
       const n = await base44.asServiceRole.entities.DeviceUser.count();
       return `${n.toLocaleString('en-IN')} browsers identified`;
+    });
+
+    await run('TMDB key', async () => {
+      const fromDb = await storedSecret(base44, 'TMDB_API_KEY');
+      const fromEnv = process.env.TMDB_API_KEY || '';
+      if (!fromEnv && !fromDb) throw new Error('Key missing — set it in Admin > API Keys');
+      return fromEnv ? 'Available (server env)' : 'Available (admin panel)';
     });
 
     await run('Ad banners', async () => {

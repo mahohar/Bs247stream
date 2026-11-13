@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Settings2, SlidersHorizontal, BarChart3, Megaphone, Upload, Send, Copy, TrendingUp, Database, FileText, Radio, FileJson, Link2, Server, ListVideo, Coins, Activity, Rocket } from "lucide-react";
+import { Settings2, SlidersHorizontal, BarChart3, Megaphone, Upload, Send, Copy, TrendingUp, Database, FileText, Radio, FileJson, Link2, Server, ListVideo, Coins, Activity, Rocket, KeyRound } from "lucide-react";
 import AdminSetup from "@/components/admin/AdminSetup";
 import AdminSettingsTab from "@/components/admin/AdminSettingsTab";
 import AdminStats from "@/components/admin/AdminStats";
@@ -20,6 +20,7 @@ import AdminPlaylist from "@/components/admin/AdminPlaylist";
 import AdminEarn from "@/components/admin/AdminEarn";
 import AdminTracking from "@/components/admin/AdminTracking";
 import AdminDeploy from "@/components/admin/AdminDeploy";
+import AdminSecrets from "@/components/admin/AdminSecrets";
 
 const TABS = [
   { id: "setup", label: "Setup", icon: Settings2 },
@@ -29,6 +30,7 @@ const TABS = [
   { id: "stats", label: "Stats", icon: BarChart3 },
   { id: "tracking", label: "Tracking", icon: Activity },
   { id: "deploy", label: "Deployment", icon: Rocket },
+  { id: "apikeys", label: "API Keys", icon: KeyRound },
   { id: "insights", label: "Insights", icon: TrendingUp },
   { id: "bridge", label: "Bridge", icon: Radio },
   { id: "index", label: "Index Tools", icon: Database },
@@ -98,6 +100,7 @@ export default function Admin() {
         {tab === "stats" && <AdminStats />}
         {tab === "tracking" && <AdminTracking />}
         {tab === "deploy" && <AdminDeploy />}
+        {tab === "apikeys" && <AdminSecrets />}
         {tab === "insights" && <AdminInsights />}
         {tab === "bridge" && <AdminBridge />}
         {tab === "index" && <AdminIndexTools />}

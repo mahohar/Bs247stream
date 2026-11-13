@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { Rocket, Loader2, Copy, Check, RefreshCw, ShieldCheck, AlertTriangle, Eye, EyeOff } from "lucide-react";
+import { appParams } from "@/lib/app-params";
+import {
+  Rocket, Loader2, Copy, Check, RefreshCw, ShieldCheck, AlertTriangle,
+  Eye, EyeOff, PlugZap, KeyRound, ExternalLink,
+} from "lucide-react";
 
 const inputCls =
   "w-full bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-sky-500/60";
 
-function CopyRow({ label, value }) {
+function CopyRow({ label, value, suffix }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -17,7 +21,9 @@ function CopyRow({ label, value }) {
   return (
     <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2">
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] uppercase tracking-[0.14em] text-slate-500">{label}</p>
+        <p className="text-[10px] uppercase tracking-[0.14em] text-slate-500">
+          {label} {suffix && <span className="normal-case text-slate-600">· {suffix}</span>}
+        </p>
         <code className="mt-0.5 block break-all text-[11px] text-slate-300">{value || "—"}</code>
       </div>
       <button
@@ -37,9 +43,11 @@ export default function AdminDeploy() {
   const [busy, setBusy] = useState(false);
   const [showDb, setShowDb] = useState(false);
   const [report, setReport] = useState(null);
+  const [conn, setConn] = useState(null);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
+    setForm((f) => ({ ...f, backend_url: f.backend_url || appParams.appBaseUrl || "" }));
     (async () => {
       try {
         const page = await base44.entities.DeployConfig.filter({ singleton: true }, { limit: 1 });
@@ -48,7 +56,7 @@ export default function AdminDeploy() {
           setId(rec.id);
           setForm({
             site_url: rec.site_url || "",
-            backend_url: rec.backend_url || "",
+            backend_url: rec.backend_url || appParams.appBaseUrl || "",
             database_url: rec.database_url || "",
             notes: rec.notes || "",
           });
@@ -74,6 +82,28 @@ export default function AdminDeploy() {
     setBusy(false);
   };
 
+  // Client → backend connection test: jo bhi site kar rahi hai, wahi call yahan se
+  const testConnection = async () => {
+    setBusy(true);
+    setConn(null);
+    const started = Date.now();
+    try {
+      const res = await base44.functions.invoke("siteInfo", {});
+      setConn({
+        ok: true,
+        ms: Date.now() - started,
+        detail: `App ${appParams.appId} se juda — ${(res.data && (res.data.site_name || res.data.app_name)) || "backend"} ne jawab diya.`,
+      });
+    } catch (e) {
+      setConn({
+        ok: false,
+        ms: Date.now() - started,
+        detail: e?.response?.data?.error || e?.message || "Connection failed",
+      });
+    }
+    setBusy(false);
+  };
+
   const runCheck = async () => {
     setBusy(true);
     setMessage("");
@@ -89,15 +119,55 @@ export default function AdminDeploy() {
     setBusy(false);
   };
 
+  const envAppId = appParams.fromEnv?.appId;
+  const envBaseUrl = appParams.fromEnv?.appBaseUrl;
+
   return (
     <div className="space-y-4">
+      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+        <h2 className="font-semibold flex items-center gap-2 text-sm sm:text-base">
+          <PlugZap className="w-4 h-4 shrink-0 text-sky-400" /> This build is connected to
+        </h2>
+        <div className="grid gap-2">
+          <CopyRow label="App ID" value={appParams.appId} suffix={envAppId ? "from Vercel env" : "built-in default"} />
+          <CopyRow label="Backend URL" value={appParams.appBaseUrl} suffix={envBaseUrl ? "from Vercel env" : "built-in default"} />
+          <CopyRow label="Functions version" value={appParams.functionsVersion || "prod"} />
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={testConnection}
+            disabled={busy}
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-700 px-4 py-2.5 text-xs font-semibold text-slate-300 disabled:opacity-60"
+          >
+            {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <PlugZap className="h-3.5 w-3.5" />} Test connection
+          </button>
+          {conn && (
+            <span
+              className={`inline-flex items-center gap-1.5 text-[11px] ${
+                conn.ok ? "text-emerald-400" : "text-rose-400"
+              }`}
+            >
+              {conn.ok ? <ShieldCheck className="h-3.5 w-3.5" /> : <AlertTriangle className="h-3.5 w-3.5" />}
+              {conn.ok ? `Connected in ${conn.ms}ms` : `Failed — ${conn.detail}`}
+            </span>
+          )}
+        </div>
+        <p className="text-[11px] leading-relaxed text-slate-500">
+          Site apni app pehchaan built-in default se leti hai, isliye Vercel par koi env variable zaruri nahi.
+          Env set karna sirf tab chahiye jab aap doosre backend par shift karo — set karne par wahi value
+          built-in se pehle use hoti hai.
+        </p>
+      </div>
+
       <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
         <h2 className="font-semibold flex items-center gap-2 text-sm sm:text-base">
           <Rocket className="w-4 h-4 shrink-0 text-sky-400" /> Deployment
         </h2>
         <p className="text-xs text-slate-500">
-          The site is a static app and can run on Vercel. Paste your URLs here so the deploy block below is
-          ready to copy, then run the health check after every deploy.
+          Site static app hai — Vercel sirf pages serve karta hai, database aur saare functions isi app ke
+          backend par chalte hain. Isliye dono jagah (Base44 URL aur Vercel domain) same data aur same
+          admin panel chalta hai. Admin panel Vercel par <code className="text-slate-300">/admin</code> par
+          khulta hai — apne Base44 account se login karna hoga.
         </p>
 
         <div className="grid gap-3 sm:grid-cols-2">
@@ -143,8 +213,8 @@ export default function AdminDeploy() {
             </button>
           </div>
           <p className="text-[11px] text-slate-600 mt-1">
-            The site already stores data in the app database, so this is not needed for a normal deploy. It is
-            kept admin-only and shown only here, for your own Vercel environment variables.
+            Normal deploy ke liye zaruri nahi — app apne database par chalti hai. Sirf aapke reference ke
+            liye, admin-only.
           </p>
         </div>
 
@@ -178,13 +248,31 @@ export default function AdminDeploy() {
       </div>
 
       <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-2">
-        <h3 className="text-sm font-semibold">Vercel environment variables</h3>
-        <CopyRow label="VITE_BASE44_APP_ID" value="copy from app settings → API" />
-        <CopyRow label="VITE_BASE44_APP_BASE_URL" value={form.backend_url} />
+        <h3 className="text-sm font-semibold">Vercel environment variables (optional)</h3>
+        <CopyRow label="VITE_BASE44_APP_ID" value={appParams.appId} />
+        <CopyRow label="VITE_BASE44_APP_BASE_URL" value={form.backend_url || appParams.appBaseUrl} />
         <CopyRow label="VITE_BASE44_FUNCTIONS_VERSION" value="prod" />
         <p className="text-[11px] text-slate-500">
           Build command <code className="text-slate-300">npm run build</code>, output{" "}
-          <code className="text-slate-300">dist</code>. Full steps are in <code>DEPLOY-VERCEL.md</code>.
+          <code className="text-slate-300">dist</code>. <code>vercel.json</code> already in repo. Full steps:{" "}
+          <code>DEPLOY-VERCEL.md</code>.
+        </p>
+        <a
+          href="https://vercel.com/new"
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-sky-400"
+        >
+          Open Vercel <ExternalLink className="h-3 w-3" />
+        </a>
+      </div>
+
+      <div className="flex items-start gap-2 rounded-2xl border border-sky-500/25 bg-sky-500/5 p-4">
+        <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-sky-400" />
+        <p className="text-[11px] leading-relaxed text-sky-200/80">
+          TMDB key aur baaki API keys <strong>API Keys</strong> tab me set karo — database me save hoti hain,
+          isliye Vercel par redeploy kiye bina turant chalti hain. Bot token Setup tab me, bridge key Bridge
+          tab me.
         </p>
       </div>
 
@@ -208,7 +296,7 @@ export default function AdminDeploy() {
               <li key={c.label} className="flex items-start justify-between gap-3 py-2">
                 <span className="text-xs text-slate-300">{c.label}</span>
                 <span className={`text-right text-[11px] ${c.ok ? "text-emerald-400" : "text-rose-400"}`}>
-                  {c.ok ? c.detail : c.detail}
+                  {c.detail}
                 </span>
               </li>
             ))}

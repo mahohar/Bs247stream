@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Search, Loader2, Play, Info, Star, Compass } from "lucide-react";
-import { base44 } from "@/api/base44Client";
 import { getHome, searchMedia, discoverMedia, getGenres, img } from "@/lib/tmdbClient";
 import { listContinueWatching, listWatchlist } from "@/lib/watchStore";
 import MediaRow from "@/components/stream/MediaRow";
@@ -55,15 +54,11 @@ export default function Stream() {
       .catch(() => {});
   }, []);
 
+  // Continue watching aur My List browser me hi save hote hain — koi login nahi chahiye
   useEffect(() => {
-    if (!user) {
-      setContinueItems([]);
-      setMyList([]);
-      return;
-    }
     listContinueWatching(12).then(setContinueItems).catch(() => {});
     listWatchlist(24).then(setMyList).catch(() => {});
-  }, [user?.id]);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;

@@ -1,4 +1,6 @@
 import { secrets } from 'base44:runtime';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { storedSecret } from '../../shared/secrets.ts';
 
 // TMDB key sirf server par rehti hai — browser ko kabhi nahi jati.
 const BASE = 'https://api.themoviedb.org/3';
@@ -56,9 +58,14 @@ function trimCards(list) {
 
 export default async function (req) {
   try {
-    const key = secrets.get('TMDB_API_KEY');
+    // Key pehle server env se, warna admin panel (Admin > API Keys) se saved value se
+    const base44 = createClientFromRequest(req);
+    const key = secrets.get('TMDB_API_KEY') || (await storedSecret(base44, 'TMDB_API_KEY'));
     if (!key) {
-      return Response.json({ error: 'TMDB API key set nahi hai', code: 'not_configured' }, { status: 503 });
+      return Response.json(
+        { error: 'TMDB API key set nahi hai — Admin > API Keys me paste karo', code: 'not_configured' },
+        { status: 503 }
+      );
     }
 
     const body = await req.json().catch(() => ({}));
