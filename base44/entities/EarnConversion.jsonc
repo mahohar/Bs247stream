@@ -3,13 +3,17 @@
   "title": "EarnConversion",
   "type": "object",
   "properties": {
+    "device_id": {
+      "type": "string",
+      "title": "Browser ID"
+    },
     "user_id": {
       "type": "string",
-      "title": "User ID"
+      "title": "Legacy User ID"
     },
     "user_email": {
       "type": "string",
-      "title": "User Email"
+      "title": "Legacy User Email"
     },
     "offer_id": {
       "type": "string",
@@ -61,22 +65,14 @@
     }
   },
   "required": [
-    "user_id",
     "offer_id",
     "status"
   ],
   "rls": {
     "read": {
-      "$or": [
-        {
-          "data.user_id": "{{user.id}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "create": {
       "user_condition": {
