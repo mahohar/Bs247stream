@@ -1,0 +1,51 @@
+{
+  "title": "SiteConfig",
+  "name": "SiteConfig",
+  "type": "object",
+  "properties": {
+    "singleton": {
+      "type": "boolean",
+      "title": "Singleton",
+      "default": true
+    },
+    "tracking_enabled": {
+      "type": "boolean",
+      "title": "Google Tag Manager Enabled",
+      "default": false
+    },
+    "gtm_id": {
+      "type": "string",
+      "title": "GTM Container ID"
+    },
+    "live_badge_enabled": {
+      "type": "boolean",
+      "title": "Show Live Visitor Count on Site",
+      "default": true
+    }
+  },
+  "required": [
+    "singleton"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

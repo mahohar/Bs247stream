@@ -216,9 +216,39 @@
       },
       "title": "Unreachable Source Chats (forwarding me skip)"
     },
+    "forward_chat_errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "chat_id": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          }
+        }
+      },
+      "title": "Source Chat Errors"
+    },
     "forward_last_error": {
       "type": "string",
       "title": "Forward Last Error"
+    },
+    "forward_last_tick": {
+      "type": "string",
+      "title": "Forward Last Batch At"
+    },
+    "forward_flood_pauses": {
+      "type": "integer",
+      "title": "Forward Flood Pauses (total)"
+    },
+    "forward_caught_up": {
+      "type": "boolean",
+      "title": "Forward Queue Empty"
     },
     "forward_paused_until": {
       "type": "string",

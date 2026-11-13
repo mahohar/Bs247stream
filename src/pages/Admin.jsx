@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Settings2, SlidersHorizontal, BarChart3, Megaphone, Upload, Send, Copy, TrendingUp, Database, FileText, Radio, FileJson, Link2, Server, ListVideo, Coins } from "lucide-react";
+import { Settings2, SlidersHorizontal, BarChart3, Megaphone, Upload, Send, Copy, TrendingUp, Database, FileText, Radio, FileJson, Link2, Server, ListVideo, Coins, Activity } from "lucide-react";
 import AdminSetup from "@/components/admin/AdminSetup";
 import AdminSettingsTab from "@/components/admin/AdminSettingsTab";
 import AdminStats from "@/components/admin/AdminStats";
@@ -18,6 +18,7 @@ import AdminTeraBoxApis from "@/components/admin/AdminTeraBoxApis";
 import AdminGate from "@/components/AdminGate";
 import AdminPlaylist from "@/components/admin/AdminPlaylist";
 import AdminEarn from "@/components/admin/AdminEarn";
+import AdminTracking from "@/components/admin/AdminTracking";
 
 const TABS = [
   { id: "setup", label: "Setup", icon: Settings2 },
@@ -25,6 +26,7 @@ const TABS = [
   { id: "shortener", label: "Shortener", icon: Link2 },
   { id: "settings", label: "Settings", icon: SlidersHorizontal },
   { id: "stats", label: "Stats", icon: BarChart3 },
+  { id: "tracking", label: "Tracking", icon: Activity },
   { id: "insights", label: "Insights", icon: TrendingUp },
   { id: "bridge", label: "Bridge", icon: Radio },
   { id: "index", label: "Index Tools", icon: Database },
@@ -92,6 +94,7 @@ export default function Admin() {
         {tab === "shortener" && <AdminShortener />}
         {tab === "settings" && <AdminSettingsTab />}
         {tab === "stats" && <AdminStats />}
+        {tab === "tracking" && <AdminTracking />}
         {tab === "insights" && <AdminInsights />}
         {tab === "bridge" && <AdminBridge />}
         {tab === "index" && <AdminIndexTools />}

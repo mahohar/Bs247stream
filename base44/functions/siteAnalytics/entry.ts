@@ -3,6 +3,8 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 const DAY_MS = 24 * 60 * 60 * 1000;
 // Ek din me itne se zyada naye visitor records nahi banenge — junk writes ka hard cap.
 const DAILY_VISIT_CAP = 20000;
+// Itne time me heartbeat aaya to visitor "live" maana jata hai
+const LIVE_WINDOW_MS = 3 * 60 * 1000;
 
 function dayKey(iso: string) {
   return String(iso || '').slice(0, 10);
@@ -52,8 +54,9 @@ export default async function (req: Request): Promise<Response> {
           last_seen: now.toISOString(),
         });
       } else {
+        // Heartbeat: har ~50s par last_seen refresh hota hai, isliye "live now" sahi count hota hai
         const last = existing.last_seen ? new Date(existing.last_seen).getTime() : 0;
-        if (now.getTime() - last > 60 * 60 * 1000) {
+        if (now.getTime() - last > 50 * 1000) {
           await base44.asServiceRole.entities.SiteVisit.update(existing.id, {
             path,
             day,
@@ -62,6 +65,13 @@ export default async function (req: Request): Promise<Response> {
         }
       }
       return Response.json({ ok: true });
+    }
+
+    // Live count public hai — sirf ek number, koi personal data nahi
+    if (action === 'live') {
+      const since = new Date(Date.now() - LIVE_WINDOW_MS).toISOString();
+      const live = await base44.asServiceRole.entities.SiteVisit.count({ last_seen: { $gte: since } }).catch(() => 0);
+      return Response.json({ ok: true, live: Number(live) || 0, window_seconds: LIVE_WINDOW_MS / 1000 });
     }
 
     if (action !== 'stats') return Response.json({ error: 'unknown_action' }, { status: 400 });

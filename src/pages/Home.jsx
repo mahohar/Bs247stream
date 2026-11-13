@@ -7,6 +7,7 @@ import BannerSlot from "@/components/home/BannerSlot";
 import PostCard from "@/components/home/PostCard";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
+import LiveVisitors from "@/components/LiveVisitors";
 
 const STAGES = [
   {
@@ -67,13 +68,16 @@ export default function Home() {
         {/* Hero */}
         <section className="grid items-center gap-10 pb-12 pt-6 sm:pt-10 lg:grid-cols-[1.1fr_0.9fr]">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary" />
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
+                <span className="relative flex h-1.5 w-1.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary" />
+                </span>
+                Link unlock gateway
               </span>
-              Link unlock gateway
-            </span>
+              <LiveVisitors />
+            </div>
 
             <h1 className="mt-5 text-[1.75rem] font-semibold leading-[1.14] tracking-tight sm:text-5xl sm:leading-[1.06] lg:text-6xl">
               Bs247 — paste a link.

@@ -6,6 +6,7 @@ import AdminGate from "@/components/AdminGate";
 import VisitorsChart from "@/components/analytics/VisitorsChart";
 import UnlockChart from "@/components/analytics/UnlockChart";
 import ReferralChart from "@/components/analytics/ReferralChart";
+import LiveNowCard from "@/components/analytics/LiveNowCard";
 
 const CARD = "rounded-2xl border border-slate-800 bg-slate-900/70 p-4 sm:p-5";
 const RANGES = [7, 14, 30];
@@ -113,6 +114,10 @@ export default function Analytics() {
               Analytics could not be loaded. Please try again.
             </p>
           )}
+
+          <div className="mb-3">
+            <LiveNowCard />
+          </div>
 
           <div className="grid gap-3 sm:grid-cols-3">
             {cards.map((c) => (
