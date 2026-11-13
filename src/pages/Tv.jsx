@@ -6,6 +6,7 @@ import SiteFooter from "@/components/SiteFooter";
 import TvPlayer from "@/components/tv/TvPlayer";
 import ChannelCard from "@/components/tv/ChannelCard";
 import TvSourcePicker from "@/components/tv/TvSourcePicker";
+import { withRetry } from "@/lib/withRetry";
 
 const PAGE_SIZE = 60;
 
@@ -33,8 +34,9 @@ export default function Tv() {
     setLoading(true);
     setFailed(false);
     setChannels([]);
-    base44.functions
-      .invoke("tvChannels", { source, q: debounced, group, offset: 0, limit: PAGE_SIZE })
+    withRetry(() =>
+      base44.functions.invoke("tvChannels", { source, q: debounced, group, offset: 0, limit: PAGE_SIZE })
+    )
       .then((res) => {
         if (!alive) return;
         const d = res.data || {};
@@ -56,13 +58,15 @@ export default function Tv() {
   const loadMore = async () => {
     setLoadingMore(true);
     try {
-      const res = await base44.functions.invoke("tvChannels", {
-        source,
-        q: debounced,
-        group,
-        offset: channels.length,
-        limit: PAGE_SIZE,
-      });
+      const res = await withRetry(() =>
+        base44.functions.invoke("tvChannels", {
+          source,
+          q: debounced,
+          group,
+          offset: channels.length,
+          limit: PAGE_SIZE,
+        })
+      );
       setChannels((prev) => [...prev, ...((res.data?.channels) || [])]);
     } catch {
       /* ignore */

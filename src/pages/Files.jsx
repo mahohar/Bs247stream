@@ -7,6 +7,7 @@ import DownloadMatches from "@/components/files/DownloadMatches";
 import PullToRefresh from "@/components/PullToRefresh";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
+import { withRetry } from "@/lib/withRetry";
 
 const EMPTY = { items: [], total: 0, all_total: 0, page: 1, pages: 1, langs: [] };
 
@@ -39,8 +40,7 @@ export default function Files() {
     let cancelled = false;
     setLoading(true);
     setError("");
-    base44.functions
-      .invoke("fileSearch", { query: query.trim(), page: pageNo, lang })
+    withRetry(() => base44.functions.invoke("fileSearch", { query: query.trim(), page: pageNo, lang }))
       .then((res) => {
         if (cancelled) return;
         const d = res.data || {};

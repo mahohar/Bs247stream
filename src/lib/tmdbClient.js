@@ -1,11 +1,12 @@
 import { base44 } from "@/api/base44Client";
+import { withRetry } from "@/lib/withRetry";
 
 export const IMG = "https://image.tmdb.org/t/p/";
 
 export const img = (path, size = "w500") => (path ? `${IMG}${size}${path}` : "");
 
 async function call(payload) {
-  const res = await base44.functions.invoke("tmdb", payload);
+  const res = await withRetry(() => base44.functions.invoke("tmdb", payload));
   const data = res.data || {};
   if (data.error) {
     const err = new Error(data.error);

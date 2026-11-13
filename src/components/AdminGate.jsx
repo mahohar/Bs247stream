@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 
 // Admin panel sirf owner ke liye — baaki sabko 404 dikhta hai (koi hint nahi).
@@ -50,6 +51,13 @@ export default function AdminGate({ children }) {
         <div>
           <p className="text-6xl font-light text-muted/60">404</p>
           <p className="mt-3 text-sm text-muted-foreground">This page could not be found.</p>
+          {/* Admin panel sirf sign-in ke baad khulta hai — anonymous visitor ke liye 404 hi rehta hai */}
+          <Link
+            to="/login?returnTo=%2Fadmin"
+            className="mt-6 inline-flex rounded-full bg-card px-4 py-2 text-xs font-semibold text-foreground/70 neu-soft transition-colors hover:text-primary"
+          >
+            Sign in
+          </Link>
         </div>
       </div>
     );
