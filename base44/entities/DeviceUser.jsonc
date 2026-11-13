@@ -1,0 +1,54 @@
+{
+  "title": "DeviceUser",
+  "name": "DeviceUser",
+  "type": "object",
+  "properties": {
+    "device_id": {
+      "type": "string",
+      "title": "Browser ID"
+    },
+    "credits": {
+      "type": "integer",
+      "title": "Unlock Credits",
+      "default": 0
+    },
+    "total_earned": {
+      "type": "integer",
+      "title": "Total Credits Earned",
+      "default": 0
+    },
+    "last_seen": {
+      "type": "string",
+      "title": "Last Seen"
+    },
+    "note": {
+      "type": "string",
+      "title": "Note"
+    }
+  },
+  "required": [
+    "device_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
