@@ -9,6 +9,21 @@ export function configured() {
   return Boolean(APP_ID && TOKEN);
 }
 
+// A wrong or expired token does not error — the API answers like an anonymous
+// visitor (empty lists). This probe tells the two apart.
+export async function tokenValid() {
+  if (!configured()) return false;
+  try {
+    const res = await fetch(`${ORIGIN}/api/apps/${APP_ID}/entities/User?limit=1`, {
+      headers: { Authorization: `Bearer ${TOKEN}` },
+      signal: AbortSignal.timeout(15000),
+    });
+    return res.status === 200;
+  } catch {
+    return false;
+  }
+}
+
 async function call(path, init = {}) {
   if (!configured()) throw new Error("BASE44_APP_ID / BASE44_API_TOKEN not set");
   const res = await fetch(`${ORIGIN}/api/apps/${APP_ID}${path}`, {

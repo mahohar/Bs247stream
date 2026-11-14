@@ -5,7 +5,7 @@ import { fetchHealth } from "@/lib/adminApi";
 const ROWS = [
   { group: "env", key: "app_id", label: "Base44 app id" },
   { group: "env", key: "api_token", label: "Base44 API token" },
-  { group: "env", key: "cron_secret", label: "Cron secret" },
+  { group: "auth", key: "ok", label: "Base44 token valid" },
   { group: "env", key: "admin_session_secret", label: "Admin session secret" },
   { group: "database", key: "ok", label: "Database reachable" },
   { group: "telegram", key: "ok", label: "Telegram bot working" },

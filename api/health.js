@@ -1,4 +1,4 @@
-import { configured, data } from "./_lib/base44.js";
+import { configured, tokenValid } from "./_lib/base44.js";
 import { findAdmin, sessionSecretReady } from "./_lib/adminAuth.js";
 import { tgApi } from "./_lib/telegram.js";
 import { json, loadSettings } from "./_lib/worker.js";
@@ -20,6 +20,8 @@ export default async function handler(req, res) {
     checks.database = { ok: false, message: "BASE44_APP_ID / BASE44_API_TOKEN not set" };
     return json(res, { ok: false, checks }, 200);
   }
+
+  checks.auth = { ok: await tokenValid() };
 
   let settings = null;
   try {
@@ -51,6 +53,7 @@ export default async function handler(req, res) {
     checks.env.app_id &&
     checks.env.api_token &&
     checks.env.admin_session_secret &&
+    checks.auth.ok &&
     checks.database.ok &&
     checks.telegram.ok;
 

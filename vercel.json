@@ -9,10 +9,6 @@
     "api/worker/autodelete.js": { "maxDuration": 60 },
     "api/health.js": { "maxDuration": 20 }
   },
-  "crons": [
-    { "path": "/api/worker/forward", "schedule": "*/5 * * * *" },
-    { "path": "/api/worker/autodelete", "schedule": "*/15 * * * *" }
-  ],
   "rewrites": [
     {
       "source": "/api/:path*",

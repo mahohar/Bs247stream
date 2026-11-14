@@ -27,8 +27,8 @@ Production + Preview dono → **Redeploy**.
 | `BASE44_APP_ID` | haan | app id (public, secret nahi) |
 | `BASE44_API_TOKEN` | haan | Base44 personal access token (app owner ka, admin data ke liye) |
 | `BASE44_ORIGIN` | haan | `https://telefilter.base44.app` |
-| `CRON_SECRET` | haan | Vercel Cron authorization |
-| `WORKER_KEY` | haan | external scheduler / manual call |
+| `CRON_SECRET` | nahi | Vercel Cron authorization (sirf cron use karo to) |
+| `WORKER_KEY` | nahi | external scheduler / manual call (sirf tab chahiye) |
 | `ADMIN_SESSION_SECRET` | haan | admin session cookie sign (min 16 chars) |
 | `FORWARD_BATCH`, `FORWARD_GAP_MS`, `AUTODELETE_BATCH` | nahi | tuning |
 | `TMDB_API_KEY` | stage 2 | TMDB endpoints Vercel par shift hone par |
@@ -56,13 +56,19 @@ Admin page se: readiness (missing env), forwarding progress, "Run one forward ba
 
 ## 4. Cron
 
-`vercel.json` me:
-- `/api/worker/forward` — every 5 min
-- `/api/worker/autodelete` — every 15 min
+`vercel.json` me `crons` jaan-boojh kar **nahi** hai: Vercel Hobby plan par cron din me
+ek hi baar allowed hai, aur `*/5` jaisi schedule deploy hi fail kar deti hai. Isliye
+deploy safe rakha gaya hai.
 
-Plan note: Hobby par cron sirf **din me ek** allowed hai, isliye frequent cron deploy
-fail kar sakta hai. Us case me `crons` hata do aur koi free external scheduler
-(cron-job.org) har 1–5 min ye URL hit kare:
+Forwarding chalane ke 3 raste:
+1. Admin console (`/admin-console`) → "Run one forward batch" / "Run delete sweep".
+2. Free external scheduler (cron-job.org) har 1–5 min ye URL hit kare:
+   `https://<site>/api/worker/forward?key=<WORKER_KEY>` aur
+   `https://<site>/api/worker/autodelete?key=<WORKER_KEY>`
+3. Pro plan par `vercel.json` me wapas daalo:
+   `"crons": [{ "path": "/api/worker/forward", "schedule": "*/5 * * * *" }, { "path": "/api/worker/autodelete", "schedule": "*/15 * * * *" }]`
+
+Purana external scheduler block (reference):
 
 ```
 https://<site>/api/worker/forward?key=<WORKER_KEY>
