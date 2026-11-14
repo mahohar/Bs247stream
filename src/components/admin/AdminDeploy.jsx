@@ -92,7 +92,7 @@ export default function AdminDeploy() {
       setConn({
         ok: true,
         ms: Date.now() - started,
-        detail: `App ${appParams.appId} se juda — ${(res.data && (res.data.site_name || res.data.app_name)) || "backend"} ne jawab diya.`,
+        detail: `App ${appParams.appId} connected; ${(res.data && (res.data.brand || res.data.site_name || res.data.app_name)) || "backend"} responded.`, 
       });
     } catch (e) {
       setConn({
@@ -153,9 +153,8 @@ export default function AdminDeploy() {
           )}
         </div>
         <p className="text-[11px] leading-relaxed text-slate-500">
-          Site apni app pehchaan built-in default se leti hai, isliye Vercel par koi env variable zaruri nahi.
-          Env set karna sirf tab chahiye jab aap doosre backend par shift karo — set karne par wahi value
-          built-in se pehle use hoti hai.
+          This repository includes the public app identity and Vercel API routing.
+          No environment variables or new API keys are needed for this deployment.
         </p>
       </div>
 
@@ -164,10 +163,10 @@ export default function AdminDeploy() {
           <Rocket className="w-4 h-4 shrink-0 text-sky-400" /> Deployment
         </h2>
         <p className="text-xs text-slate-500">
-          Site static app hai — Vercel sirf pages serve karta hai, database aur saare functions isi app ke
-          backend par chalte hain. Isliye dono jagah (Base44 URL aur Vercel domain) same data aur same
-          admin panel chalta hai. Admin panel Vercel par <code className="text-slate-300">/admin</code> par
-          khulta hai — apne Base44 account se login karna hoga.
+          Vercel serves the website and forwards API requests to the existing Base44 backend.
+          Files, credits, bot settings and admin access stay on that backend; this is not a standalone
+          backend migration. Admin access at <code className="text-slate-300">/admin</code> still requires
+          the existing owner account.
         </p>
 
         <div className="grid gap-3 sm:grid-cols-2">
@@ -248,31 +247,32 @@ export default function AdminDeploy() {
       </div>
 
       <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-2">
-        <h3 className="text-sm font-semibold">Vercel environment variables (optional)</h3>
-        <CopyRow label="VITE_BASE44_APP_ID" value={appParams.appId} />
-        <CopyRow label="VITE_BASE44_APP_BASE_URL" value={form.backend_url || appParams.appBaseUrl} />
-        <CopyRow label="VITE_BASE44_FUNCTIONS_VERSION" value="prod" />
+        <h3 className="text-sm font-semibold">Deploy without environment variables</h3>
+        <p className="text-xs text-slate-500">
+          Import the updated repository on Vercel. Leave environment variables empty;
+          the existing backend holds the credentials.
+        </p>
         <p className="text-[11px] text-slate-500">
           Build command <code className="text-slate-300">npm run build</code>, output{" "}
           <code className="text-slate-300">dist</code>. <code>vercel.json</code> already in repo. Full steps:{" "}
           <code>DEPLOY-VERCEL.md</code>.
         </p>
         <a
-          href="https://vercel.com/new"
+          href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmahohar%2FBs247stream&project-name=bs247stream&repository-name=bs247stream"
           target="_blank"
           rel="noreferrer"
           className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-sky-400"
         >
-          Open Vercel <ExternalLink className="h-3 w-3" />
+          Deploy to Vercel <ExternalLink className="h-3 w-3" />
         </a>
       </div>
 
       <div className="flex items-start gap-2 rounded-2xl border border-sky-500/25 bg-sky-500/5 p-4">
         <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-sky-400" />
         <p className="text-[11px] leading-relaxed text-sky-200/80">
-          TMDB key aur baaki API keys <strong>API Keys</strong> tab me set karo — database me save hoti hain,
-          isliye Vercel par redeploy kiye bina turant chalti hain. Bot token Setup tab me, bridge key Bridge
-          tab me.
+          Credentials remain on the existing backend, not in GitHub source or the browser.
+          The movie API uses the Base44 secret already configured for this app.
+          There is no separate API-key setup step for Vercel.
         </p>
       </div>
 

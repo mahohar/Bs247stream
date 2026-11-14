@@ -1,85 +1,50 @@
-# Deploying Bs247 on Vercel
+# Deploy Bs247 on Vercel without environment variables
 
-The site is a Vite + React single-page app. Vercel only serves the pages; the database, all
-`functions` (search, unlocks, earn credits, Telegram bot, forwarding, schedules) keep running on the
-app's own backend. So **both URLs — the Base44 one and the Vercel domain — use the same data, the same
-admin panel and the same keys.** Nothing has to be rebuilt or re-imported on Vercel.
+This repository serves the React website on Vercel and keeps the **existing Base44 backend** for data, authentication, Telegram, credits and search. It is not a standalone backend migration.
 
-## 1. Push the code
+## Deploy
 
-1. Connect the repo to GitHub (or download the project).
-2. In Vercel: **Add New → Project → Import** the repo.
+1. Make sure the latest changes are in [the connected repository](https://github.com/mahohar/Bs247stream).
+2. For an existing Vercel project, deploy the latest commit of that repository. For a new project, [Deploy to Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmahohar%2FBs247stream&project-name=bs247stream&repository-name=bs247stream).
+3. Use the repository root. Keep the configured Vite build (`npm run build`) and output (`dist`).
+4. **Leave Vercel environment variables empty.** No GitHub Actions secrets or new API-key entry is required.
 
-## 2. Build settings
+The deploy button still requires signing in to Vercel and approving the repository import. A private repository requires GitHub access. It does not embed credentials.
 
-`vercel.json` in the repo already sets them:
+## What was corrected
 
-| Setting | Value |
+The SDK intentionally uses same-origin `/api` requests. The previous Vercel configuration sent those requests to `index.html`, so the website received HTML or a 404 instead of backend data. Setting only an app base URL did not fix that.
+
+The routing configuration now handles these paths in order:
+
+| Request | Destination |
 | --- | --- |
-| Framework | Vite |
-| Build command | `npm run build` |
-| Output directory | `dist` |
-| Install command | `npm install` |
+| `/api/:path*` | `https://telefilter.base44.app/api/:path*` |
+| `/functions/:path*` | `https://telefilter.base44.app/functions/:path*` |
+| Website routes such as `/files`, `/earn` and `/admin` | The React application |
 
-Every route (`/admin`, `/files`, `/plex/...`, `/account`, `/earn`) is rewritten to `index.html`, so
-deep links and refreshes work.
+Query parameters and request methods pass through to the backend. API responses are marked non-cacheable. Static assets, robots and sitemap remain static files. HTML clean-URL conversion is not enabled, so the SPA fallback can use `index.html` directly.
 
-## 3. Environment variables — not required
+## Credentials and data
 
-The build carries the app's own identity as a built-in default (Admin → **Deployment** shows the exact
-values and a **Test connection** button). Set these only if you move to a different backend:
+- Public app ID: `6adcf6f9060335d3af83a6b6`. This is an identifier, not a secret.
+- Published backend: `https://telefilter.base44.app`.
+- The existing `TMDB_API_KEY` stays in Base44's server-side Secrets. The browser only receives movie data, never the key.
+- Existing bot and bridge configuration stays on the backend. No copying or re-entry is required solely to host the frontend on Vercel.
+- The custom API Keys panel and its database-secret lookup are removed from the active flow. Existing stored records are not deleted.
+- Do not commit API keys, bot tokens, passwords or `.env` files. GitHub Actions secrets are separate from repository files and are not automatically available to a direct Vercel import.
 
-| Name | Value |
-| --- | --- |
-| `VITE_BASE44_APP_ID` | the app id shown in Admin → Deployment |
-| `VITE_BASE44_APP_BASE_URL` | `https://telefilter.base44.app` |
-| `VITE_BASE44_FUNCTIONS_VERSION` | `prod` |
+Keep the Base44 backend published and available. Telegram webhooks and workflows stay there; Vercel does not run the code under `base44/functions` as Vercel functions. Backend changes must be published using the **Publish button at the top of the Base44 editor**.
 
-These are public identifiers, not credentials — they end up in the browser bundle either way. Real
-secrets never go into `VITE_` variables.
+## Admin access
 
-## 4. Admin panel after deploy
-
-Open `https://<your-domain>/admin` and log in with your Base44 account (the app owner account). The
-admin panel is the same on both domains — same bot settings, same offers, same keys.
-
-If `/admin` shows the login page, that is expected on a fresh browser: log in once. If it says access
-denied, the logged-in account is not an admin.
-
-## 5. Keys and secrets (no redeploy needed)
-
-Set them inside the admin panel, not in the code:
-
-| Key | Where |
-| --- | --- |
-| TMDB API key | Admin → **API Keys** |
-| Bot token, admin Telegram IDs | Admin → **Setup** |
-| Bridge URL / bridge key | Admin → **Bridge** |
-| TeraBox API endpoints | Admin → **TeraBox APIs** |
-| GTM container | Admin → **Tracking** |
-
-`Admin → API Keys` values are stored in the app database (admin-only) and read by the backend
-functions at runtime, so changing a key takes effect immediately on both domains — no Vercel rebuild.
-
-## 6. After the first deploy
-
-1. Open the deployed site → Admin → **Deployment** → **Test connection** (should say "Connected in …ms").
-2. Press **Run health check** — it verifies bot settings, webhook, offers, file index, browser IDs and
-   the TMDB key.
-3. Add your custom domain in Vercel → Settings → Domains, and point the same domain in the app's
-   Domains page.
-4. Keep the Telegram webhook on the backend host (one stable public URL):
-   `https://telefilter.base44.app/functions/telegramWebhook`
-5. Scheduled jobs (forwarding, auto-delete) keep running on the backend — nothing to schedule on
-   Vercel.
+Open `/admin` on the Vercel website and sign in using an existing app administrator account. Regular visitors remain anonymous. The same database and permissions apply on both hosts.
 
 ## Troubleshooting
 
-| Symptom | Cause | Fix |
-| --- | --- | --- |
-| Blank page, every section empty, admin not opening | The build lost the app identity (older builds needed env vars) | Update to the current code; open Admin → Deployment → Test connection |
-| "Test connection" fails | Wrong `VITE_BASE44_APP_BASE_URL` in Vercel | Remove it (built-in default is correct) or set it to `https://telefilter.base44.app` |
-| Admin asks to log in | No session on the new domain | Log in once with the owner account |
-| Access denied in /admin | Account is not an admin | Make that account an admin in App Users |
-| Movies/poster sections empty | TMDB key missing | Admin → API Keys → paste key |
-| Deep link 404s | `vercel.json` rewrites missing | Keep the repo's `vercel.json` at the project root |
+- API requests return HTML: the deployed commit is missing the API rewrites, or Vercel's project root does not contain `vercel.json`.
+- A website deep link returns 404: deploy the latest routing configuration rather than only uploading the build folder.
+- A specific API returns an error after routing is fixed: inspect that backend operation; adding frontend secrets is not a fix.
+- A private repository cannot be imported with the deploy link: import it through the existing connected GitHub account.
+
+A successful local build checks the frontend bundle. It does not prove that every upstream streaming source is available or that a Vercel deployment not yet updated is healthy.

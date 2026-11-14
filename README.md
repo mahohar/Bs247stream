@@ -33,6 +33,12 @@ Notes:
 - **The app must be published at least once for the UI to load under `base44 dev`.** The frontend boots by fetching app settings from the hosted app; before the first publish that fails and every page redirects to login. The local API works regardless.
 - Entities, functions, and auth run locally — entity data is **in-memory only**, wiped when `base44 dev` restarts. Everything else (Core integrations, OAuth login) is forwarded to your deployed app. Full breakdown: [Local development overview](https://docs.base44.com/developers/backend/overview/local-dev/local-development-overview).
 
+## Vercel deployment
+
+For this app, [DEPLOY-VERCEL.md](./DEPLOY-VERCEL.md) describes a Vercel deployment with **no environment variables to add**. The repository contains the public app identity and API rewrites; credentials and data stay on the existing Base44 backend. Do not commit secrets.
+
+[Deploy to Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmahohar%2FBs247stream&project-name=bs247stream&repository-name=bs247stream)
+
 ## Frontend Only, Hosted Backend
 
 To work on just the frontend against your app's live hosted backend:
