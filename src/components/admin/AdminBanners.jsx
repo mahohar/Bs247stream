@@ -2,18 +2,10 @@ import { useEffect, useState } from "react";
 import { Plus, Trash2, Loader2, Save, Image as ImageIcon } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Image } from "@/components/ui/image";
+import { AD_PLACEMENTS as PLACEMENTS } from "@/lib/adPlacements";
 
 const inputCls =
   "w-full bg-slate-950/60 border border-slate-800 focus:border-sky-500/60 rounded-lg px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-600 outline-none transition-colors";
-
-const PLACEMENTS = [
-  { value: "home_top", label: "Home — top" },
-  { value: "home_inline", label: "Home — blog ke niche" },
-  { value: "post_top", label: "Blog post — top" },
-  { value: "post_bottom", label: "Blog post — niche" },
-  { value: "unlock_stage1", label: "Unlock stage 1" },
-  { value: "unlock_stage2", label: "Unlock stage 2" },
-];
 
 const EMPTY = { name: "", image_url: "", target_url: "", placement: "home_top", enabled: true };
 

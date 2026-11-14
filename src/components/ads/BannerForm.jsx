@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Loader2, Upload, Link2, Save, X, Code2, Image as ImageIcon } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { AD_PLACEMENTS } from "@/lib/adPlacements";
+import { AD_PRESETS, declaredAdSize, formatLabel, hasPlaceholderKey, presetById, presetCode } from "@/lib/adPresets";
 import { Image } from "@/components/ui/image";
 
 const inputCls =
@@ -12,9 +13,11 @@ export const EMPTY_BANNER = {
   mode: "image",
   image_url: "",
   code: "",
-  height: 100,
+  preset: "custom",
+  key: "",
+  height: 0,
   target_url: "",
-  placement: "home_top",
+  placement: "global_top",
   enabled: true,
 };
 
@@ -24,6 +27,26 @@ export default function BannerForm({ form, setForm, onSaved }) {
   const [error, setError] = useState("");
 
   const isCode = form.mode === "code";
+  const preset = presetById(form.preset);
+
+  // Format chunte hi code + size apne aap set ho jaate hain
+  const pickPreset = (id) => {
+    setForm((f) => ({
+      ...f,
+      preset: id,
+      code: id === "custom" ? f.code : presetCode(id, f.key),
+      name: f.name || presetById(id)?.label || f.name,
+    }));
+  };
+
+  // Sirf Adsterra key paste karo, poora code ban jaata hai
+  const setKey = (key) => {
+    setForm((f) => ({
+      ...f,
+      key,
+      code: f.preset && f.preset !== "custom" ? presetCode(f.preset, key) : f.code,
+    }));
+  };
 
   const upload = async (file) => {
     if (!file) return;
@@ -49,7 +72,7 @@ export default function BannerForm({ form, setForm, onSaved }) {
         mode: form.mode || "image",
         image_url: isCode ? "" : form.image_url,
         code: isCode ? form.code : "",
-        height: Number(form.height) || 100,
+        height: declaredAdSize(form.code).height || 0,
         target_url: form.target_url,
         placement: form.placement,
         enabled: form.enabled !== false,
@@ -64,7 +87,8 @@ export default function BannerForm({ form, setForm, onSaved }) {
     setSaving(false);
   };
 
-  const canSave = !!form.name && (isCode ? !!form.code : !!form.image_url);
+  const canSave =
+    !!form.name && (isCode ? !!form.code && !hasPlaceholderKey(form.code) : !!form.image_url);
 
   return (
     <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/70 p-4 sm:p-5">
@@ -110,25 +134,39 @@ export default function BannerForm({ form, setForm, onSaved }) {
       </div>
 
       {isCode ? (
-        <div className="grid gap-2.5 sm:grid-cols-[1fr_120px]">
+        <div className="space-y-2.5">
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            <select value={form.preset || "custom"} onChange={(e) => pickPreset(e.target.value)} className={inputCls}>
+              <option value="custom">Custom code (paste your own)</option>
+              {AD_PRESETS.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+            <input
+              value={form.key || ""}
+              onChange={(e) => setKey(e.target.value)}
+              disabled={!preset}
+              placeholder={preset ? "Adsterra key (paste karo)" : "Format chuno, phir key"}
+              className={`${inputCls} disabled:opacity-50`}
+            />
+          </div>
           <textarea
             value={form.code || ""}
             onChange={(e) => setForm({ ...form, code: e.target.value })}
-            placeholder="Paste the full Adsterra ad code here (script tags included)"
-            rows={5}
+            placeholder="Adsterra ad code — format chunne par khud bhar jaata hai"
+            rows={6}
             className={`${inputCls} font-mono text-[11px]`}
           />
-          <div>
-            <label className="text-[11px] text-slate-500">Frame height (px)</label>
-            <input
-              type="number"
-              min={50}
-              max={900}
-              value={form.height ?? 100}
-              onChange={(e) => setForm({ ...form, height: e.target.value })}
-              className={`${inputCls} mt-1`}
-            />
-          </div>
+          <p className="text-[11px] text-slate-500">
+            Size auto: {formatLabel(form.code)} · frame height khud set hoti hai aur mobile par shrink hoti hai
+          </p>
+          {hasPlaceholderKey(form.code) && (
+            <p className="text-[11px] text-amber-300">
+              Adsterra dashboard se apni key copy karke daalo (YOUR_KEY / YOUR_ZONE_HOST replace hoga).
+            </p>
+          )}
         </div>
       ) : (
         <>

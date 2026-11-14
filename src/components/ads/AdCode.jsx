@@ -1,14 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-
-// Ad code ke andar jo width/height declare hoti hai (Adsterra atOptions etc.) use padho
-function declaredSize(code) {
-  const text = String(code || "");
-  const pick = (key) => {
-    const m = new RegExp(`${key}['"]?\\s*[:=]\\s*["']?(\\d{2,4})`, "i").exec(text);
-    return m ? Number(m[1]) : 0;
-  };
-  return { width: pick("width"), height: pick("height") };
-}
+import { declaredAdSize } from "@/lib/adPresets";
 
 // iframe ke andar chalta hai: ad ka asli size naapo, chhoti screen par shrink karo,
 // aur height parent ko bhejo — isliye ad kabhi crop nahi hota.
@@ -63,10 +54,11 @@ img,iframe{max-width:none;border:0}
 </style></head><body><div id="bs-ad-root">${code}</div><script>${RUNTIME}</script></body></html>`;
 }
 
-export default function AdCode({ code, height = 100 }) {
+export default function AdCode({ code }) {
   const ref = useRef(null);
-  const declared = declaredSize(code);
-  const fallback = Math.max(60, Number(height) || 0, declared.height || 0);
+  // Size automatic: code ke andar likhi height, aur render hone ke baad asli measured height
+  const declared = declaredAdSize(code);
+  const fallback = Math.max(60, declared.height || 0);
   const [frameHeight, setFrameHeight] = useState(fallback);
 
   useEffect(() => {

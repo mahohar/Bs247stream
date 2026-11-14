@@ -38,6 +38,7 @@ import Earn from '@/pages/Earn';
 import Analytics from '@/pages/Analytics';
 import AdSettings from '@/pages/AdSettings';
 import AppChrome from '@/components/layout/AppChrome';
+import GlobalAds from '@/components/ads/GlobalAds';
 import VisitorPing from '@/components/VisitorPing';
 import GoogleTracking from '@/components/GoogleTracking';
 
@@ -151,8 +152,10 @@ function App() {
           <DevToolsGuard />
           <AppChrome />
           <div className="pb-[76px] pt-[var(--safe-top)] sm:pb-0 sm:pt-[calc(4rem+env(safe-area-inset-top))]">
+            <GlobalAds placement="global_top" />
             <AuthenticatedApp />
           </div>
+          <GlobalAds placement="global_bottom" />
         </Router>
         <Toaster />
       </QueryClientProvider>

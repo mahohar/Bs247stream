@@ -23,7 +23,7 @@ export default function BannerSlot({ banner, label = "Advertisement", className 
           {label}
         </span>
         <div className="w-full px-1 pb-1 pt-5">
-          <AdCode code={banner.code} height={banner.height} />
+          <AdCode code={banner.code} />
         </div>
       </div>
     );

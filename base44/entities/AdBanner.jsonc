@@ -30,7 +30,7 @@
     },
     "height": {
       "type": "integer",
-      "title": "Ad Frame Height (px)"
+      "title": "Detected Ad Height (auto)"
     },
     "target_url": {
       "type": "string",
@@ -40,12 +40,24 @@
       "type": "string",
       "title": "Placement",
       "enum": [
+        "global_top",
+        "global_bottom",
         "home_top",
         "home_inline",
         "post_top",
         "post_bottom",
         "unlock_stage1",
         "unlock_stage2"
+      ],
+      "enumColors": [
+        "green",
+        "green",
+        "blue",
+        "blue",
+        "purple",
+        "purple",
+        "yellow",
+        "yellow"
       ]
     },
     "enabled": {

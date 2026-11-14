@@ -8,10 +8,11 @@ export default function AdGuide() {
         <Info className="h-4 w-4 text-sky-400" /> How Adsterra codes work
       </h2>
       <ol className="mt-3 space-y-1.5 text-[11px] leading-relaxed text-slate-400">
-        <li>1. Adsterra dashboard → Websites → create a Banner / Native Banner ad unit (e.g. 300×250 or 728×90).</li>
-        <li>2. Copy the whole code block (the atOptions script plus the invoke.js script).</li>
-        <li>3. Below, switch the ad type to "Ad code", paste it and set the frame height to the unit height.</li>
-        <li>4. Pick the placement where it should show. It renders inside an isolated frame, so it cannot break the page.</li>
+        <li>1. Adsterra dashboard → Websites → create a Banner / Native Banner ad unit.</li>
+        <li>2. Below, set the ad type to "Ad code" and pick a format — the size and the full code are filled in automatically, just paste your Adsterra key.</li>
+        <li>3. Frame height is automatic and responsive: the ad shrinks to fit phones and no px value is needed.</li>
+        <li>4. Placement "All pages" shows it everywhere; any other placement shows it on that spot. If a spot has no ad, an enabled ad is picked automatically, so no slot stays empty.</li>
+        <li>5. The code renders inside an isolated frame, so a bad ad can never break the page.</li>
       </ol>
       <div className="mt-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3">
         <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-200">

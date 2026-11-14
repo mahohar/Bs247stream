@@ -1,5 +1,7 @@
 // Ad banner placements — AdBanner entity ke supported values
 export const AD_PLACEMENTS = [
+  { value: "global_top", label: "All pages — top (auto)" },
+  { value: "global_bottom", label: "All pages — bottom (auto)" },
   { value: "home_top", label: "Home — top" },
   { value: "home_inline", label: "Home — below blog" },
   { value: "post_top", label: "Blog post — top" },

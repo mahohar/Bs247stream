@@ -1,6 +1,7 @@
 import { Trash2, Image as ImageIcon, Code2, Eye, MousePointerClick } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { placementLabel } from "@/lib/adPlacements";
+import { formatLabel } from "@/lib/adPresets";
 import { ctrOf } from "@/lib/adTrack";
 
 export default function BannerList({ banners, onToggle, onEdit, onDelete, loading }) {
@@ -40,7 +41,7 @@ export default function BannerList({ banners, onToggle, onEdit, onDelete, loadin
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">{b.name}</p>
               <p className="truncate text-[11px] text-slate-500">
-                {placementLabel(b.placement)} · {isCode ? "Ad code" : "Image"}
+                {placementLabel(b.placement)} · {isCode ? formatLabel(b.code) : "Image"}
                 {!isCode && b.target_url ? " · link set" : ""}
               </p>
               <p className="mt-0.5 flex items-center gap-2.5 text-[10px] text-slate-500">
