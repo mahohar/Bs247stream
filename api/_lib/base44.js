@@ -1,5 +1,5 @@
 // Base44 data API client for the Vercel worker.
-// Database reads/writes are free of integration credits — only Base44
+// Database reads/writes carry no integration credits — only Base44
 // backend-function runs are charged, and the worker never calls one.
 const ORIGIN = String(process.env.BASE44_ORIGIN || "https://telefilter.base44.app").replace(/\/+$/, "");
 const APP_ID = String(process.env.BASE44_APP_ID || "");
@@ -47,7 +47,7 @@ export const data = {
     const qs = queryParams(query, opts);
     const res = await call(`/entities/${entity}${qs ? `?${qs}` : ""}`);
     if (Array.isArray(res)) return res;
-    return res?.items || [];
+    return (res && res.items) || [];
   },
   get(entity, id) {
     return call(`/entities/${entity}/${id}`);
@@ -58,12 +58,12 @@ export const data = {
   update(entity, id, body) {
     return call(`/entities/${entity}/${id}`, { method: "PUT", body: JSON.stringify(body) });
   },
-  bulkCreate(entity, rows) {
-    return call(`/entities/${entity}/bulk`, { method: "POST", body: JSON.stringify(rows) });
+  remove(entity, id) {
+    return call(`/entities/${entity}/${id}`, { method: "DELETE" });
   },
   async count(entity, query) {
     const qs = queryParams(query, {});
     const res = await call(`/entities/${entity}/count${qs ? `?${qs}` : ""}`);
-    return Number(typeof res === "number" ? res : res?.count || 0);
+    return Number(typeof res === "number" ? res : (res && res.count) || 0);
   },
 };

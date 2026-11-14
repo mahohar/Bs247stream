@@ -1,73 +1,91 @@
-# Credit-free worker (Vercel) — forwarding + auto-delete
+# Bs247 on Vercel — deploy, env, admin & credit-free worker
 
-Forwarding aur auto-delete ab Base44 backend function par nahi chalte, isliye inka
-koi integration credit nahi lagta. Worker seedha:
+Ye document batata hai ki Vercel deployment par kya chahiye, admin kaise banta hai,
+aur kaunse kaam Vercel par chalte hain (bina Base44 integration credit ke).
 
-- Telegram Bot API (own bot token) — free
-- Base44 **database API** (`/api/apps/<appId>/entities/...`) — database read/write
-  Base44 par free hai, function run charge nahi lagta
+## 1. Kaam ka batwara (stage 1)
 
-Website, admin panel, credits, file search — sab pehle jaisa Base44 par hi hai.
-Sirf do background jobs Vercel par shift hue hain.
+Vercel par (credit-free):
+- Forwarding (Telegram copyMessage batches, cursor + flood-safe)
+- Auto-delete queue (`PendingDelete`)
+- Admin login / one-time locked setup
+- Readiness + worker status
 
-## Endpoints
+Base44 par (jaisa tha waisa, credits lagte hain):
+- Website pages, admin panel, file search, unlock/earn, streaming, TeraBox, TMDB, analytics
+- Inko bhi Vercel par shift karna stage 2 hai — endpoints ek-ek karke add honge,
+  pehle wala rasta tab tak chalta rahega (rollback safe).
 
-| Endpoint | Kaam | Default schedule |
+## 2. Environment variables
+
+`.env.example` file repo me hai. Sab values bharo → file ka naam `.env` karo →
+Vercel → Project → Settings → Environment Variables → **Import .env** →
+Production + Preview dono → **Redeploy**.
+
+| Variable | Zaroori | Kaam |
 | --- | --- | --- |
-| `/api/worker/forward` | ek flood-safe batch copy karta hai (default 8 files) | every 5 min |
-| `/api/worker/autodelete` | due `PendingDelete` rows delete karta hai (default 50) | every 15 min |
-| `/api/health` | secret + database + bot status (koi secret return nahi karta) | — |
+| `BASE44_APP_ID` | haan | app id (public, secret nahi) |
+| `BASE44_API_TOKEN` | haan | Base44 personal access token (app owner ka, admin data ke liye) |
+| `BASE44_ORIGIN` | haan | `https://telefilter.base44.app` |
+| `CRON_SECRET` | haan | Vercel Cron authorization |
+| `WORKER_KEY` | haan | external scheduler / manual call |
+| `ADMIN_SESSION_SECRET` | haan | admin session cookie sign (min 16 chars) |
+| `FORWARD_BATCH`, `FORWARD_GAP_MS`, `AUTODELETE_BATCH` | nahi | tuning |
+| `TMDB_API_KEY` | stage 2 | TMDB endpoints Vercel par shift hone par |
 
-Sab endpoints auth maangte hain:
-- Vercel Cron khud `Authorization: Bearer $CRON_SECRET` bhejta hai.
-- Manual / external scheduler: `?key=<WORKER_KEY>` ya header `x-worker-key`.
+Note: Vercel project ke env variables Base44 ke Secrets se alag hote hain.
+Base44 ke andar `TMDB_API_KEY` already set hai; Vercel par tab chahiye jab wo
+endpoint Vercel par shift ho.
 
-## Vercel par 3 environment variables
+## 3. Admin — ek baar banao, phir lock
 
-Project → Settings → Environment Variables (Production + Preview):
+1. Deploy ke baad `https://<site>/setup` kholo.
+2. Email + password (min 8 chars) → **Create admin & lock setup**.
+3. Usi waqt `AdminAccount` record banta hai aur setup **permanently lock** ho jata hai.
+   Doosra admin banane ka koi rasta nahi (server-side check, sirf UI par nahi).
+4. Aage sign in `https://<site>/admin-console`.
 
-| Name | Value |
-| --- | --- |
-| `BASE44_APP_ID` | app ka id (`base44/config.jsonc` se, ya app URL ke API page se) |
-| `BASE44_API_TOKEN` | personal access token (app owner/admin ka, taaki admin-only data padha ja sake) |
-| `CRON_SECRET` | koi lamba random string — cron isi se authorized hota hai |
+Security:
+- Password scrypt se hashed (salt ke saath) — plain text kahin nahi.
+- Session HttpOnly + Secure + SameSite=Lax cookie, 12 ghante, HMAC signed.
+- Do parallel setup requests me sirf pehla jeet-ta hai (race guard).
+- Koi credential frontend code ya repo me nahi hai.
 
-Optional tuning:
+Admin page se: readiness (missing env), forwarding progress, "Run one forward batch",
+"Run delete sweep", sign out.
 
-| Name | Default |
-| --- | --- |
-| `FORWARD_BATCH` | `8` (max 12) |
-| `FORWARD_GAP_MS` | `2500` |
-| `AUTODELETE_BATCH` | `50` (max 100) |
-| `BASE44_ORIGIN` | `https://telefilter.base44.app` |
+## 4. Cron
 
-Token kahan se: Vercel par variable add karke **redeploy** karna zaroori hai.
-`/api/health` kholne par `{ ok: true }` aana chahiye.
+`vercel.json` me:
+- `/api/worker/forward` — every 5 min
+- `/api/worker/autodelete` — every 15 min
 
-## Cron schedules — plan note
+Plan note: Hobby par cron sirf **din me ek** allowed hai, isliye frequent cron deploy
+fail kar sakta hai. Us case me `crons` hata do aur koi free external scheduler
+(cron-job.org) har 1–5 min ye URL hit kare:
 
-`vercel.json` me frequent cron (`*/5`) hai. Iske liye:
+```
+https://<site>/api/worker/forward?key=<WORKER_KEY>
+https://<site>/api/worker/autodelete?key=<WORKER_KEY>
+```
 
-- **Vercel Pro** → kuch nahi karna, cron khud chalega.
-- **Vercel Hobby** → Hobby par cron sirf **din me ek baar** allowed hai, isliye
-  `*/5` deploy fail kar sakta hai. Us case me `crons` block hata do aur ya:
-  - `"schedule": "0 3 * * *"` rakho (ek batch roz), ya
-  - free external scheduler (cron-job.org / UptimeRobot) se har 1–5 min
-    `https://<site>/api/worker/forward?key=<WORKER_KEY>` hit karo
-    (autodelete ke liye `.../autodelete?key=...`). Iske liye `WORKER_KEY` env
-    variable bhi add karo.
+## 5. Health
 
-## Cutover checklist
+`/api/health` → `{ ok, checks }`. Sirf booleans/short messages, koi secret nahi.
 
-1. Vercel par 3 env variables add karo → redeploy.
-2. `/api/health` check karo → `ok: true`.
-3. `?key=...` ke saath ek manual forward call karo → `copied` badhna chahiye.
-4. Admin panel me Forward All ka progress dikhega (wohi `BotSettings` fields
-   worker likhta hai — done/failed/last tick/skipped channels).
-5. Sab theek chale, tab **Workflows → Forward Pump ko pause** karo. Warna wo
-   Base44 function se bhi copy karega aur credits khaayega.
+## 6. Cutover & rollback
 
-## Rollback
+1. Env variables → redeploy → `/api/health` par `ok: true`.
+2. `/setup` se admin banao → `/admin-console` par readiness check karo.
+3. Ek manual forward batch chalao → `copied` badhna chahiye.
+4. Sab theek → **Workflows → Forward Pump pause** karo (warna purana Base44 rasta
+   bhi copy karega aur credits khaayega).
 
-Workflows → Forward Pump ko wapas activate karo, admin panel se forwarding
-start karo. Base44 function abhi bhi maujood hai aur waise hi kaam karta hai.
+Rollback: Forward Pump wapas activate karo + app admin panel se forwarding start
+karo. Base44 function abhi bhi maujood hai.
+
+## 7. Logging
+
+Vercel → Deployments → Functions → logs. Worker har run par status/error
+`BotSettings` me bhi likhta hai (`forward_last_tick`, `forward_last_error`,
+`forward_done`, `forward_failed`), jo app admin panel bhi dikhata hai.

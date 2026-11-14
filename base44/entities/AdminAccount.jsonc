@@ -1,0 +1,59 @@
+{
+  "name": "AdminAccount",
+  "title": "AdminAccount",
+  "type": "object",
+  "properties": {
+    "email": {
+      "type": "string",
+      "title": "Admin Email"
+    },
+    "password_hash": {
+      "type": "string",
+      "title": "Password Hash (scrypt)"
+    },
+    "password_salt": {
+      "type": "string",
+      "title": "Password Salt"
+    },
+    "setup_locked": {
+      "type": "boolean",
+      "title": "Setup Locked",
+      "default": true
+    },
+    "created_from": {
+      "type": "string",
+      "title": "Created From"
+    },
+    "last_login": {
+      "type": "string",
+      "title": "Last Login"
+    }
+  },
+  "required": [
+    "email",
+    "password_hash",
+    "password_salt"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
