@@ -5,6 +5,7 @@ import { base44 } from "@/api/base44Client";
 import AdminGate from "@/components/AdminGate";
 import BannerForm, { EMPTY_BANNER } from "@/components/ads/BannerForm";
 import BannerList from "@/components/ads/BannerList";
+import AdTotals from "@/components/ads/AdTotals";
 import AdGuide from "@/components/ads/AdGuide";
 
 export default function AdSettings() {
@@ -81,6 +82,7 @@ export default function AdSettings() {
 
           <div className="mt-6 space-y-4">
             <BannerForm form={form} setForm={setForm} onSaved={load} />
+            <AdTotals banners={banners} loading={loading} />
             <BannerList
               banners={banners}
               loading={loading}

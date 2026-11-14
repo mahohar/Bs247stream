@@ -1,5 +1,6 @@
 {
   "title": "AdBanner",
+  "name": "AdBanner",
   "type": "object",
   "properties": {
     "name": {
@@ -50,6 +51,20 @@
     "enabled": {
       "type": "boolean",
       "title": "Enabled"
+    },
+    "impressions": {
+      "type": "integer",
+      "title": "Impressions (views)",
+      "default": 0
+    },
+    "clicks": {
+      "type": "integer",
+      "title": "Clicks",
+      "default": 0
+    },
+    "last_shown_at": {
+      "type": "string",
+      "title": "Last Shown At"
     }
   },
   "required": [
@@ -72,6 +87,5 @@
         "role": "admin"
       }
     }
-  },
-  "name": "AdBanner"
+  }
 }

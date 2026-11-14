@@ -1,5 +1,6 @@
 {
   "title": "SiteVisit",
+  "name": "SiteVisit",
   "type": "object",
   "properties": {
     "browser_id": {
@@ -13,6 +14,10 @@
     "path": {
       "type": "string",
       "title": "Last Path"
+    },
+    "path_group": {
+      "type": "string",
+      "title": "Section (first path segment)"
     },
     "first_seen": {
       "type": "string",
@@ -47,6 +52,5 @@
         "role": "admin"
       }
     }
-  },
-  "name": "SiteVisit"
+  }
 }

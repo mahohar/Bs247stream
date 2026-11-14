@@ -1,6 +1,7 @@
-import { Trash2, Image as ImageIcon, Code2 } from "lucide-react";
+import { Trash2, Image as ImageIcon, Code2, Eye, MousePointerClick } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { placementLabel } from "@/lib/adPlacements";
+import { ctrOf } from "@/lib/adTrack";
 
 export default function BannerList({ banners, onToggle, onEdit, onDelete, loading }) {
   if (loading) {
@@ -41,6 +42,15 @@ export default function BannerList({ banners, onToggle, onEdit, onDelete, loadin
               <p className="truncate text-[11px] text-slate-500">
                 {placementLabel(b.placement)} · {isCode ? "Ad code" : "Image"}
                 {!isCode && b.target_url ? " · link set" : ""}
+              </p>
+              <p className="mt-0.5 flex items-center gap-2.5 text-[10px] text-slate-500">
+                <span className="inline-flex items-center gap-1">
+                  <Eye className="h-3 w-3" /> {Number(b.impressions) || 0}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <MousePointerClick className="h-3 w-3" /> {Number(b.clicks) || 0}
+                </span>
+                <span className="text-slate-400">{ctrOf(b.impressions, b.clicks)}% CTR</span>
               </p>
             </div>
             <button

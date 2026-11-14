@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 
 // Site par "abhi kitne log live hain" — visitor heartbeat se banta approximate count.
-export default function LiveVisitors({ className = "", intervalMs = 30000 }) {
+export default function LiveVisitors({ className = "", intervalMs = 30000, compact = false }) {
   const [live, setLive] = useState(null);
   const [enabled, setEnabled] = useState(true);
 
@@ -47,7 +47,7 @@ export default function LiveVisitors({ className = "", intervalMs = 30000 }) {
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
         <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
       </span>
-      {live} {live === 1 ? "visitor" : "visitors"} live
+      {compact ? `${live} live` : `${live} ${live === 1 ? "visitor" : "visitors"} live`}
     </span>
   );
 }

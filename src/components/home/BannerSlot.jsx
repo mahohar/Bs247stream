@@ -1,9 +1,17 @@
+import { useEffect } from "react";
 import { Image } from "@/components/ui/image";
 import AdCode from "@/components/ads/AdCode";
+import { trackClick, trackImpression } from "@/lib/adTrack";
 
 // Ek ad slot — Adsterra script/code, image banner, ya khaali (kuch nahi)
 export default function BannerSlot({ banner, label = "Advertisement", className = "" }) {
   const frame = "relative block w-full overflow-hidden rounded-xl border border-white/10 bg-white/[0.03]";
+  const bannerId = banner?.id;
+
+  // Stats ke liye one impression per session
+  useEffect(() => {
+    if (bannerId) trackImpression(bannerId);
+  }, [bannerId]);
 
   if (!banner) return null;
 
@@ -46,6 +54,7 @@ export default function BannerSlot({ banner, label = "Advertisement", className 
       href={banner.target_url}
       target="_blank"
       rel="noopener noreferrer sponsored"
+      onClick={() => trackClick(banner.id)}
       className={`${frame} group ${className}`}
     >
       {content}

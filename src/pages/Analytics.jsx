@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { BarChart3, Users, Unlock, GitBranch, ArrowLeft, Loader2, RefreshCw } from "lucide-react";
+import { BarChart3, Users, Unlock, Coins, MousePointerClick, CalendarDays, ArrowLeft, Loader2, RefreshCw } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import AdminGate from "@/components/AdminGate";
 import VisitorsChart from "@/components/analytics/VisitorsChart";
 import UnlockChart from "@/components/analytics/UnlockChart";
 import LiveNowCard from "@/components/analytics/LiveNowCard";
+import TopPagesCard from "@/components/analytics/TopPagesCard";
 
 const CARD = "rounded-2xl border border-slate-800 bg-slate-900/70 p-4 sm:p-5";
 const RANGES = [7, 14, 30];
@@ -34,8 +35,16 @@ export default function Analytics() {
 
   const totals = data?.totals;
   const series = data?.series || [];
+  const today = series.length ? series[series.length - 1] : null;
 
   const cards = [
+    {
+      label: "Visitors today",
+      value: today ? today.visitors : "—",
+      hint: today ? `${today.unlocked} unlocks completed today` : "",
+      icon: CalendarDays,
+      tone: "text-indigo-300 border-indigo-500/30 bg-indigo-500/10",
+    },
     {
       label: "Unique visitors",
       value: totals?.visitors_unique ?? "—",
@@ -49,6 +58,20 @@ export default function Analytics() {
       hint: totals ? `${totals.unlock_done ?? 0} completed of ${(totals.unlock_done ?? 0) + (totals.unlock_attempts ?? 0)} started` : "",
       icon: Unlock,
       tone: "text-emerald-300 border-emerald-500/30 bg-emerald-500/10",
+    },
+    {
+      label: "Credits earned",
+      value: totals?.earn_credits ?? "—",
+      hint: totals ? "credits users earned from offers" : "",
+      icon: Coins,
+      tone: "text-amber-300 border-amber-500/30 bg-amber-500/10",
+    },
+    {
+      label: "Ad CTR",
+      value: totals ? `${totals.ad_ctr ?? 0}%` : "—",
+      hint: totals ? `${totals.ad_impressions ?? 0} views · ${totals.ad_clicks ?? 0} clicks` : "",
+      icon: MousePointerClick,
+      tone: "text-rose-300 border-rose-500/30 bg-rose-500/10",
     },
   ];
 
@@ -111,7 +134,7 @@ export default function Analytics() {
             <LiveNowCard />
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {cards.map((c) => (
               <div key={c.label} className={CARD}>
                 <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] ${c.tone}`}>
@@ -146,11 +169,16 @@ export default function Analytics() {
             )}
           </div>
 
+          <div className="mt-4">
+            <TopPagesCard pages={data?.top_pages} loading={!data && !failed} />
+          </div>
+
           <div className={`${CARD} mt-4`}>
             <h2 className="text-sm font-semibold">How these numbers are counted</h2>
             <ul className="mt-2.5 space-y-1.5 text-[11px] leading-relaxed text-slate-400">
               <li>· Every browser gets a random first-party id and one record per day, so daily visitors are unique.</li>
               <li>· An unlock counts as completed only when the unlock request is marked complete after its timers.</li>
+              <li>· Ad views count once per visitor session; clicks are counted for image banners only.</li>
             </ul>
           </div>
         </div>

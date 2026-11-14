@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Menu, Search, Heart, User, Send } from "lucide-react";
 import BrandMark from "@/components/layout/BrandMark";
+import LiveVisitors from "@/components/LiveVisitors";
 
 export default function TopBar({ onMenu, botUsername, visible = true }) {
   const botHref = botUsername ? `https://t.me/${botUsername}` : "/#bot";
@@ -24,6 +25,7 @@ export default function TopBar({ onMenu, botUsername, visible = true }) {
         <BrandMark />
 
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+          <LiveVisitors compact className="hidden min-[380px]:inline-flex" />
           <Link
             to="/files"
             aria-label="Search files"
