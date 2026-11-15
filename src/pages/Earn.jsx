@@ -168,11 +168,10 @@ export default function Earn() {
                   <ShieldCheck className="h-3 w-3" /> How it is confirmed
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                  The offer opens inside Bs247 with a live timer. Stay for the required time, then claim — our
-                  server checks how long the visit actually lasted, so instant claims do not count. If the page
-                  refuses to show inside the app, open it in a new tab; the same timer keeps running. This timer
-                  only confirms visit time, not an ad click on the sponsor side. Each offer pays once per lock
-                  period.
+                  The offer page opens in a new tab with a live timer here in the app. Stay on the offer page
+                  for the required time, then come back and claim — our server checks how long the visit
+                  actually lasted, so instant claims do not count. This timer only confirms visit time, not an
+                  ad click on the sponsor side. Each offer pays once per lock period.
                 </p>
               </div>
             </div>
@@ -203,16 +202,16 @@ export default function Earn() {
               <EarnHistory history={state.history} />
             </section>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               <Link
                 to="/account"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2.5 text-xs font-semibold text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2.5 text-xs font-semibold text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary sm:w-auto"
               >
                 My ID & credits <ArrowRight className="h-3.5 w-3.5" />
               </Link>
               <Link
                 to="/files"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2.5 text-xs font-semibold text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2.5 text-xs font-semibold text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary sm:w-auto"
               >
                 Unlock a file <ArrowRight className="h-3.5 w-3.5" />
               </Link>

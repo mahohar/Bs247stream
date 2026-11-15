@@ -54,7 +54,7 @@ export default function OfferStartDialog({ open, onOpenChange, offer, busy, onOp
           type="button"
           onClick={onOpenLink}
           disabled={busy}
-          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60 sm:py-3.5"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ExternalLink className="h-4 w-4" />}
           {busy ? "Opening offer…" : "Open offer link"}

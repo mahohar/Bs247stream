@@ -73,10 +73,10 @@ export default function OfferCard({ offer, busy, onStart, onClaim }) {
   const isLocked = locked > 0;
 
   return (
-    <div className="neon-card flex flex-col p-4">
+    <div className="neon-card flex h-full flex-col p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="truncate text-sm font-semibold tracking-tight">{offer.title}</h3>
+          <h3 className="truncate text-sm font-semibold tracking-tight sm:text-[15px]">{offer.title}</h3>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             {offer.note || "Open the offer, stay for the timer, then claim your credit."}
           </p>
@@ -97,7 +97,7 @@ export default function OfferCard({ offer, busy, onStart, onClaim }) {
         <p className="mt-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
           {verifyLeft > 0 ? (
             <>
-              Offer opened inside Bs247 — keep it open for{" "}
+              Offer opened in a new tab — keep it open for{" "}
               <span className="font-semibold text-foreground">{verifyLeft}s</span>.
             </>
           ) : (
@@ -124,7 +124,7 @@ export default function OfferCard({ offer, busy, onStart, onClaim }) {
         <button
           type="button"
           onClick={resume}
-          className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-primary/40 bg-primary/10 px-4 py-2.5 text-xs font-semibold text-primary transition-opacity hover:opacity-90"
+          className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-primary/40 bg-primary/10 px-4 py-2.5 text-xs font-semibold text-primary transition-opacity hover:opacity-90 sm:py-3"
         >
           <Loader2 className="h-3.5 w-3.5 animate-spin" /> Continue offer — {verifyLeft}s left
         </button>
@@ -134,7 +134,7 @@ export default function OfferCard({ offer, busy, onStart, onClaim }) {
             type="button"
             onClick={claim}
             disabled={claiming}
-            className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+            className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60 sm:py-3"
           >
             {claiming ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Coins className="h-3.5 w-3.5" />}
             Claim {offer.credits} credit
@@ -152,7 +152,7 @@ export default function OfferCard({ offer, busy, onStart, onClaim }) {
           type="button"
           onClick={() => setDialogOpen(true)}
           disabled={busy}
-          className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-xs font-semibold text-foreground/90 transition-colors hover:border-primary/40 hover:text-primary disabled:opacity-50"
+          className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-xs font-semibold text-foreground/90 transition-colors hover:border-primary/40 hover:text-primary disabled:opacity-50 sm:py-3"
         >
           {busy ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
