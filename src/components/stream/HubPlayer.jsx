@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, Loader2, Maximize, Minimize, Pause, Play, RotateCcw, RotateCw, Smartphone, Volume2, VolumeX } from "lucide-react";
+import { AlertTriangle, Loader2, Maximize, Minimize, MonitorPlay, Pause, Play, RotateCcw, RotateCw, Smartphone, Volume2, VolumeX } from "lucide-react";
 import { getHubTracks } from "@/lib/hubStream";
 import { useVideoFullscreen } from "@/hooks/useVideoFullscreen";
+import useTheaterMode from "@/hooks/useTheaterMode";
+import useWakeLock from "@/hooks/useWakeLock";
 import AudioLanguageBar from "@/components/stream/AudioLanguageBar";
 
 const fmt = (v) => {
@@ -19,11 +21,16 @@ export default function HubPlayer({ file }) {
   const videoRef = useRef(null);
   const wrapRef = useRef(null);
   const { full: isFull, landscape, toggle: toggleFull, rotate } = useVideoFullscreen(wrapRef);
+  const { theater, toggleTheater } = useTheaterMode();
+  // Video dekhte waqt phone ki screen band na ho
+  useWakeLock(true);
+
+  const pendingSeek = useRef(0);
+  const stallTimer = useRef(null);
 
   const [meta, setMeta] = useState(null);
   const [metaError, setMetaError] = useState(false);
   const [audioIdx, setAudioIdx] = useState(0);
-  const [offset, setOffset] = useState(0);
   const [pos, setPos] = useState(0);
   const [dur, setDur] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -33,7 +40,7 @@ export default function HubPlayer({ file }) {
   const [drag, setDrag] = useState(null);
 
   const audio = meta?.audio || [];
-  const total = Number(meta?.duration) || (dur ? dur + offset : 0);
+  const total = Number(meta?.duration) || dur;
 
   useEffect(() => {
     if (!file?.id) return;
@@ -47,14 +54,17 @@ export default function HubPlayer({ file }) {
     return () => { alive = false; };
   }, [file?.id]);
 
-  const start = (stream, idx, at) => {
+  // Stream sirf tab naya khulta hai jab audio track badle ya stream recover karna ho.
+  // Seek par stream dobara load nahi hoti — isi wajah se video beech me restart hoti thi.
+  const start = (stream, idx, at = 0) => {
     const v = videoRef.current;
     if (!v) return;
+    clearTimeout(stallTimer.current);
     setFailed(false);
     setLoading(true);
-    setOffset(at);
     setPos(at);
-    v.src = `${stream}?a=${idx}${at > 0.5 ? `&t=${at.toFixed(2)}` : ""}`;
+    pendingSeek.current = at;
+    v.src = `${stream}?a=${idx}`;
     v.load();
     const p = v.play();
     if (p && p.catch) p.catch(() => {});
@@ -67,6 +77,8 @@ export default function HubPlayer({ file }) {
     start(meta.stream, first, 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [meta]);
+
+  useEffect(() => () => clearTimeout(stallTimer.current), []);
 
   // tracks na mile to official player (iframe) — audio menu uske andar hota hai
   if (metaError || !file?.id) {
@@ -98,7 +110,20 @@ export default function HubPlayer({ file }) {
     else v.pause();
   };
 
-  const jump = (delta) => start(meta.stream, audioIdx, clampAt(pos + delta, total));
+  // Seek usi stream ke andar hota hai — koi reload nahi, isliye position kabhi ulti nahi jaati
+  const seekTo = (at) => {
+    const v = videoRef.current;
+    if (!v) return;
+    const target = clampAt(at, total);
+    setPos(target);
+    try {
+      v.currentTime = target;
+    } catch (e) {
+      /* seek support nahi — video wahin se chalti rahegi */
+    }
+  };
+
+  const jump = (delta) => seekTo(pos + delta);
 
   const switchAudio = (idx) => {
     if (idx === audioIdx) return;
@@ -108,9 +133,20 @@ export default function HubPlayer({ file }) {
 
   const commitSeek = () => {
     if (drag === null) return;
-    const at = clampAt(drag, total);
+    const at = drag;
     setDrag(null);
-    start(meta.stream, audioIdx, at);
+    seekTo(at);
+  };
+
+  // Stream 12 second tak atki rahe to wahi jagah se dobara kholte hain
+  const onWaiting = () => {
+    setLoading(true);
+    clearTimeout(stallTimer.current);
+    stallTimer.current = setTimeout(() => {
+      const v = videoRef.current;
+      if (!v || v.paused || v.ended) return;
+      start(meta.stream, audioIdx, v.currentTime);
+    }, 12000);
   };
 
   const toggleMute = () => {
@@ -123,7 +159,13 @@ export default function HubPlayer({ file }) {
   const btn = "grid h-9 w-9 place-items-center rounded-lg text-slate-300 transition-colors hover:bg-white/10 hover:text-white";
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900/40">
+    <div
+      className={
+        theater
+          ? "fixed inset-0 z-[95] overflow-y-auto bg-slate-950"
+          : "overflow-hidden rounded-xl border border-slate-800 bg-slate-900/40"
+      }
+    >
       <div ref={wrapRef} className="relative aspect-video w-full bg-black">
         <video
           ref={videoRef}
@@ -131,14 +173,25 @@ export default function HubPlayer({ file }) {
           playsInline
           preload="metadata"
           onClick={toggle}
-          onTimeUpdate={(e) => setPos(offset + (e.target.currentTime || 0))}
-          onLoadedMetadata={(e) => setDur(e.target.duration || 0)}
+          onTimeUpdate={(e) => setPos(e.target.currentTime || 0)}
+          onLoadedMetadata={(e) => {
+            setDur(e.target.duration || 0);
+            if (pendingSeek.current > 0.5) {
+              try {
+                e.target.currentTime = pendingSeek.current;
+              } catch (err) {
+                /* seek support nahi */
+              }
+              pendingSeek.current = 0;
+            }
+          }}
           onCanPlay={() => setLoading(false)}
-          onPlaying={() => { setLoading(false); setPlaying(true); }}
+          onPlaying={() => { clearTimeout(stallTimer.current); setLoading(false); setPlaying(true); }}
           onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
-          onWaiting={() => setLoading(true)}
-          onError={() => { setLoading(false); setFailed(true); }}
+          onPause={() => { clearTimeout(stallTimer.current); setPlaying(false); }}
+          onWaiting={onWaiting}
+          onEnded={() => { clearTimeout(stallTimer.current); setPlaying(false); }}
+          onError={() => { clearTimeout(stallTimer.current); setLoading(false); setFailed(true); }}
         />
 
         {loading && !failed && (
@@ -210,8 +263,16 @@ export default function HubPlayer({ file }) {
           </span>
           <button
             type="button"
-            onClick={rotate}
+            onClick={toggleTheater}
             className={`${btn} ml-auto`}
+            aria-label={theater ? "Exit theater mode" : "Theater mode"}
+          >
+            {theater ? <Minimize className="h-4 w-4" /> : <MonitorPlay className="h-4 w-4" />}
+          </button>
+          <button
+            type="button"
+            onClick={rotate}
+            className={btn}
             aria-label={landscape ? "Rotate to portrait" : "Rotate to landscape"}
           >
             <Smartphone className="h-4 w-4" />
