@@ -134,6 +134,13 @@ export const LEGACY_SERVERS = [
   { n: "RiveStream", tag: "Fast", ads: 3,
     m: "https://rivestream.org/embed?type=movie&id={ID}",
     tv: "https://rivestream.org/embed?type=tv&id={ID}&season={S}&episode={E}" },
+  // Naye verified providers — purane sources fail hone par backup
+  { n: "VidSrcPro", tag: "Alt", ads: 3,
+    m: "https://vidsrc.pro/embed/movie/{ID}",
+    tv: "https://vidsrc.pro/embed/tv/{ID}/{S}/{E}" },
+  { n: "AutoEmbedCC", tag: "Alt", ads: 3,
+    m: "https://player.autoembed.cc/embed/movie/{ID}",
+    tv: "https://player.autoembed.cc/embed/tv/{ID}/{S}/{E}" },
 ].sort(byAds);
 
 // StreamEx servers pehle, phir purane

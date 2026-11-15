@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Search, Lock, PlayCircle, ArrowRight, Send, ShieldCheck, Timer } from "lucide-react";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
+import ReportIssueCard from "@/components/help/ReportIssueCard";
 
 const SECTIONS = [
   {
@@ -138,6 +139,9 @@ export default function Help() {
             </span>
           </div>
         </section>
+        <div className="mb-14">
+          <ReportIssueCard />
+        </div>
       </div>
 
       <SiteFooter />

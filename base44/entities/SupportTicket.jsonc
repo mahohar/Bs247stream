@@ -1,0 +1,95 @@
+{
+  "title": "SupportTicket",
+  "name": "SupportTicket",
+  "type": "object",
+  "properties": {
+    "category": {
+      "type": "string",
+      "title": "Issue Type",
+      "enum": [
+        "playback",
+        "unlock",
+        "bot",
+        "account",
+        "other"
+      ],
+      "enumColors": [
+        "purple",
+        "blue",
+        "green",
+        "yellow",
+        "gray"
+      ]
+    },
+    "message": {
+      "type": "string",
+      "title": "What happened"
+    },
+    "contact": {
+      "type": "string",
+      "title": "Contact (Telegram / email)"
+    },
+    "page_path": {
+      "type": "string",
+      "title": "Page Path"
+    },
+    "device_id": {
+      "type": "string",
+      "title": "Browser ID"
+    },
+    "screenshot_uri": {
+      "type": "string",
+      "title": "Screenshot (private file)"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "new",
+        "in_progress",
+        "closed"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "green"
+      ],
+      "default": "new"
+    },
+    "telegram_sent": {
+      "type": "boolean",
+      "title": "Sent to Telegram",
+      "default": false
+    },
+    "telegram_detail": {
+      "type": "string",
+      "title": "Telegram Delivery Note"
+    }
+  },
+  "required": [
+    "category",
+    "message"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
