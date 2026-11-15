@@ -14,7 +14,7 @@ const STEPS = [
   "When verification finishes, tap Claim credit. Each offer locks for 60 minutes after that.",
 ];
 
-export default function OfferStartDialog({ open, onOpenChange, offer, busy, onOpenLink }) {
+export default function OfferStartDialog({ open, onOpenChange, offer, busy, error, onOpenLink }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] w-[calc(100%-1.25rem)] max-w-md gap-3 overflow-y-auto rounded-2xl p-4 sm:w-full sm:gap-4 sm:p-6">
@@ -49,6 +49,13 @@ export default function OfferStartDialog({ open, onOpenChange, offer, busy, onOp
             locked for a while.
           </p>
         </div>
+
+        {error && (
+          <p className="flex items-start gap-2 rounded-xl border border-rose-400/30 bg-rose-400/10 px-3 py-2.5 text-[11.5px] leading-relaxed text-rose-200">
+            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            {error}
+          </p>
+        )}
 
         <button
           type="button"

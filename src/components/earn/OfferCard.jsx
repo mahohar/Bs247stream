@@ -6,15 +6,28 @@ import useOfferCountdown from "@/components/earn/useOfferCountdown";
 
 const minutesLeft = (seconds) => Math.max(1, Math.ceil(seconds / 60));
 
-// Naya tab kholna sync gesture me hi ho, warna popup block ho jata hai.
-function openTab(url) {
-  let win = null;
-  try {
-    win = window.open(url, "_blank", "noopener,noreferrer");
-  } catch (e) {
-    win = null;
+// Offer open hone se pehle aane wali server errors — dialog ke andar hi dikhni chahiye.
+function startErrorText(res) {
+  if (!res) return "Could not open the offer. Please try again.";
+  if (res.error === "cooldown") {
+    return `This offer is already claimed. Try another offer, or come back in ${Math.ceil((res.wait || 0) / 60)}m.`;
   }
-  if (!win) window.location.href = url;
+  if (res.error === "rate_limited") return "Too many offer starts today. Please try again tomorrow.";
+  if (res.error === "network") return "Could not reach the server. Check your connection and try again.";
+  return "This offer is not available right now. Please pick another one.";
+}
+
+// Sponsor link hamesha naye tab me khulta hai.
+// window.open "noopener" ke saath null return karta hai (browser usko blocked samajhta hai)
+// aur purana fallback poori site ko sponsor link par le jata tha — isliye anchor click use hota hai.
+function openTab(url) {
+  const a = document.createElement("a");
+  a.href = url;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
 }
 
 export default function OfferCard({ offer, busy, onStart, onClaim, onRecordClick }) {
@@ -30,6 +43,7 @@ export default function OfferCard({ offer, busy, onStart, onClaim, onRecordClick
   const [note, setNote] = useState("");
   const [browserOpen, setBrowserOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [openError, setOpenError] = useState("");
 
   useEffect(() => {
     lockFor(Math.max(0, offer.cooldown_left || 0));
@@ -42,6 +56,7 @@ export default function OfferCard({ offer, busy, onStart, onClaim, onRecordClick
   const open = async () => {
     setDone(false);
     setNote("");
+    setOpenError("");
     const res = await onStart(offer);
     if (res?.attempt_id) {
       setAttemptId(res.attempt_id);
@@ -52,6 +67,8 @@ export default function OfferCard({ offer, busy, onStart, onClaim, onRecordClick
       restart(res.clicked ? Math.max(0, Number(res.remaining) || 0) : 0);
       setDialogOpen(false);
       setBrowserOpen(true);
+    } else {
+      setOpenError(startErrorText(res));
     }
     return res;
   };
@@ -235,6 +252,7 @@ export default function OfferCard({ offer, busy, onStart, onClaim, onRecordClick
         onOpenChange={setDialogOpen}
         offer={offer}
         busy={busy}
+        error={openError}
         onOpenLink={open}
       />
 

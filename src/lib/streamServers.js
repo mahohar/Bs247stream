@@ -15,9 +15,10 @@ export const STREAMEX_SERVERS = [
   { n: "VidSrc", tag: "Recommended", ads: 3, recommended: true,
     m: "https://vsembed.ru/embed/movie/{ID}",
     tv: "https://vsembed.ru/embed/tv/{ID}/{S}/{E}" },
-  { n: "Vidy", tag: "GB", ads: 3,
-    m: "https://vidy.st/movie/{ID}?color=FFFF",
-    tv: "https://vidy.st/tv/{ID}/{S}/{E}?color=FFFF" },
+  // vidy.st — official embed API (docs: /movie/{id}, /tv/{id}/{s}/{e}, query flags opt-in)
+  { n: "Vidy", tag: "1080p", ads: 2, recommended: true,
+    m: "https://www.vidy.st/movie/{ID}?color=22D3EE&autoplay=true",
+    tv: "https://www.vidy.st/tv/{ID}/{S}/{E}?color=22D3EE&autoplay=true&nextEpisode=true&episodeSelector=true&autoplayNextEpisode=true" },
   { n: "Bingr", tag: "US", ads: 3,
     m: "https://bingr.one/watch/movie/{ID}",
     tv: "https://bingr.one/watch/tv/{ID}/{S}/{E}" },
@@ -134,13 +135,6 @@ export const LEGACY_SERVERS = [
   { n: "RiveStream", tag: "Fast", ads: 3,
     m: "https://rivestream.org/embed?type=movie&id={ID}",
     tv: "https://rivestream.org/embed?type=tv&id={ID}&season={S}&episode={E}" },
-  // Naye verified providers — purane sources fail hone par backup
-  { n: "VidSrcPro", tag: "Alt", ads: 3,
-    m: "https://vidsrc.pro/embed/movie/{ID}",
-    tv: "https://vidsrc.pro/embed/tv/{ID}/{S}/{E}" },
-  { n: "AutoEmbedCC", tag: "Alt", ads: 3,
-    m: "https://player.autoembed.cc/embed/movie/{ID}",
-    tv: "https://player.autoembed.cc/embed/tv/{ID}/{S}/{E}" },
 ].sort(byAds);
 
 // StreamEx servers pehle, phir purane

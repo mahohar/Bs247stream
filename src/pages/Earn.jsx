@@ -51,6 +51,7 @@ export default function Earn() {
       if (d.url) {
         out = d;
       } else {
+        out = d;
         if (d.error === "cooldown") {
           const mins = Math.max(1, Math.ceil((d.wait || 0) / 60));
           setError(`This offer is already claimed. Try another offer, or come back in ${mins}m.`);
@@ -61,6 +62,7 @@ export default function Earn() {
         }
       }
     } catch (e) {
+      out = { error: "network" };
       setError("Could not open the offer. Please try again.");
     }
     setStarting("");

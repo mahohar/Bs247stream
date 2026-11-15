@@ -26,6 +26,8 @@ import PlexOtt from '@/pages/PlexOtt';
 import Castle from '@/pages/Castle';
 import CastleBrowse from '@/pages/CastleBrowse';
 import CastleWatch from '@/pages/CastleWatch';
+import Cinema from '@/pages/Cinema';
+import CinemaWatch from '@/pages/CinemaWatch';
 import Blog from '@/pages/Blog';
 import BlogPost from '@/pages/BlogPost';
 import UnlockPage from '@/pages/UnlockPage';
@@ -113,6 +115,8 @@ const AuthenticatedApp = () => {
       <Route path="/castle/series" element={<CastleBrowse kind="tv" />} />
       <Route path="/castle/anime" element={<CastleBrowse kind="anime" />} />
       <Route path="/castle/watch/:type/:id" element={<CastleWatch />} />
+      <Route path="/cinema" element={<Cinema />} />
+      <Route path="/cinema/watch/:type/:id" element={<CinemaWatch />} />
       <Route path="/unlock" element={<UnlockPage />} />
       <Route path="/watch" element={<TgWatch />} />
       <Route path="/terabox" element={<TeraBox />} />
