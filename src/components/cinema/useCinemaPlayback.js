@@ -21,7 +21,9 @@ export default function useCinemaPlayback(sources) {
       if (!confirmed.current) setSlow(true);
     }, 20000);
     const onMessage = (event) => {
-      if (!url || event.source !== frame.current?.contentWindow || event.origin !== new URL(url).origin) return;
+      // Sandbox hata hai to provider apne origin par redirect kar sakta hai —
+      // isliye sirf ye dekha jata hai ki message hamare hi frame se aaya hai.
+      if (!url || event.source !== frame.current?.contentWindow) return;
       let payload = event.data;
       if (typeof payload === "string") {
         try { payload = JSON.parse(payload); } catch { return; }

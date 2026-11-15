@@ -14,9 +14,8 @@ export default function CinemaPlayer({ type, id, season, episode, title }) {
       <FullscreenFrame className="overflow-hidden rounded-2xl border border-border bg-background">
         <div className="aspect-video w-full">
           <iframe key={player.key} ref={player.frame} src={player.source?.url} title={title}
-            className="h-full w-full" allow="encrypted-media; autoplay *; fullscreen *; picture-in-picture *"
+            className="h-full w-full" allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
             allowFullScreen referrerPolicy="origin"
-            sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-popups allow-popups-to-escape-sandbox"
             onLoad={player.loaded} onError={player.failed} />
         </div>
         {player.loading && <div className="pointer-events-none absolute inset-0 grid place-items-center bg-background/80">
