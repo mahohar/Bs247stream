@@ -8,10 +8,10 @@ import {
 } from "@/components/ui/dialog";
 
 const STEPS = [
-  "Press the button below — the sponsor page opens in a new tab.",
-  "On that page, click the ad or banner shown there. Without that click no credit is given.",
-  "Keep the sponsor page open for the required visit time, then come back to this tab.",
-  "Tap “I clicked the ad”, then press Claim credit.",
+  "Press the button below — the offer opens inside Bs247 with its name on top.",
+  "Stay on that page; a timer counts down in the bar below it.",
+  "If the page stays blank, tap “Open in new tab” — the same timer keeps running.",
+  "When the timer finishes, tap Claim credit to collect your credit.",
 ];
 
 export default function OfferStartDialog({ open, onOpenChange, offer, busy, onOpenLink }) {
@@ -44,8 +44,9 @@ export default function OfferStartDialog({ open, onOpenChange, offer, busy, onOp
             <MousePointerClick className="h-3 w-3" /> Important
           </p>
           <p className="mt-1.5 text-[11.5px] leading-relaxed text-amber-200 sm:text-xs">
-            The visit is checked in the background. Closing the tab, refreshing it or claiming too fast means no
-            credit. One credit per offer, then that offer stays locked for a while.
+            The visit time is checked on our server. Closing the page early or claiming too fast means no credit.
+            This timer confirms visit time only, not an ad click. One credit per offer, then that offer stays
+            locked for a while.
           </p>
         </div>
 

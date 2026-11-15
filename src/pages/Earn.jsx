@@ -39,9 +39,6 @@ export default function Earn() {
     setStarting(offer.id);
     setError("");
     setNotice("");
-    // Click ke turant baad blank tab kholte hain — warna browser ka popup blocker
-    // async response ke baad window.open ko block kar deta hai.
-    const tab = window.open("about:blank", "_blank");
     let out = null;
     try {
       const identity = await ensureIdentity();
@@ -52,15 +49,8 @@ export default function Earn() {
       });
       const d = res.data || {};
       if (d.url) {
-        if (tab) {
-          tab.opener = null;
-          tab.location.replace(d.url);
-          out = d;
-        } else {
-          setError("Allow pop-ups for this site, then tap Open offer again.");
-        }
+        out = d;
       } else {
-        tab?.close();
         if (d.error === "cooldown") {
           const mins = Math.max(1, Math.ceil((d.wait || 0) / 60));
           setError(`This offer is already claimed. Try another offer, or come back in ${mins}m.`);
@@ -71,28 +61,10 @@ export default function Earn() {
         }
       }
     } catch (e) {
-      tab?.close();
       setError("Could not open the offer. Please try again.");
     }
     setStarting("");
     return out;
-  };
-
-  // Offer ke andar click confirm — server attempt par record karta hai.
-  const confirmClick = async (offer, attemptId) => {
-    try {
-      const identity = await ensureIdentity();
-      const res = await base44.functions.invoke("earn", {
-        action: "click",
-        attempt_id: attemptId,
-        device_id: identity.device_id,
-      });
-      const d = res.data || {};
-      if (d.ok) return { ok: true };
-      return { ok: false, error: d.error || "click_failed", wait: d.wait };
-    } catch (e) {
-      return { ok: false, error: "click_failed" };
-    }
   };
 
   const claim = async (offer, attemptId) => {
@@ -113,12 +85,11 @@ export default function Earn() {
         load();
         return d;
       }
-      if (d.error === "click_required") {
-        setError("Your ad click was not recorded. Open the sponsor page, tap the ad there, then confirm your click.");
-      } else if (d.error === "too_early") {
+      if (d.error === "too_early") {
         setError(
-          `This visit is not counted yet. Keep the sponsor page open for at least ${offer.seconds || 30} seconds, then claim again.`
+          `This visit is not counted yet. Keep the offer page open for at least ${offer.seconds || 30} seconds, then claim again.`
         );
+        return d;
       } else if (d.error === "already_claimed") {
         setNotice("This click was already claimed.");
         load();
@@ -129,7 +100,8 @@ export default function Earn() {
         load();
         return d;
       } else if (d.error === "expired") {
-        setError("This click expired. Open the offer again to earn.");
+        setError("This visit expired. Open the offer again to earn.");
+        return d;
       } else {
         setError("Could not verify this click. Please open the offer again.");
       }
@@ -196,9 +168,11 @@ export default function Earn() {
                   <ShieldCheck className="h-3 w-3" /> How it is confirmed
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                  The sponsor page opens in a new tab — click the ad there, keep it open for the required time,
-                  then confirm your click and claim here. Our server checks the visit time, so instant claims or a
-                  page you never opened do not count. Each offer pays once per lock period.
+                  The offer opens inside Bs247 with a live timer. Stay for the required time, then claim — our
+                  server checks how long the visit actually lasted, so instant claims do not count. If the page
+                  refuses to show inside the app, open it in a new tab; the same timer keeps running. This timer
+                  only confirms visit time, not an ad click on the sponsor side. Each offer pays once per lock
+                  period.
                 </p>
               </div>
             </div>
@@ -218,7 +192,6 @@ export default function Earn() {
                       busy={starting === offer.id}
                       onStart={start}
                       onClaim={claim}
-                      onConfirmClick={confirmClick}
                     />
                   ))}
                 </div>

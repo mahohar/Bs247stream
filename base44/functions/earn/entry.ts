@@ -249,7 +249,6 @@ export default async function (req: Request): Promise<Response> {
       const need = dwellSeconds(offer) * 1000;
       const started = new Date(conv.created_date).getTime();
       const elapsed = Date.now() - started;
-      if (!conv.clicked_at) return Response.json({ error: 'click_required' });
       if (elapsed < need) {
         return Response.json({ error: 'too_early', wait: Math.ceil((need - elapsed) / 1000) });
       }
