@@ -10,23 +10,30 @@ import { cleanDeviceId, ensureDevice, addCredits } from '../../shared/identity.t
 //  - Provider S2S postback bhi chal sakta hai (earnPostback function).
 const MAX_STARTS_PER_DAY = 60;
 const ATTEMPT_TTL_MS = 3 * 60 * 60 * 1000;
-const DEFAULT_COOLDOWN_MINUTES = 60;
-const CLICK_MIN_SECONDS = 5;
 
-function dwellSeconds(offer: any) {
-  return Math.max(5, Math.min(180, Number(offer.security_seconds ?? offer.seconds) || 30));
+// Har offer par same do-stage verification:
+//  Stage 1 (60s) — user offer page par rehta hai, browser section me countdown dikhta hai.
+//  Stage 2 (60s) — background check, user ko sirf warning dikhti hai (countdown nahi).
+const STAGE_SECONDS = 60;
+const STAGES = 2;
+const REQUIRED_SECONDS = STAGE_SECONDS * STAGES;
+
+// Claim ke baad har offer 60 minute tak locked rehta hai.
+const COOLDOWN_MINUTES = 60;
+
+function cooldownMs() {
+  return COOLDOWN_MINUTES * 60 * 1000;
 }
 
-function cooldownMs(offer: any) {
-  const raw = Number(offer.cooldown_minutes);
-  const minutes = Number.isFinite(raw) ? raw : DEFAULT_COOLDOWN_MINUTES;
-  return Math.max(0, Math.min(24 * 60, minutes)) * 60 * 1000;
+// Timer offer link ke pehle click se shuru hota hai, warna attempt create hone se.
+function anchorMs(conv: any) {
+  const at = conv.clicked_at ? new Date(conv.clicked_at).getTime() : new Date(conv.created_date).getTime();
+  return Number.isFinite(at) ? at : Date.now();
 }
 
-// Attempt shuru hone ke baad kitna time bacha hai — client isi se countdown chalata hai.
-function remainingSeconds(conv: any, offer: any) {
-  const elapsed = (Date.now() - new Date(conv.created_date).getTime()) / 1000;
-  return Math.max(0, Math.ceil(dwellSeconds(offer) - elapsed));
+function remainingSeconds(conv: any) {
+  const elapsed = (Date.now() - anchorMs(conv)) / 1000;
+  return Math.max(0, Math.ceil(REQUIRED_SECONDS - elapsed));
 }
 
 function earnedAt(conv: any) {
@@ -65,7 +72,8 @@ export default async function (req: Request): Promise<Response> {
             title: o.title || 'Offer',
             note: o.note || '',
             credits: Math.max(1, Number(o.credits) || 1),
-            seconds: dwellSeconds(o),
+            seconds: REQUIRED_SECONDS,
+            stage_seconds: STAGE_SECONDS,
             cooldown_left: 0,
             connection_origin: offerOrigin(o),
           })),
@@ -94,8 +102,9 @@ export default async function (req: Request): Promise<Response> {
         title: o.title || 'Offer',
         note: o.note || '',
         credits: Math.max(1, Number(o.credits) || 1),
-        seconds: dwellSeconds(o),
-        cooldown_left: Math.max(0, Math.ceil(((lastEarned.get(o.id) || 0) + cooldownMs(o) - now) / 1000)),
+        seconds: REQUIRED_SECONDS,
+        stage_seconds: STAGE_SECONDS,
+        cooldown_left: Math.max(0, Math.ceil(((lastEarned.get(o.id) || 0) + cooldownMs() - now) / 1000)),
         connection_origin: offerOrigin(o),
       }));
 
@@ -151,7 +160,7 @@ export default async function (req: Request): Promise<Response> {
 
 
       const last = (earnedPage.items || [])[0];
-      const waitMs = (last ? earnedAt(last) : 0) + cooldownMs(offer) - Date.now();
+      const waitMs = (last ? earnedAt(last) : 0) + cooldownMs() - Date.now();
       if (last && waitMs > 0) {
         return Response.json({ error: 'cooldown', wait: Math.ceil(waitMs / 1000) });
       }
@@ -165,8 +174,9 @@ export default async function (req: Request): Promise<Response> {
           url,
           attempt_id: pending.id,
           credits: Math.max(1, Number(pending.credits) || 1),
-          seconds: dwellSeconds(offer),
-          remaining: remainingSeconds(pending, offer),
+          seconds: REQUIRED_SECONDS,
+          stage_seconds: STAGE_SECONDS,
+          remaining: remainingSeconds(pending),
           clicked: !!pending.clicked_at,
         });
       }
@@ -191,8 +201,9 @@ export default async function (req: Request): Promise<Response> {
         url,
         attempt_id: attempt.id,
         credits,
-        seconds: dwellSeconds(offer),
-        remaining: dwellSeconds(offer),
+        seconds: REQUIRED_SECONDS,
+        stage_seconds: STAGE_SECONDS,
+        remaining: REQUIRED_SECONDS,
         clicked: false,
       });
     }
@@ -211,21 +222,20 @@ export default async function (req: Request): Promise<Response> {
       }
       if (conv.status !== 'pending') return Response.json({ error: 'already_claimed' });
 
-      // Sponsor page khulne ke turant baad click record nahi hota — thoda wait zaroori hai.
-      const minWait = CLICK_MIN_SECONDS * 1000;
-      const sinceOpen = Date.now() - new Date(conv.created_date).getTime();
-      if (sinceOpen < minWait) {
-        return Response.json({ error: 'too_early', wait: Math.ceil((minWait - sinceOpen) / 1000) });
-      }
-
+      // Timer pehle click se shuru hota hai. Dobara click karne par timer reset nahi hota —
+      // background stage jaisa chalta rehta hai; clicks sirf count ke liye hain.
       const clicks = (Number(conv.clicks) || 0) + 1;
-      if (clicks <= 20) {
-        await base44.asServiceRole.entities.EarnConversion.update(attemptId, {
-          clicks,
-          clicked_at: conv.clicked_at || new Date().toISOString(),
-        });
-      }
-      return Response.json({ ok: true, clicks });
+      const clickedAt = conv.clicked_at || new Date().toISOString();
+      await base44.asServiceRole.entities.EarnConversion.update(attemptId, { clicks, clicked_at: clickedAt });
+
+      return Response.json({
+        ok: true,
+        clicks,
+        clicked_at: clickedAt,
+        stage_seconds: STAGE_SECONDS,
+        total_seconds: REQUIRED_SECONDS,
+        remaining: remainingSeconds({ ...conv, clicked_at: clickedAt }),
+      });
     }
 
     if (action === 'claim') {
@@ -246,11 +256,11 @@ export default async function (req: Request): Promise<Response> {
         .catch((e: any) => (e.status === 404 ? null : Promise.reject(e)));
       if (!offer || offer.enabled === false) return Response.json({ error: 'offer_unavailable' });
 
-      const need = dwellSeconds(offer) * 1000;
-      const started = new Date(conv.created_date).getTime();
-      const elapsed = Date.now() - started;
-      if (elapsed < need) {
-        return Response.json({ error: 'too_early', wait: Math.ceil((need - elapsed) / 1000) });
+      const need = REQUIRED_SECONDS * 1000;
+      const elapsed = Date.now() - new Date(conv.created_date).getTime();
+      const waited = Date.now() - anchorMs(conv);
+      if (waited < need) {
+        return Response.json({ error: 'too_early', wait: Math.ceil((need - waited) / 1000) });
       }
       if (elapsed > ATTEMPT_TTL_MS) return Response.json({ error: 'expired' });
 
@@ -259,7 +269,7 @@ export default async function (req: Request): Promise<Response> {
         { sort: '-earned_at', limit: 1 }
       );
       const last = (earnedPage.items || [])[0];
-      const waitMs = (last ? earnedAt(last) : 0) + cooldownMs(offer) - Date.now();
+      const waitMs = (last ? earnedAt(last) : 0) + cooldownMs() - Date.now();
       if (last && waitMs > 0) {
         await base44.asServiceRole.entities.EarnConversion.update(attemptId, { status: 'rejected' });
         return Response.json({ error: 'cooldown', wait: Math.ceil(waitMs / 1000) });
@@ -282,7 +292,7 @@ export default async function (req: Request): Promise<Response> {
         ok: true,
         credits,
         balance,
-        cooldown_seconds: Math.ceil(cooldownMs(offer) / 1000),
+        cooldown_seconds: Math.ceil(cooldownMs() / 1000),
       });
     }
 

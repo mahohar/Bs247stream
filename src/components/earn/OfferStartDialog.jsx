@@ -8,10 +8,10 @@ import {
 } from "@/components/ui/dialog";
 
 const STEPS = [
-  "Press the button below — the offer page opens in a new tab.",
-  "Stay on that page for the timer duration shown on the offer.",
-  "Come back to the app — the timer keeps running here.",
-  "When the timer finishes, tap Claim credit to collect your credit.",
+  "Press the button below — the offer page opens in a new tab and the 60 second timer starts.",
+  "Complete every step or stage written on the offer page.",
+  "Come back to the app — a second 60 second check runs in the background.",
+  "When verification finishes, tap Claim credit. Each offer locks for 60 minutes after that.",
 ];
 
 export default function OfferStartDialog({ open, onOpenChange, offer, busy, onOpenLink }) {

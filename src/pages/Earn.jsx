@@ -67,6 +67,21 @@ export default function Earn() {
     return out;
   };
 
+  // Offer link khulte hi server par click stamp hota hai — timer isi se shuru hota hai.
+  const recordClick = async (offer, attemptId) => {
+    try {
+      const identity = await ensureIdentity();
+      const res = await base44.functions.invoke("earn", {
+        action: "click",
+        attempt_id: attemptId,
+        device_id: identity.device_id,
+      });
+      return res.data || {};
+    } catch (e) {
+      return null;
+    }
+  };
+
   const claim = async (offer, attemptId) => {
     setError("");
     setNotice("");
@@ -168,10 +183,11 @@ export default function Earn() {
                   <ShieldCheck className="h-3 w-3" /> How it is confirmed
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                  The offer page opens in a new tab with a live timer here in the app. Stay on the offer page
-                  for the required time, then come back and claim — our server checks how long the visit
-                  actually lasted, so instant claims do not count. This timer only confirms visit time, not an
-                  ad click on the sponsor side. Each offer pays once per lock period.
+                  Every offer runs two checks of 60 seconds each. The first 60 seconds show a live countdown
+                  while you complete the tasks on the offer page. The next 60 seconds run in the background as a
+                  verification check — if your task is not verified yet, a warning asks you to open the offer
+                  link again. Our server measures both from your first click, so fast claims never count. After a
+                  claim the offer locks for 60 minutes.
                 </p>
               </div>
             </div>
@@ -191,6 +207,7 @@ export default function Earn() {
                       busy={starting === offer.id}
                       onStart={start}
                       onClaim={claim}
+                      onRecordClick={recordClick}
                     />
                   ))}
                 </div>
