@@ -107,7 +107,7 @@ export default function Cinema() {
       <div className="min-h-screen text-foreground">
         <Seo
           title="Cinema HD — High Quality Streaming"
-          description="Bs247 Cinema HD streams movies and series in 1080p with subtitles, a clean player, automatic source fallback and full episode control."
+          description="Browse movies and series on Bs247 Cinema, choose a playback provider, and select seasons and episodes. HD and subtitle availability depend on the provider."
           path="/cinema"
         />
 
@@ -115,7 +115,7 @@ export default function Cinema() {
           <header className="flex items-center justify-between gap-3 py-4">
             <div>
               <span className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Cinema HD</span>
-              <p className="text-xs text-muted-foreground/80">1080p player · subtitles · no clutter</p>
+              <p className="text-xs text-muted-foreground/80">Movies · series · multiple playback sources</p>
             </div>
             <Link
               to="/plex"

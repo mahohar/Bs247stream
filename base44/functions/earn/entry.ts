@@ -221,6 +221,9 @@ export default async function (req: Request): Promise<Response> {
         return Response.json({ error: 'nothing_to_click' });
       }
       if (conv.status !== 'pending') return Response.json({ error: 'already_claimed' });
+      if (Date.now() - new Date(conv.created_date).getTime() > ATTEMPT_TTL_MS) {
+        return Response.json({ error: 'expired' });
+      }
 
       // Timer pehle click se shuru hota hai. Dobara click karne par timer reset nahi hota —
       // background stage jaisa chalta rehta hai; clicks sirf count ke liye hain.
@@ -250,6 +253,9 @@ export default async function (req: Request): Promise<Response> {
       }
       if (conv.status === 'earned') return Response.json({ error: 'already_claimed' });
       if (conv.status !== 'pending') return Response.json({ error: 'nothing_to_claim' });
+      if (!conv.clicked_at || !Number.isFinite(new Date(conv.clicked_at).getTime())) {
+        return Response.json({ error: 'not_started', wait: REQUIRED_SECONDS });
+      }
 
       const offer = await base44.asServiceRole.entities.EarnOffer
         .get(conv.offer_id)

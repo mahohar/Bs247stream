@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, ArrowUpRight, Check, Coins, Loader2, Lock, ShieldCheck } from "lucide-react";
-import OfferStartDialog from "@/components/earn/OfferStartDialog";
 import OfferBrowser from "@/components/earn/OfferBrowser";
 import useOfferCountdown from "@/components/earn/useOfferCountdown";
 
@@ -17,18 +16,6 @@ function startErrorText(res) {
   return "This offer is not available right now. Please pick another one.";
 }
 
-// Sponsor link hamesha naye tab me khulta hai.
-// window.open "noopener" ke saath null return karta hai (browser usko blocked samajhta hai)
-// aur purana fallback poori site ko sponsor link par le jata tha — isliye anchor click use hota hai.
-function openTab(url) {
-  const a = document.createElement("a");
-  a.href = url;
-  a.target = "_blank";
-  a.rel = "noopener noreferrer";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-}
 
 export default function OfferCard({ offer, busy, onStart, onClaim, onRecordClick }) {
   const [attemptId, setAttemptId] = useState(null);
@@ -42,7 +29,6 @@ export default function OfferCard({ offer, busy, onStart, onClaim, onRecordClick
   const [done, setDone] = useState(false);
   const [note, setNote] = useState("");
   const [browserOpen, setBrowserOpen] = useState(false);
-  const [dialogOpen, setDialogOpen] = useState(false);
   const [openError, setOpenError] = useState("");
 
   useEffect(() => {
@@ -54,6 +40,8 @@ export default function OfferCard({ offer, busy, onStart, onClaim, onRecordClick
   const stage1Left = Math.max(0, left - stageSeconds);
 
   const open = async () => {
+    if (busy) return;
+    setBrowserOpen(true);
     setDone(false);
     setNote("");
     setOpenError("");
@@ -65,24 +53,27 @@ export default function OfferCard({ offer, busy, onStart, onClaim, onRecordClick
       setTotalSeconds(Number(res.total_seconds) || Number(res.seconds) || 120);
       setClicked(!!res.clicked);
       restart(res.clicked ? Math.max(0, Number(res.remaining) || 0) : 0);
-      setDialogOpen(false);
-      setBrowserOpen(true);
     } else {
       setOpenError(startErrorText(res));
     }
     return res;
   };
 
-  const openLink = async () => {
-    if (!url) return;
-    openTab(url);
-    if (!attemptId) return;
+  // The rendered anchor performs navigation directly during the user's click.
+  const recordVisit = async () => {
+    if (!url || !attemptId) return;
     setNote("");
     const res = await onRecordClick?.(offer, attemptId);
-    const rem = Number(res?.remaining);
     if (res?.ok) {
+      const remaining = Number(res.remaining);
       setClicked(true);
-      restart(Number.isFinite(rem) ? Math.max(0, rem) : totalSeconds);
+      restart(Number.isFinite(remaining) ? Math.max(0, remaining) : totalSeconds);
+    } else {
+      setNote(res?.error === "expired" ? "This attempt expired. Close this window and start the offer again." : "Your visit could not be recorded. Return here and tap the sponsor link again.");
+      if (res?.error === "expired") {
+        setAttemptId(null); setUrl(""); setClicked(false); restart(0);
+        setOpenError("This attempt expired. Start the offer again.");
+      }
     }
   };
 
@@ -159,22 +150,9 @@ export default function OfferCard({ offer, busy, onStart, onClaim, onRecordClick
           }`}
         >
           {phase === "idle" && <>Tap the offer link below to start the 60 second timer.</>}
-          {phase === "stage1" && (
-            <>
-              Step 1 running — keep the offer page open for{" "}
-              <span className="font-semibold text-foreground">{stage1Left}s</span>.
-            </>
-          )}
-          {phase === "stage2" && (
-            <span className="inline-flex gap-1.5">
-              <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
-              <span>
-                Your offer task is not verified. Complete the process on the offer page and tap the link
-                again — this check runs in the background.
-              </span>
-            </span>
-          )}
-          {phase === "ready" && <>Visit verified. Claim your credit below.</>}
+          {phase === "stage1" && <>Step 1 waiting period: <span className="font-semibold text-foreground">{stage1Left}s</span> remaining.</>}
+          {phase === "stage2" && <span className="inline-flex gap-1.5"><AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" /><span>Step 2 is running in the background. No additional sponsor click is required.</span></span>}
+          {phase === "ready" && <>Waiting period complete. Claim below for the server time check.</>}
         </div>
       )}
 
@@ -195,7 +173,7 @@ export default function OfferCard({ offer, busy, onStart, onClaim, onRecordClick
       ) : !attemptId ? (
         <button
           type="button"
-          onClick={() => setDialogOpen(true)}
+          onClick={open}
           disabled={busy}
           className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-xs font-semibold text-foreground/90 transition-colors hover:border-primary/40 hover:text-primary disabled:opacity-50 sm:py-3"
         >
@@ -219,13 +197,9 @@ export default function OfferCard({ offer, busy, onStart, onClaim, onRecordClick
             {claiming ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Coins className="h-3.5 w-3.5" />}
             Claim {offer.credits} credit
           </button>
-          <button
-            type="button"
-            onClick={openLink}
-            className="mt-2 inline-flex w-full items-center justify-center gap-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-primary"
-          >
+          <a href={url} target="_blank" rel="noopener noreferrer" onClick={recordVisit} className="mt-2 inline-flex min-h-10 w-full items-center justify-center gap-1 text-[11px] font-semibold text-muted-foreground hover:text-primary">
             <ArrowUpRight className="h-3 w-3" /> Visit offer page again
-          </button>
+          </a>
         </>
       ) : (
         <>
@@ -237,24 +211,11 @@ export default function OfferCard({ offer, busy, onStart, onClaim, onRecordClick
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
             {phase === "stage1" ? `Continue — ${stage1Left}s left` : "Verifying your task…"}
           </button>
-          <button
-            type="button"
-            onClick={openLink}
-            className="mt-2 inline-flex w-full items-center justify-center gap-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-primary"
-          >
+          <a href={url} target="_blank" rel="noopener noreferrer" onClick={recordVisit} className="mt-2 inline-flex min-h-10 w-full items-center justify-center gap-1 text-[11px] font-semibold text-muted-foreground hover:text-primary">
             <ArrowUpRight className="h-3 w-3" /> Open offer link
-          </button>
+          </a>
         </>
       )}
-
-      <OfferStartDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        offer={offer}
-        busy={busy}
-        error={openError}
-        onOpenLink={open}
-      />
 
       <OfferBrowser
         open={browserOpen}
@@ -265,8 +226,11 @@ export default function OfferCard({ offer, busy, onStart, onClaim, onRecordClick
         secondsLeft={stage1Left}
         credits={offer.credits}
         busy={claiming}
+        starting={busy}
+        error={openError}
         note={note}
-        onOpenLink={openLink}
+        onRetry={open}
+        onOpenLink={recordVisit}
         onClaim={claim}
         onClose={() => setBrowserOpen(false)}
       />

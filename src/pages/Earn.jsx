@@ -104,7 +104,7 @@ export default function Earn() {
       }
       if (d.error === "too_early") {
         setError(
-          `This visit is not counted yet. Keep the offer page open for at least ${offer.seconds || 30} seconds, then claim again.`
+          `The waiting period is not complete. Please wait ${Math.max(1, Number(d.wait) || 1)} more seconds, then claim again.`
         );
         return d;
       } else if (d.error === "already_claimed") {
@@ -185,11 +185,10 @@ export default function Earn() {
                   <ShieldCheck className="h-3 w-3" /> How it is confirmed
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                  Every offer runs two checks of 60 seconds each. The first 60 seconds show a live countdown
-                  while you complete the tasks on the offer page. The next 60 seconds run in the background as a
-                  verification check — if your task is not verified yet, a warning asks you to open the offer
-                  link again. Our server measures both from your first click, so fast claims never count. After a
-                  claim the offer locks for 60 minutes.
+                  Each offer has two 60-second waiting steps, starting when you tap its sponsor link.
+                  The first step shows a countdown; the second runs in the background. Return here to claim
+                  after both steps finish. The server checks elapsed time, not sponsor task completion or
+                  whether another tab stayed open. A successful claim locks the offer for 60 minutes.
                 </p>
               </div>
             </div>

@@ -1,38 +1,29 @@
 import { buildServerUrl } from "@/lib/streamServers";
 
-// Cinema page ke high-quality sources.
-// Vidy official embed API use karta hai (movie / tv / query flags), baaki backup sources
-// wahi HD players hain jo cleanest picture aur sabse kam ads dete hain.
+// Independently defined browser embeds; no Electron interception or scraper code.
+// Current VidFast and Vidnest routes were checked against Streambert's source catalog:
+// https://github.com/truelockmc/streambert/blob/main/src/utils/api.js
+// Availability, resolution, subtitles and ads depend on the provider and title.
 const SERVERS = [
   {
-    n: "Vidy HD",
-    tag: "1080p · Subtitles",
+    n: "Vidy", tag: "HD when available",
     m: "https://www.vidy.st/movie/{ID}?color=22D3EE&autoplay=true",
-    tv: "https://www.vidy.st/tv/{ID}/{S}/{E}?color=22D3EE&autoplay=true&nextEpisode=true&episodeSelector=true&autoplayNextEpisode=true",
+    tv: "https://www.vidy.st/tv/{ID}/{S}/{E}?color=22D3EE&autoplay=true",
   },
   {
-    n: "VidLink",
-    tag: "HD",
+    n: "VidLink", tag: "Alternative",
     m: "https://vidlink.pro/movie/{ID}?primaryColor=22D3EE",
     tv: "https://vidlink.pro/tv/{ID}/{S}/{E}?primaryColor=22D3EE",
   },
   {
-    n: "Videasy",
-    tag: "No ads",
-    m: "https://player.videasy.net/movie/{ID}?color=22D3EE",
-    tv: "https://player.videasy.net/tv/{ID}/{S}/{E}?color=22D3EE",
+    n: "VidFast", tag: "Alternative",
+    m: "https://vidfast.vc/movie/{ID}?autoPlay=true&theme=22D3EE",
+    tv: "https://vidfast.vc/tv/{ID}/{S}/{E}?autoPlay=true&theme=22D3EE",
   },
   {
-    n: "VidFast",
-    tag: "Ad-free",
-    m: "https://vidfast.pro/movie/{ID}?autoPlay=true&theme=22D3EE",
-    tv: "https://vidfast.pro/tv/{ID}/{S}/{E}?autoPlay=true&theme=22D3EE",
-  },
-  {
-    n: "VidSrc",
-    tag: "Backup",
-    m: "https://vsembed.ru/embed/movie/{ID}",
-    tv: "https://vsembed.ru/embed/tv/{ID}/{S}/{E}",
+    n: "Vidnest", tag: "Alternative",
+    m: "https://vidnest.fun/movie/{ID}",
+    tv: "https://vidnest.fun/tv/{ID}/{S}/{E}",
   },
 ];
 

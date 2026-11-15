@@ -18,7 +18,7 @@ export const STREAMEX_SERVERS = [
   // vidy.st — official embed API (docs: /movie/{id}, /tv/{id}/{s}/{e}, query flags opt-in)
   { n: "Vidy", tag: "1080p", ads: 2, recommended: true,
     m: "https://www.vidy.st/movie/{ID}?color=22D3EE&autoplay=true",
-    tv: "https://www.vidy.st/tv/{ID}/{S}/{E}?color=22D3EE&autoplay=true&nextEpisode=true&episodeSelector=true&autoplayNextEpisode=true" },
+    tv: "https://www.vidy.st/tv/{ID}/{S}/{E}?color=22D3EE&autoplay=true" },
   { n: "Bingr", tag: "US", ads: 3,
     m: "https://bingr.one/watch/movie/{ID}",
     tv: "https://bingr.one/watch/tv/{ID}/{S}/{E}" },

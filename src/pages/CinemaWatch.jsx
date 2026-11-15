@@ -1,15 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { Loader2, PlayCircle, Star, TriangleAlert } from "lucide-react";
+import { Loader2, PlayCircle, Star } from "lucide-react";
 import { getDetails, getSeason, img } from "@/lib/tmdbClient";
-import { cinemaSources } from "@/lib/cinemaServers";
 import { getProgress, saveProgress } from "@/lib/watchStore";
-import FullscreenFrame from "@/components/video/FullscreenFrame";
-import ServerChips from "@/components/video/ServerChips";
+import CinemaPlayer from "@/components/cinema/CinemaPlayer";
+import { Image } from "@/components/ui/image";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
-
-const SLOW_MS = 14000;
 
 export default function CinemaWatch() {
   const { type: rawType, id } = useParams();
@@ -22,10 +19,7 @@ export default function CinemaWatch() {
   const [season, setSeason] = useState(Math.max(1, Number(params.get("s")) || 1));
   const [episode, setEpisode] = useState(Math.max(1, Number(params.get("e")) || 1));
   const [episodes, setEpisodes] = useState([]);
-  const [active, setActive] = useState(0);
-  const [frameLoading, setFrameLoading] = useState(true);
-  const [slow, setSlow] = useState(false);
-  const warnTimer = useRef(null);
+
 
   useEffect(() => {
     let alive = true;
@@ -35,9 +29,9 @@ export default function CinemaWatch() {
       .then(([d, saved]) => {
         if (!alive) return;
         setDetails(d);
-        if (type === "tv" && saved) {
-          setSeason(Math.max(1, Number(saved.season) || 1));
-          setEpisode(Math.max(1, Number(saved.episode) || 1));
+        if (type === "tv") {
+          setSeason(Math.max(1, Number(params.get("s")) || Number(saved?.season) || 1));
+          setEpisode(Math.max(1, Number(params.get("e")) || Number(saved?.episode) || 1));
         }
       })
       .catch((e) => alive && setError(e.message || "This title could not be loaded."))
@@ -45,11 +39,12 @@ export default function CinemaWatch() {
     return () => {
       alive = false;
     };
-  }, [type, id]);
+  }, [type, id, params]);
 
   useEffect(() => {
     if (type !== "tv") return undefined;
     let alive = true;
+    setEpisodes([]);
     getSeason(id, season)
       .then((d) => alive && setEpisodes(d.episodes || []))
       .catch(() => alive && setEpisodes([]));
@@ -58,16 +53,6 @@ export default function CinemaWatch() {
     };
   }, [type, id, season]);
 
-  const sources = useMemo(() => cinemaSources(type, id, season, episode), [type, id, season, episode]);
-  const src = sources[active]?.url;
-
-  useEffect(() => {
-    setFrameLoading(true);
-    setSlow(false);
-    clearTimeout(warnTimer.current);
-    warnTimer.current = setTimeout(() => setSlow(true), SLOW_MS);
-    return () => clearTimeout(warnTimer.current);
-  }, [src]);
 
   useEffect(() => {
     if (!details) return;
@@ -82,16 +67,7 @@ export default function CinemaWatch() {
     }).catch(() => {});
   }, [details, type, id, season, episode, episodes]);
 
-  const pickEpisode = (num) => {
-    setEpisode(num);
-    setActive(0);
-  };
-
-  const pickSource = (index) => {
-    clearTimeout(warnTimer.current);
-    setActive(index);
-    setSlow(false);
-  };
+  const pickEpisode = (num) => setEpisode(num);
 
   const title = details?.title || "Cinema HD";
 
@@ -112,7 +88,7 @@ export default function CinemaWatch() {
           </Link>
           {details && (
             <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
-              1080p · Subtitles
+              HD when available
             </span>
           )}
         </div>
@@ -131,55 +107,11 @@ export default function CinemaWatch() {
 
         {!loading && details && (
           <>
-            <FullscreenFrame className="overflow-hidden rounded-2xl border border-white/[0.08] bg-black">
-              <div className="aspect-video w-full">
-                <iframe
-                  key={src}
-                  src={src}
-                  title={title}
-                  className="h-full w-full"
-                  allow="encrypted-media; autoplay *; fullscreen *"
-                  allowFullScreen
-                  referrerPolicy="origin"
-                  onLoad={() => {
-                    setFrameLoading(false);
-                    clearTimeout(warnTimer.current);
-                    setSlow(false);
-                  }}
-                />
-              </div>
-              {frameLoading && (
-                <div className="pointer-events-none absolute inset-0 grid place-items-center bg-black/70">
-                  <span className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-                    <Loader2 className="h-4 w-4 animate-spin" /> Starting HD stream…
-                  </span>
-                </div>
-              )}
-            </FullscreenFrame>
-
-            {slow && (
-              <div className="mt-3 space-y-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-3">
-                <p className="flex items-start gap-2 text-xs leading-relaxed text-amber-200">
-                  <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
-                  This source is slow. Switch to the next HD source — the title stays the same.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => pickSource((active + 1) % sources.length)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-900"
-                >
-                  Try {sources[(active + 1) % sources.length]?.n}
-                </button>
-              </div>
-            )}
-
-            <div className="mt-3">
-              <ServerChips sources={sources} active={active} onPick={pickSource} loading={frameLoading} />
-            </div>
+            <CinemaPlayer key={`${type}:${id}`} type={type} id={id} season={season} episode={episode} title={title} />
 
             <div className="mt-4 flex gap-4">
               {details.poster_path && (
-                <img
+                <Image
                   src={img(details.poster_path, "w185")}
                   alt={details.title}
                   className="hidden h-40 w-28 shrink-0 rounded-xl border border-white/[0.08] object-cover sm:block"
@@ -213,7 +145,6 @@ export default function CinemaWatch() {
                       onClick={() => {
                         setSeason(s.season_number);
                         setEpisode(1);
-                        setActive(0);
                       }}
                       className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors ${
                         season === s.season_number
@@ -252,8 +183,9 @@ export default function CinemaWatch() {
                 <PlayCircle className="h-3 w-3" /> How this player works
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                Vidy HD gives 1080p picture with built-in subtitles and audio tracks. If it does not start,
-                pick another source above — the movie or episode stays the same and there is no reload.
+                Vidy and the alternative providers play the selected movie or episode. Picture quality,
+                subtitles, audio tracks and availability depend on each provider. Reload a blank player,
+                select another source, or open the provider directly. Changing providers restarts playback.
               </p>
             </div>
           </>
