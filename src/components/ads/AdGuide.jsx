@@ -13,7 +13,7 @@ export default function AdGuide() {
         <li>3. Banner width and height are detected automatically. Wide banners scale proportionally on phones; native content resizes when its layout changes.</li>
         <li>4. Header ads stay at the top. Footer ads stay below the page content, above the mobile navigation clearance. Empty placements stay empty, with no ads borrowed from another slot.</li>
         <li>5. Use Preview ad to inspect your unit without adding a site counter. The provider may still count preview traffic. Network availability and approved domains also affect delivery.</li>
-        <li>6. Ad scripts run in a sandbox without access to the parent page. This site currently tracks ad visits without asking for visitor consent.</li>
+        <li>6. Adsterra banners use a slot-scoped async loader inside an isolated frame, so their content cannot move into the header. Empty frames do not count as rendered ads. This site currently tracks ad visits without asking for visitor consent.</li>
       </ol>
       <div className="mt-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3">
         <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-200">

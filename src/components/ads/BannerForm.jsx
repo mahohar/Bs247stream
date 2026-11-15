@@ -19,7 +19,7 @@ export const EMPTY_BANNER = {
   key: "",
   height: 0,
   target_url: "",
-  placement: "global_top",
+  placement: "global_bottom",
   enabled: true,
 };
 

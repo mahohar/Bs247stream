@@ -12,6 +12,7 @@ export default function useAdFrame(code) {
     setStatus("loading");
     const frame = ref.current;
     const size = declaredAdSize(code);
+    setHeight(size.height || 80);
     const measure = () => {
       if (size.width && size.height && frame?.clientWidth) {
         setHeight(Math.ceil(size.height * Math.min(1, frame.clientWidth / size.width)));
@@ -25,7 +26,7 @@ export default function useAdFrame(code) {
       const data = event.data;
       if (event.source !== frame?.contentWindow || data?.__bsAd !== true) return;
       const next = Number(data.height);
-      if (Number.isFinite(next) && next > 0 && next <= 10000) setHeight(next);
+      if (data.ready && Number.isFinite(next) && next > 0 && next <= 10000) setHeight(next);
       if (data.ready) { setStatus("ready"); clearTimeout(timeout); }
       else if (data.failed) { setStatus("error"); clearTimeout(timeout); }
     };
