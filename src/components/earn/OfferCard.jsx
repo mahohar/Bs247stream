@@ -43,10 +43,6 @@ export default function OfferCard({ offer, busy, onStart, onClaim }) {
     setBrowserOpen(true);
   };
 
-  const openTab = () => {
-    if (url) window.open(url, "_blank", "noopener,noreferrer");
-  };
-
   const claim = async () => {
     if (!attemptId || claiming) return;
     setClaiming(true);
@@ -188,7 +184,6 @@ export default function OfferCard({ offer, busy, onStart, onClaim }) {
         note={note}
         onClaim={claim}
         onClose={() => setBrowserOpen(false)}
-        onOpenTab={openTab}
       />
     </div>
   );

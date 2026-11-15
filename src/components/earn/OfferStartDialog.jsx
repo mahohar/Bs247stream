@@ -8,9 +8,9 @@ import {
 } from "@/components/ui/dialog";
 
 const STEPS = [
-  "Press the button below — the offer opens inside Bs247 with its name on top.",
-  "Stay on that page; a timer counts down in the bar below it.",
-  "If the page stays blank, tap “Open in new tab” — the same timer keeps running.",
+  "Press the button below — the offer page opens in a new tab.",
+  "Stay on that page for the timer duration shown on the offer.",
+  "Come back to the app — the timer keeps running here.",
   "When the timer finishes, tap Claim credit to collect your credit.",
 ];
 

@@ -1,13 +1,23 @@
-import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Coins, Loader2, ShieldCheck, Timer, X } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { ArrowUpRight, Coins, ExternalLink, Loader2, ShieldCheck, Timer, X } from "lucide-react";
 
-// Offer page ko app ke andar browser jaisa dikhata hai + timer.
-// Bahut se offer pages iframe block karte hain — us case me new tab fallback.
-const BLOCK_AFTER_MS = 9000;
-
+// Adsterra (aur aise sponsor) links ka page apne iframe me khul hi nahi sakta —
+// wo X-Frame-Options / CSP se framing block karte hain. Isliye offer page
+// alag tab me khulta hai (top-level navigation) aur timer + claim yahin chalta hai.
 function clock(seconds) {
   const s = Math.max(0, Math.ceil(Number(seconds) || 0));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+// Popup block / WebView me window.open kuch nahi karta — tab seedha navigate karte hain
+function openOffer(url) {
+  let win = null;
+  try {
+    win = window.open(url, "_blank", "noopener,noreferrer");
+  } catch (e) {
+    win = null;
+  }
+  if (!win) window.location.href = url;
 }
 
 export default function OfferBrowser({
@@ -21,28 +31,31 @@ export default function OfferBrowser({
   note,
   onClaim,
   onClose,
-  onOpenTab,
 }) {
-  const [loaded, setLoaded] = useState(false);
-  const [waited, setWaited] = useState(false);
-  // Timer har second re-render karta hai — isliye close handler ref me rakhte hain,
-  // warna iframe ka load state baar baar reset ho jata.
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
+  const autoOpened = useRef("");
 
   useEffect(() => {
-    if (!open) return undefined;
-    setLoaded(false);
-    setWaited(false);
-    const timer = setTimeout(() => setWaited(true), BLOCK_AFTER_MS);
+    if (!open || !url) return undefined;
     const onKey = (e) => {
       if (e.key === "Escape") closeRef.current?.();
     };
     document.addEventListener("keydown", onKey);
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+
+    // Ek baar khud kholne ki koshish — block ho jaye to neeche button hai
+    if (autoOpened.current !== url) {
+      autoOpened.current = url;
+      try {
+        window.open(url, "_blank", "noopener,noreferrer");
+      } catch (e) {
+        /* button se khul jayega */
+      }
+    }
+
     return () => {
-      clearTimeout(timer);
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = previous;
     };
@@ -51,9 +64,11 @@ export default function OfferBrowser({
   if (!open || !url) return null;
 
   const ready = secondsLeft <= 0;
-  const progress = totalSeconds > 0
-    ? Math.min(100, Math.round(((totalSeconds - secondsLeft) / totalSeconds) * 100))
-    : 100;
+  const progress =
+    totalSeconds > 0
+      ? Math.min(100, Math.round(((totalSeconds - secondsLeft) / totalSeconds) * 100))
+      : 100;
+
   let host = "Offer page";
   try {
     host = new URL(url).hostname.replace(/^www\./, "");
@@ -92,42 +107,29 @@ export default function OfferBrowser({
         </span>
       </header>
 
-      <div className="relative flex-1 overflow-hidden bg-slate-950">
-        <iframe
-          key={url}
-          src={url}
-          title={title}
-          onLoad={() => setLoaded(true)}
-          referrerPolicy="no-referrer-when-downgrade"
-          allow="clipboard-write; encrypted-media; fullscreen"
-          className="h-full w-full border-0 bg-white"
-        />
-
-        {!loaded && !waited && (
-          <div className="pointer-events-none absolute inset-0 grid place-items-center bg-background">
-            <div className="flex flex-col items-center gap-2 text-muted-foreground">
-              <Loader2 className="h-5 w-5 animate-spin text-primary" />
-              <p className="text-[11px]">Opening the offer page…</p>
-            </div>
-          </div>
-        )}
-
-        {waited && !loaded && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background px-6 text-center">
-            <p className="text-sm font-semibold">This page did not open here</p>
-            <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">
-              Some offer pages block being shown inside another site. Open it in a new tab — the same timer keeps
-              running and you can claim from here afterwards.
-            </p>
-            <button
-              type="button"
-              onClick={onOpenTab}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground"
-            >
-              <ArrowUpRight className="h-3.5 w-3.5" /> Open in new tab
-            </button>
-          </div>
-        )}
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 overflow-y-auto px-6 py-8 text-center">
+        <span className="grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-primary">
+          <ExternalLink className="h-6 w-6" />
+        </span>
+        <div className="space-y-1.5">
+          <p className="text-sm font-semibold">Offer page alag tab me khul gaya hai</p>
+          <p className="mx-auto max-w-xs text-xs leading-relaxed text-muted-foreground">
+            Sponsor page ko is app ke andar nahi dikhaya ja sakta, isliye wo naye tab me khulta hai. Wahan
+            thodi der rukiye, phir yahan aakar credit claim kijiye.
+          </p>
+        </div>
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => {
+            e.preventDefault();
+            openOffer(url);
+          }}
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground"
+        >
+          <ArrowUpRight className="h-3.5 w-3.5" /> Offer page phir se kholo
+        </a>
       </div>
 
       <footer className="border-t border-white/10 bg-card px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
@@ -142,15 +144,9 @@ export default function OfferBrowser({
           <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
             <span className="inline-flex items-center gap-1.5 text-muted-foreground">
               <Timer className="h-3 w-3" />
-              {ready ? "Visit time complete" : `${clock(secondsLeft)} left on this page`}
+              {ready ? "Visit time complete" : `${clock(secondsLeft)} left`}
             </span>
-            <button
-              type="button"
-              onClick={onOpenTab}
-              className="inline-flex items-center gap-1 font-semibold text-primary transition-opacity hover:opacity-80"
-            >
-              <ArrowUpRight className="h-3 w-3" /> Open in new tab
-            </button>
+            <span className="text-muted-foreground/70">Timer app me chal raha hai</span>
           </div>
 
           {note && (
@@ -165,11 +161,7 @@ export default function OfferBrowser({
             disabled={!ready || busy}
             className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
           >
-            {busy ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Coins className="h-4 w-4" />
-            )}
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Coins className="h-4 w-4" />}
             {ready ? `Claim ${credits} credit` : `Wait ${clock(secondsLeft)} to claim`}
           </button>
 
