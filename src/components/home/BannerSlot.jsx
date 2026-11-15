@@ -4,7 +4,7 @@ import AdCode from "@/components/ads/AdCode";
 import { trackClick, trackImpression } from "@/lib/adTrack";
 
 // Ek ad slot — Adsterra script/code, image banner, ya khaali (kuch nahi)
-export default function BannerSlot({ banner, label = "Advertisement", className = "" }) {
+export default function BannerSlot({ banner, className = "" }) {
   const frame = "relative block w-full min-w-0 overflow-hidden rounded-xl border border-border bg-card/50";
   const bannerId = banner?.id;
 
@@ -18,8 +18,7 @@ export default function BannerSlot({ banner, label = "Advertisement", className 
     if (!banner.code) return null;
     return (
       <div className={`${frame} ${className}`}>
-        <p className="px-2 py-1.5 text-[9px] uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
-        <div className="w-full min-w-0 px-1 pb-1">
+        <div className="w-full min-w-0 px-1 pb-1 pt-1">
           <AdCode key={banner.id} code={banner.code} onReady={reportReady} />
         </div>
       </div>
@@ -38,9 +37,6 @@ export default function BannerSlot({ banner, label = "Advertisement", className 
         onLoad={reportReady}
         decoding="async"
       />
-      <span className="absolute left-2 top-1.5 rounded bg-black/50 px-1.5 py-0.5 text-[9px] uppercase tracking-[0.18em] text-white/60">
-        {label}
-      </span>
     </>
   );
 
