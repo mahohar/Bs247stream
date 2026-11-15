@@ -46,11 +46,11 @@
     },
     "visible_seconds": {
       "type": "integer",
-      "title": "User ko dikhne wala timer (seconds)"
+      "title": "Visible Timer for Users (seconds)"
     },
     "background_seconds": {
       "type": "integer",
-      "title": "Background verify timer (seconds)"
+      "title": "Background Verify Timer (seconds)"
     },
     "unlock_enabled": {
       "type": "boolean",

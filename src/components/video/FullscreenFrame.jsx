@@ -23,13 +23,19 @@ export default function FullscreenFrame({ children, className = "", controlsClas
       ref={ref}
       className={
         theater
-          ? "video-fs fixed inset-0 z-[95] flex flex-col items-center justify-center overflow-auto bg-black"
+          ? "video-fs fixed inset-0 z-[200] flex flex-col items-center justify-center overflow-hidden bg-black"
           : `video-fs relative ${className}`
       }
     >
       <div className={theater ? "w-full" : "contents"}>{children}</div>
 
-      <div className={`absolute z-20 flex gap-1.5 ${controlsClassName}`}>
+      {theater && (
+        <p className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-[10px] font-semibold text-white/70 backdrop-blur">
+          Theater mode · press Esc to exit
+        </p>
+      )}
+
+      <div className={`absolute z-20 flex gap-1.5 ${theater ? "right-3 top-3" : controlsClassName}`}>
         <button
           type="button"
           onClick={toggleTheater}

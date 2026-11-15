@@ -115,6 +115,25 @@ export const LEGACY_SERVERS = [
   { n: "SilverWave", tag: "HD", ads: 4,
     m: "https://embed.smashystream.com/playere.php?tmdb={ID}",
     tv: "https://embed.smashystream.com/playere.php?tmdb={ID}&s={S}&e={E}" },
+  // Extra fallbacks — purane/region-locked providers fail hone par ye chalte hain
+  { n: "VidSrcTo", tag: "Alt", ads: 4,
+    m: "https://vidsrc.to/embed/movie/{ID}",
+    tv: "https://vidsrc.to/embed/tv/{ID}/{S}/{E}" },
+  { n: "VidSrcIn", tag: "Alt", ads: 4,
+    m: "https://vidsrc.in/embed/movie/{ID}",
+    tv: "https://vidsrc.in/embed/tv/{ID}/{S}/{E}" },
+  { n: "VidSrcMe", tag: "Alt", ads: 4,
+    m: "https://vidsrc.me/embed/movie?tmdb={ID}",
+    tv: "https://vidsrc.me/embed/tv?tmdb={ID}&season={S}&episode={E}" },
+  { n: "MultiEmbed", tag: "Alt", ads: 4,
+    m: "https://multiembed.mov/?video_id={ID}&tmdb=1",
+    tv: "https://multiembed.mov/?video_id={ID}&tmdb=1&s={S}&e={E}" },
+  { n: "MoviesAPI", tag: "HD", ads: 4,
+    m: "https://moviesapi.club/movie/{ID}",
+    tv: "https://moviesapi.club/tv/{ID}-{S}-{E}" },
+  { n: "RiveStream", tag: "Fast", ads: 3,
+    m: "https://rivestream.org/embed?type=movie&id={ID}",
+    tv: "https://rivestream.org/embed?type=tv&id={ID}&season={S}&episode={E}" },
 ].sort(byAds);
 
 // StreamEx servers pehle, phir purane

@@ -37,7 +37,7 @@ export default function ReadinessCard() {
         <div>
           <h2 className="font-heading text-sm font-semibold tracking-tight">Deployment readiness</h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            Missing cheezein Vercel → Settings → Environment Variables mein add karo.
+            Add anything missing in Vercel → Settings → Environment Variables.
           </p>
         </div>
         <button

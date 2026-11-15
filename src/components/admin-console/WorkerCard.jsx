@@ -49,7 +49,7 @@ export default function WorkerCard() {
     <section className="neon-panel p-5">
       <h2 className="font-heading text-sm font-semibold tracking-tight">Worker (credit-free)</h2>
       <p className="mt-1 text-xs text-muted-foreground">
-        Forwarding aur auto-delete Vercel par chalte hain, Base44 credits nahi lagte.
+        Forwarding and auto-delete run on Vercel and use no Base44 credits.
       </p>
 
       {error && <p className="mt-3 text-xs text-destructive">{error}</p>}

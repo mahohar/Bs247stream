@@ -49,8 +49,8 @@ export default function AdminSetup() {
           <AlertTriangle className="h-6 w-6 text-primary" />
           <h1 className="mt-3 font-heading text-lg font-semibold">Backend not reachable</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Ye page sirf Vercel deployment par kaam karta hai. Pehle Vercel par env variables add karke deploy karo,
-            phir isi site se <b>/setup</b> kholo.
+            This page only works on the Vercel deployment. Add the environment variables on Vercel and deploy
+            first, then open <b>/setup</b> from this site.
           </p>
         </div>
       ) : state.locked ? (
@@ -58,8 +58,8 @@ export default function AdminSetup() {
           <Lock className="h-6 w-6 text-primary" />
           <h1 className="mt-3 font-heading text-lg font-semibold">Setup is locked</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Is deployment ka admin pehle hi ban chuka hai. Naya admin banane ka rasta band hai — sirf wahi admin
-            sign in kar sakta hai.
+            This deployment already has an admin. Creating another admin is disabled — only that admin can
+            sign in.
           </p>
           <Link
             to="/admin-console"
@@ -75,7 +75,7 @@ export default function AdminSetup() {
           </div>
           <h1 className="mt-4 font-heading text-xl font-semibold tracking-tight">Create the admin account</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Ye ek hi baar hota hai. Save karte hi setup lock ho jayega — koi doosra admin nahi ban sakega.
+            This can be done only once. Setup locks as soon as you save, so no second admin can be created.
           </p>
 
           <div className="mt-6 space-y-3">

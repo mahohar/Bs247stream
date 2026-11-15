@@ -30,7 +30,7 @@
     },
     "download_url": {
       "type": "string",
-      "title": "Download Link (unlocked ke baad hi khulta hai)"
+      "title": "Download Link (opens only after unlock)"
     },
     "direct_play": {
       "type": "boolean",

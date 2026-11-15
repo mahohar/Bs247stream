@@ -41,8 +41,8 @@ export default function AdminConsole() {
           <AlertTriangle className="h-6 w-6 text-primary" />
           <h1 className="mt-3 font-heading text-lg font-semibold">Backend not reachable</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Ye console Vercel deployment par chalta hai. Env variables add karke deploy karo, phir{" "}
-            <Link to="/setup" className="font-semibold text-primary hover:underline">/setup</Link> se admin banao.
+            This console runs on the Vercel deployment. Add the environment variables and deploy, then create
+            the admin from <Link to="/setup" className="font-semibold text-primary hover:underline">/setup</Link>.
           </p>
         </div>
       ) : !state.authed ? (
@@ -79,7 +79,7 @@ export default function AdminConsole() {
           <WorkerCard />
 
           <p className="pb-2 text-center text-[11px] text-muted-foreground">
-            Setup locked hai — is deployment par sirf ek admin ban sakta hai.
+            Setup is locked — this deployment allows only one admin.
           </p>
         </div>
       )}

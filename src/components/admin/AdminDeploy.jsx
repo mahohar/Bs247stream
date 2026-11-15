@@ -212,8 +212,8 @@ export default function AdminDeploy() {
             </button>
           </div>
           <p className="text-[11px] text-slate-600 mt-1">
-            Normal deploy ke liye zaruri nahi — app apne database par chalti hai. Sirf aapke reference ke
-            liye, admin-only.
+            Not required for a normal deploy — the app runs on its own database. Shown for your reference only,
+            admin-only.
           </p>
         </div>
 

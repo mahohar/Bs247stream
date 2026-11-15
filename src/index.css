@@ -578,6 +578,14 @@
 }
 
 @layer utilities {
+  /* Theater mode me site chrome chhup jata hai — sirf video rehti hai */
+  body.theater-open header,
+  body.theater-open nav,
+  body.theater-open .page-back,
+  body.theater-open footer {
+    display: none !important;
+  }
+
   /* Fullscreen video shell — player pura screen bhare, phone rotate par bhi fit rahe */
   .video-fs:fullscreen,
   .video-fs:-webkit-full-screen {

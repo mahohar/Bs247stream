@@ -207,14 +207,14 @@
       "items": {
         "type": "string"
       },
-      "title": "Forward Cursor IDs (same timestamp ke processed records)"
+      "title": "Forward Cursor IDs (records with the same timestamp)"
     },
     "forward_dead_chats": {
       "type": "array",
       "items": {
         "type": "string"
       },
-      "title": "Unreachable Source Chats (forwarding me skip)"
+      "title": "Unreachable Source Chats (skipped by forwarding)"
     },
     "forward_chat_errors": {
       "type": "array",
