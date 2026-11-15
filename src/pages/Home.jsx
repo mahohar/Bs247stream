@@ -4,6 +4,7 @@ import { MousePointerClick, Lock, ArrowRight, Timer, ShieldCheck, Film, FolderOp
 import { base44 } from "@/api/base44Client";
 import ShortenBar from "@/components/home/ShortenBar";
 import BannerSlot from "@/components/home/BannerSlot";
+import useBannerSlots from "@/components/ads/useBannerSlots";
 import PostCard from "@/components/home/PostCard";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
@@ -32,22 +33,20 @@ const STAGES = [
 
 export default function Home() {
   const [posts, setPosts] = useState([]);
-  const [banners, setBanners] = useState({});
+  const banners = useBannerSlots(["home_top", "home_inline"]);
   const [botUsername, setBotUsername] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     (async () => {
       try {
-        const [postPage, bannerPage, info] = await Promise.all([
+        const [postPage, info] = await Promise.all([
           base44.entities.BlogPost.filter({ published: true }, { sort: "-created_date", limit: 6 }),
-          base44.entities.AdBanner.filter({ enabled: true, placement: { $in: ["home_top", "home_inline"] } }, { limit: 10 }),
+
           base44.functions.invoke("siteInfo", {}).catch(() => null),
         ]);
         setPosts(postPage.items || []);
-        const map = {};
-        (bannerPage.items || []).forEach((b) => { if (!map[b.placement]) map[b.placement] = b; });
-        setBanners(map);
+
         if (info?.data?.bot_username) setBotUsername(info.data.bot_username);
       } catch (e) {}
       setLoading(false);

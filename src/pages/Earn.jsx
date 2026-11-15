@@ -4,6 +4,7 @@ import { Coins, Loader2, ShieldCheck, Ticket, ArrowRight } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { ensureIdentity, setCachedCredits } from "@/lib/deviceIdentity";
 import OfferCard from "@/components/earn/OfferCard";
+import { warmAdConnections } from "@/components/ads/adConnections";
 import EarnHistory from "@/components/earn/EarnHistory";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
@@ -23,6 +24,7 @@ export default function Earn() {
       });
       const data = res.data || {};
       setCachedCredits(data.balance);
+      warmAdConnections((data.offers || []).map((offer) => offer.connection_origin));
       setState(data);
     } catch (e) {
       setError("Could not load the offers. Please refresh the page.");
@@ -81,13 +83,14 @@ export default function Earn() {
   const confirmClick = async (offer, attemptId) => {
     try {
       const identity = await ensureIdentity();
-      await base44.functions.invoke("earn", {
+      const res = await base44.functions.invoke("earn", {
         action: "click",
         attempt_id: attemptId,
         device_id: identity.device_id,
       });
+      return res.data?.ok === true;
     } catch (e) {
-      // click record fail ho to claim par dobara batayenge
+      return false;
     }
   };
 

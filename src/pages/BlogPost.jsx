@@ -4,6 +4,7 @@ import { ArrowLeft, Loader2, Clock, Calendar, XCircle } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { base44 } from "@/api/base44Client";
 import BannerSlot from "@/components/home/BannerSlot";
+import useBannerSlots from "@/components/ads/useBannerSlots";
 import { Image } from "@/components/ui/image";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
@@ -11,7 +12,7 @@ import Seo from "@/components/Seo";
 export default function BlogPost() {
   const { slug } = useParams();
   const [post, setPost] = useState(null);
-  const [banners, setBanners] = useState([]);
+  const banners = useBannerSlots(["post_top", "post_bottom"]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -19,18 +20,14 @@ export default function BlogPost() {
       try {
         const page = await base44.entities.BlogPost.filter({ slug }, { limit: 1 });
         setPost((page.items || [])[0] || null);
-        const b = await base44.entities.AdBanner.filter(
-          { enabled: true, placement: { $in: ["post_top", "post_bottom"] } },
-          { limit: 10 }
-        );
-        setBanners(b.items || []);
+
       } catch (e) {}
       setLoading(false);
     })();
   }, [slug]);
 
-  const top = banners.find((b) => b.placement === "post_top");
-  const bottom = banners.find((b) => b.placement === "post_bottom");
+  const top = banners.post_top;
+  const bottom = banners.post_bottom;
 
   if (loading) {
     return (

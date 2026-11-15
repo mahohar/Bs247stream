@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { waitUntil } from 'base44:runtime';
 import { cleanDeviceId, ensureDevice, addCredits } from '../../shared/identity.ts';
 
 // Earn page: offers list, offer start (pending click attempt), claim (server side visit check).
@@ -26,6 +27,13 @@ function earnedAt(conv: any) {
   return Number.isFinite(at) ? at : 0;
 }
 
+function offerOrigin(offer: any) {
+  try {
+    const url = new URL(offer.url);
+    return url.protocol === 'https:' ? url.origin : '';
+  } catch { return ''; }
+}
+
 export default async function (req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
@@ -33,13 +41,12 @@ export default async function (req: Request): Promise<Response> {
     const action = String(body.action || 'list');
 
     if (action === 'list') {
-      const page = await base44.asServiceRole.entities.EarnOffer.filter(
-        { enabled: true },
-        { sort: 'order', limit: 40 }
-      );
-      const rawOffers = page.items || [];
       const asked = cleanDeviceId(body.device_id);
-      const device = asked ? await ensureDevice(base44, asked) : null;
+      const [page, device] = await Promise.all([
+        base44.asServiceRole.entities.EarnOffer.filter({ enabled: true }, { sort: 'order', limit: 40 }),
+        asked ? ensureDevice(base44, asked) : Promise.resolve(null),
+      ]);
+      const rawOffers = page.items || [];
 
       if (!device) {
         return Response.json({
@@ -53,15 +60,20 @@ export default async function (req: Request): Promise<Response> {
             credits: Math.max(1, Number(o.credits) || 1),
             seconds: dwellSeconds(o),
             cooldown_left: 0,
+            connection_origin: offerOrigin(o),
           })),
           history: [],
         });
       }
 
-      const earnedPage = await base44.asServiceRole.entities.EarnConversion.filter(
-        { device_id: device.device_id, status: 'earned' },
-        { sort: '-earned_at', limit: 100 }
-      );
+      const [earnedPage, conv] = await Promise.all([
+        base44.asServiceRole.entities.EarnConversion.filter(
+          { device_id: device.device_id, status: 'earned' }, { sort: '-earned_at', limit: 100 }
+        ),
+        base44.asServiceRole.entities.EarnConversion.filter(
+          { device_id: device.device_id }, { sort: '-created_date', limit: 25 }
+        ),
+      ]);
       const lastEarned = new Map<string, number>();
       for (const conv of earnedPage.items || []) {
         const at = earnedAt(conv);
@@ -77,12 +89,9 @@ export default async function (req: Request): Promise<Response> {
         credits: Math.max(1, Number(o.credits) || 1),
         seconds: dwellSeconds(o),
         cooldown_left: Math.max(0, Math.ceil(((lastEarned.get(o.id) || 0) + cooldownMs(o) - now) / 1000)),
+        connection_origin: offerOrigin(o),
       }));
 
-      const conv = await base44.asServiceRole.entities.EarnConversion.filter(
-        { device_id: device.device_id },
-        { sort: '-created_date', limit: 25 }
-      );
       const history = (conv.items || []).map((c: any) => ({
         id: c.id,
         title: c.offer_title || 'Offer',
@@ -100,15 +109,26 @@ export default async function (req: Request): Promise<Response> {
       });
     }
 
-    const device = await ensureDevice(base44, body.device_id);
+    const deviceId = cleanDeviceId(body.device_id);
+    if (!deviceId) return Response.json({ error: 'missing_device' }, { status: 400 });
 
     if (action === 'start') {
       const offerId = String(body.offer_id || '').trim();
       if (!offerId) return Response.json({ error: 'missing_offer' }, { status: 400 });
 
-      const offer = await base44.asServiceRole.entities.EarnOffer
-        .get(offerId)
-        .catch((e: any) => (e.status === 404 ? null : Promise.reject(e)));
+      const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      const [device, offer, earnedPage, pendingPage, starts] = await Promise.all([
+        ensureDevice(base44, deviceId),
+        base44.asServiceRole.entities.EarnOffer.get(offerId)
+          .catch((e: any) => (e.status === 404 ? null : Promise.reject(e))),
+        base44.asServiceRole.entities.EarnConversion.filter(
+          { device_id: deviceId, offer_id: offerId, status: 'earned' }, { sort: '-earned_at', limit: 1 }
+        ),
+        base44.asServiceRole.entities.EarnConversion.filter(
+          { device_id: deviceId, offer_id: offerId, status: 'pending' }, { sort: '-created_date', limit: 1 }
+        ),
+        base44.asServiceRole.entities.EarnConversion.count({ device_id: deviceId, created_date: { $gte: since } }),
+      ]);
       if (!offer || offer.enabled === false) return Response.json({ error: 'offer_unavailable' }, { status: 404 });
 
       const url = String(offer.url || '');
@@ -122,23 +142,17 @@ export default async function (req: Request): Promise<Response> {
         }
       };
 
-      const earnedPage = await base44.asServiceRole.entities.EarnConversion.filter(
-        { device_id: device.device_id, offer_id: offerId, status: 'earned' },
-        { sort: '-earned_at', limit: 1 }
-      );
+
       const last = (earnedPage.items || [])[0];
       const waitMs = (last ? earnedAt(last) : 0) + cooldownMs(offer) - Date.now();
       if (last && waitMs > 0) {
         return Response.json({ error: 'cooldown', wait: Math.ceil(waitMs / 1000) }, { status: 429 });
       }
 
-      const pendingPage = await base44.asServiceRole.entities.EarnConversion.filter(
-        { device_id: device.device_id, offer_id: offerId, status: 'pending' },
-        { sort: '-created_date', limit: 1 }
-      );
+
       const pending = (pendingPage.items || [])[0];
       if (pending && Date.now() - new Date(pending.created_date).getTime() < ATTEMPT_TTL_MS) {
-        await bump({ opens: (Number(offer.opens) || 0) + 1 });
+        waitUntil(bump({ opens: (Number(offer.opens) || 0) + 1 }));
         return Response.json({
           ok: true,
           url,
@@ -148,11 +162,7 @@ export default async function (req: Request): Promise<Response> {
         });
       }
 
-      const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-      const starts = await base44.asServiceRole.entities.EarnConversion.count({
-        device_id: device.device_id,
-        created_date: { $gte: since },
-      });
+
       if (starts >= MAX_STARTS_PER_DAY) return Response.json({ error: 'rate_limited' }, { status: 429 });
 
       const credits = Math.max(1, Number(offer.credits) || 1);
@@ -165,7 +175,7 @@ export default async function (req: Request): Promise<Response> {
         source: 'click_claim',
       });
 
-      await bump({ opens: (Number(offer.opens) || 0) + 1 });
+      waitUntil(bump({ opens: (Number(offer.opens) || 0) + 1 }));
 
       return Response.json({
         ok: true,
@@ -175,6 +185,8 @@ export default async function (req: Request): Promise<Response> {
         seconds: dwellSeconds(offer),
       });
     }
+
+    const device = await ensureDevice(base44, deviceId);
 
     if (action === 'click') {
       const attemptId = String(body.attempt_id || '').trim();

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useCallback } from "react";
 import { Image } from "@/components/ui/image";
 import AdCode from "@/components/ads/AdCode";
 import { trackClick, trackImpression } from "@/lib/adTrack";
@@ -8,8 +8,7 @@ export default function BannerSlot({ banner, label = "Advertisement", className 
   const frame = "relative block w-full min-w-0 overflow-hidden rounded-xl border border-border bg-card/50";
   const bannerId = banner?.id;
 
-  // Stats ke liye one impression per session
-  useEffect(() => {
+  const reportReady = useCallback(() => {
     if (bannerId) trackImpression(bannerId);
   }, [bannerId]);
 
@@ -21,7 +20,7 @@ export default function BannerSlot({ banner, label = "Advertisement", className 
       <div className={`${frame} ${className}`}>
         <p className="px-2 py-1.5 text-[9px] uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
         <div className="w-full min-w-0 px-1 pb-1">
-          <AdCode key={banner.id} code={banner.code} />
+          <AdCode key={banner.id} code={banner.code} onReady={reportReady} />
         </div>
       </div>
     );
@@ -36,6 +35,8 @@ export default function BannerSlot({ banner, label = "Advertisement", className 
         alt={banner.name || "Sponsor"}
         className="block h-auto w-full max-w-full"
         fittingType="fit"
+        onLoad={reportReady}
+        decoding="async"
       />
       <span className="absolute left-2 top-1.5 rounded bg-black/50 px-1.5 py-0.5 text-[9px] uppercase tracking-[0.18em] text-white/60">
         {label}

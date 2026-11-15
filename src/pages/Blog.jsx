@@ -4,23 +4,20 @@ import { Loader2, ArrowLeft } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import PostCard from "@/components/home/PostCard";
 import BannerSlot from "@/components/home/BannerSlot";
+import useBannerSlots from "@/components/ads/useBannerSlots";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
 
 export default function Blog() {
   const [posts, setPosts] = useState([]);
-  const [banner, setBanner] = useState(null);
+  const banner = useBannerSlots(["home_top"]).home_top;
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     (async () => {
       try {
-        const [postPage, bannerPage] = await Promise.all([
-          base44.entities.BlogPost.filter({ published: true }, { sort: "-created_date", limit: 30 }),
-          base44.entities.AdBanner.filter({ enabled: true, placement: "home_top" }, { limit: 5 }),
-        ]);
+        const postPage = await base44.entities.BlogPost.filter({ published: true }, { sort: "-created_date", limit: 30 });
         setPosts(postPage.items || []);
-        setBanner((bannerPage.items || [])[0] || null);
       } catch (e) {}
       setLoading(false);
     })();

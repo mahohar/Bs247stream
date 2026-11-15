@@ -3,6 +3,7 @@ import { Coins, ArrowUpRight, Loader2, ShieldCheck, Check, Lock, RotateCw } from
 import OfferStartDialog from "@/components/earn/OfferStartDialog";
 import OfferTimeWarning from "@/components/earn/OfferTimeWarning";
 import OfferViewer from "@/components/earn/OfferViewer";
+import useOfferCountdown from "@/components/earn/useOfferCountdown";
 
 const minutesLeft = (seconds) => Math.max(1, Math.ceil(seconds / 60));
 
@@ -11,8 +12,8 @@ export default function OfferCard({ offer, busy, onStart, onClaim, onConfirmClic
   const [clicks, setClicks] = useState(0);
   const [claiming, setClaiming] = useState(false);
   const [done, setDone] = useState(false);
-  const [locked, setLocked] = useState(Math.max(0, offer.cooldown_left || 0));
-  const [verifyLeft, setVerifyLeft] = useState(0);
+  const [locked, setLocked] = useOfferCountdown(offer.cooldown_left);
+  const [verifyLeft, setVerifyLeft] = useOfferCountdown();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [viewerUrl, setViewerUrl] = useState("");
   // Attempt ka link yaad rakhte hain — beech me band ho jaye to usi process par wapas ja sakte hain
@@ -22,24 +23,14 @@ export default function OfferCard({ offer, busy, onStart, onClaim, onConfirmClic
     setLocked(Math.max(0, offer.cooldown_left || 0));
   }, [offer.cooldown_left]);
 
-  useEffect(() => {
-    if (locked <= 0) return;
-    const t = setTimeout(() => setLocked((v) => Math.max(0, v - 1)), 1000);
-    return () => clearTimeout(t);
-  }, [locked]);
 
-  // Background verify: admin ke set kiye seconds pure hone tak claim nahi khulta,
-  // aur user ko bacha hua time dikhaya bhi nahi jata.
-  useEffect(() => {
-    if (verifyLeft <= 0) return;
-    const t = setTimeout(() => setVerifyLeft((v) => Math.max(0, v - 1)), 1000);
-    return () => clearTimeout(t);
-  }, [verifyLeft]);
 
   // Har click server par record hota hai — bina click claim nahi hota.
   const confirmClick = async () => {
-    setClicks((c) => c + 1);
-    if (attemptId) await onConfirmClick?.(offer, attemptId);
+    if (!attemptId) return false;
+    const ok = await onConfirmClick?.(offer, attemptId);
+    if (ok) setClicks((c) => c + 1);
+    return ok;
   };
 
   const open = async () => {
@@ -103,7 +94,7 @@ export default function OfferCard({ offer, busy, onStart, onClaim, onConfirmClic
       )}
 
       {attemptId && !isLocked && verifyLeft > 0 && verifyLeft <= 30 && (
-        <OfferTimeWarning url={offer.url} secondsLeft={verifyLeft} />
+        <OfferTimeWarning url={attemptUrl} secondsLeft={verifyLeft} onOpen={() => setViewerUrl(attemptUrl)} />
       )}
 
       {isLocked ? (

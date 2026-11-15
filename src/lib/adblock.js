@@ -101,7 +101,8 @@ export function detectAdBlock() {
 // Blocked tab hi jab ads script reachable na ho AUR ad-like elements hide ho rahe hain.
 // Do baar measure, taaki ek transient glitch popup na khol de.
 export async function confirmAdBlock() {
-  if (await adsScriptReachable()) return false;
+  // Normal visits do not download an unrelated ad SDK alongside live banners.
   if (!(await cssBaitBlocked())) return false;
-  return await cssBaitBlocked();
+  if (!(await cssBaitBlocked())) return false;
+  return !(await adsScriptReachable());
 }

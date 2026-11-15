@@ -1,4 +1,6 @@
 import { base44 } from "@/api/base44Client";
+import { adCodeDetails } from "@/lib/adPresets";
+import { warmAdConnections } from "@/components/ads/adConnections";
 
 const CACHE_MS = 60000;
 let cache = null;
@@ -13,14 +15,19 @@ export function invalidateBanners() {
   window.dispatchEvent(new Event("bs247:banners-changed"));
 }
 
+export function peekEnabledBanners() {
+  return cache && Date.now() - cachedAt < CACHE_MS ? cache : null;
+}
+
 export function loadEnabledBanners() {
-  if (cache && Date.now() - cachedAt < CACHE_MS) return Promise.resolve(cache);
+  if (peekEnabledBanners()) return Promise.resolve(cache);
   if (!inflight) {
     const version = generation;
     const request = base44.entities.AdBanner.filter({ enabled: true }, { sort: "-created_date", limit: 100 })
       .then((page) => {
         const list = Array.isArray(page) ? page : page.items || [];
         const usable = list.filter((b) => b.mode === "code" ? !!b.code : !!b.image_url);
+        warmAdConnections(usable.map((b) => b.mode === "code" ? adCodeDetails(b.code).scriptUrl : b.image_url));
         if (version === generation) { cache = usable; cachedAt = Date.now(); }
         return usable;
       });

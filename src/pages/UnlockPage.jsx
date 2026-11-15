@@ -7,6 +7,8 @@ import UnlockStepper from "@/components/unlock/UnlockStepper";
 import UnlockResult from "@/components/unlock/UnlockResult";
 import CreditUnlock from "@/components/unlock/CreditUnlock";
 import BannerSlot from "@/components/home/BannerSlot";
+import useBannerSlots from "@/components/ads/useBannerSlots";
+import { warmAdConnections } from "@/components/ads/adConnections";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
@@ -36,7 +38,7 @@ export default function UnlockPage() {
   const [phase, setPhase] = useState({ 1: "idle", 2: "idle" });
   const [noteOpen, setNoteOpen] = useState(false);
 
-  const [banners, setBanners] = useState({});
+  const banners = useBannerSlots(["unlock_stage1", "unlock_stage2"]);
 
   useEffect(() => {
     if (!token) { setError("The unlock link is missing."); setLoading(false); return; }
@@ -82,15 +84,8 @@ export default function UnlockPage() {
   }, [data, started1, started2, remaining1 > 0, remaining2 > 0]);
 
   useEffect(() => {
-    base44.entities.AdBanner
-      .filter({ enabled: true, placement: { $in: ["unlock_stage1", "unlock_stage2"] } }, { limit: 20 })
-      .then((page) => {
-        const map = {};
-        (page.items || []).forEach((b) => { if (!map[b.placement]) map[b.placement] = b; });
-        setBanners(map);
-      })
-      .catch(() => {});
-  }, []);
+    warmAdConnections([...(data?.stage1_links || []), ...(data?.stage2_links || [])].map((link) => link.url));
+  }, [data?.stage1_links, data?.stage2_links]);
 
   // Unlock ke baad link wala data dobara load karo — download URL pehle response me khaali hota hai
   const refreshLink = async () => {
