@@ -28,8 +28,8 @@ export default function BannerList({ banners, onToggle, onEdit, onDelete, loadin
       {banners.map((b) => {
         const isCode = b.mode === "code";
         return (
-          <div key={b.id} className="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/70 p-2.5">
-            <div className="grid h-14 w-24 shrink-0 place-items-center overflow-hidden rounded-lg border border-slate-800 bg-slate-950">
+          <div key={b.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-2.5 sm:gap-3">
+            <div className="grid h-12 w-14 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-background sm:h-14 sm:w-24">
               {isCode ? (
                 <Code2 className="h-4 w-4 text-sky-400" />
               ) : b.image_url ? (
@@ -54,6 +54,7 @@ export default function BannerList({ banners, onToggle, onEdit, onDelete, loadin
                 <span className="text-slate-400">{ctrOf(b.impressions, b.clicks)}% CTR</span>
               </p>
             </div>
+            <div className="flex w-full shrink-0 items-center justify-end gap-2 sm:w-auto">
             <button
               onClick={() => onToggle(b)}
               className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
@@ -69,10 +70,12 @@ export default function BannerList({ banners, onToggle, onEdit, onDelete, loadin
             </button>
             <button
               onClick={() => onDelete(b.id)}
-              className="shrink-0 p-2 text-slate-500 transition-colors hover:text-rose-400"
+              className="shrink-0 p-2 text-muted-foreground transition-colors hover:text-destructive"
+              aria-label={`Delete ${b.name}`}
             >
               <Trash2 className="h-4 w-4" />
             </button>
+            </div>
           </div>
         );
       })}

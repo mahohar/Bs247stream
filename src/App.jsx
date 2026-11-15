@@ -154,8 +154,8 @@ function App() {
           <div className="pb-[76px] pt-[var(--safe-top)] sm:pb-0 sm:pt-[calc(4rem+env(safe-area-inset-top))]">
             <GlobalAds placement="global_top" />
             <AuthenticatedApp />
+            <GlobalAds placement="global_bottom" />
           </div>
-          <GlobalAds placement="global_bottom" />
         </Router>
         <Toaster />
       </QueryClientProvider>

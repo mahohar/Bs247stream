@@ -9,10 +9,11 @@ export default function AdGuide() {
       </h2>
       <ol className="mt-3 space-y-1.5 text-[11px] leading-relaxed text-slate-400">
         <li>1. Adsterra dashboard → Websites → create a Banner / Native Banner ad unit.</li>
-        <li>2. Below, set the ad type to "Ad code" and pick a format — the size and the full code are filled in automatically, just paste your Adsterra key.</li>
-        <li>3. Frame height is automatic and responsive: the ad shrinks to fit phones and no px value is needed.</li>
-        <li>4. Placement "All pages" shows it everywhere; any other placement shows it on that spot. If a spot has no ad, an enabled ad is picked automatically, so no slot stays empty.</li>
-        <li>5. The code renders inside an isolated frame, so a bad ad can never break the page.</li>
+        <li>2. Paste the complete original ad code. For a format preset, use both the unit key and the exact provider script URL; native units cannot be generated from a key alone.</li>
+        <li>3. Banner width and height are detected automatically. Wide banners scale proportionally on phones; native content resizes when its layout changes.</li>
+        <li>4. Header ads stay at the top. Footer ads stay below the page content, above the mobile navigation clearance. Empty placements stay empty, with no ads borrowed from another slot.</li>
+        <li>5. Use Preview ad to inspect your unit without adding a site counter. The provider may still count preview traffic. Network availability and approved domains also affect delivery.</li>
+        <li>6. Ad scripts run in a sandbox without access to the parent page. This site currently tracks ad visits without asking for visitor consent.</li>
       </ol>
       <div className="mt-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3">
         <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-200">

@@ -1,44 +1,39 @@
 import { base44 } from "@/api/base44Client";
 
-// Enabled ads ek hi baar load hote hain, phir sabhi slots share karte hain
+const CACHE_MS = 60000;
 let cache = null;
+let cachedAt = 0;
 let inflight = null;
+let generation = 0;
+
+export function invalidateBanners() {
+  generation += 1;
+  cache = null;
+  inflight = null;
+  window.dispatchEvent(new Event("bs247:banners-changed"));
+}
 
 export function loadEnabledBanners() {
-  if (cache) return Promise.resolve(cache);
+  if (cache && Date.now() - cachedAt < CACHE_MS) return Promise.resolve(cache);
   if (!inflight) {
-    inflight = base44.entities.AdBanner.filter({ enabled: true }, { sort: "-created_date", limit: 50 })
+    const version = generation;
+    const request = base44.entities.AdBanner.filter({ enabled: true }, { sort: "-created_date", limit: 100 })
       .then((page) => {
         const list = Array.isArray(page) ? page : page.items || [];
-        cache = list.filter((b) => (b.mode === "code" ? !!b.code : !!b.image_url));
-        return cache;
-      })
-      .catch(() => {
-        inflight = null;
-        return [];
+        const usable = list.filter((b) => b.mode === "code" ? !!b.code : !!b.image_url);
+        if (version === generation) { cache = usable; cachedAt = Date.now(); }
+        return usable;
       });
+    inflight = request;
+    request.finally(() => { if (inflight === request) inflight = null; }).catch(() => {});
   }
   return inflight;
 }
 
-// Ek page par same ad do baar na aaye
-const shown = new Set();
-
-// Auto-select: us placement ka ad, warna koi bhi enabled ad — slot khaali nahi rehta
-export function pickBanner(list, placement) {
-  const usable = list && list.length ? list : [];
-  if (!usable.length) return null;
-
-  const fresh = usable.filter((b) => !shown.has(b.id));
-  const pool = fresh.length ? fresh : usable;
-
-  // Pehle isi placement ka ad, phir "all pages" wale ads, phir koi bhi enabled ad
-  const exact = pool.filter((b) => b.placement === placement);
-  const globalAds = pool.filter((b) => String(b.placement || "").startsWith("global_"));
-  const candidates = exact.length ? exact : globalAds.length ? globalAds : pool;
-
-  const idx = Math.floor(Date.now() / 60000) % candidates.length;
-  const chosen = candidates[idx];
-  shown.add(chosen.id);
-  return chosen;
+// Rotation never borrows an ad from another placement.
+export function pickBanner(list, placement, route = "") {
+  const candidates = (list || []).filter((b) => b.enabled !== false && b.placement === placement);
+  if (!candidates.length) return null;
+  const offset = Array.from(route).reduce((sum, char) => sum + char.charCodeAt(0), 0);
+  return candidates[(Math.floor(Date.now() / 60000) + offset) % candidates.length];
 }

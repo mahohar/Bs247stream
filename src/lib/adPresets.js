@@ -20,52 +20,55 @@ export function presetById(id) {
 }
 
 // Format + Adsterra key se poora ad code ban jaata hai (size sahi lagti hai)
-export function presetCode(presetId, key = "") {
+export function presetCode(presetId, key = "", scriptUrl = "") {
   const preset = presetById(presetId);
   if (!preset) return "";
-  const k = String(key || "").trim() || KEY_PLACEHOLDER;
+  const k = String(key || "").trim().replace(/[^a-zA-Z0-9_-]/g, "") || KEY_PLACEHOLDER;
+  const src = /^https:\/\//i.test(scriptUrl) ? scriptUrl.replace(/["<>]/g, "") : "YOUR_SCRIPT_URL";
   if (preset.format === "native") {
-    return [
-      `<script async="async" data-cfasync="false" src="//YOUR_ZONE_HOST/${k}/invoke.js"></script>`,
-      `<div id="container-${k}"></div>`,
-    ].join("\n");
+    return `<script async="async" data-cfasync="false" src="${src}"></script>\n<div id="container-${k}"></div>`;
   }
-  return [
-    `<script type="text/javascript">`,
-    `\tatOptions = {`,
-    `\t\t'key' : '${k}',`,
-    `\t\t'format' : 'iframe',`,
-    `\t\t'height' : ${preset.height},`,
-    `\t\t'width' : ${preset.width},`,
-    `\t\t'params' : {}`,
-    `\t};`,
-    `</script>`,
-    `<script type="text/javascript" src="//www.highperformanceformat.com/${k}/invoke.js"></script>`,
-  ].join("\n");
+  return `<script>\natOptions = { 'key': '${k}', 'format': 'iframe', 'height': ${preset.height}, 'width': ${preset.width}, 'params': {} };\n</script>\n<script src="${src}"></script>`;
 }
 
-// Code ke andar jo width/height likhi hai (atOptions etc.) — wahi asli ad size hai
 export function declaredAdSize(code) {
   const text = String(code || "");
   const pick = (key) => {
-    const m = new RegExp(`${key}['"]?\\s*[:=]\\s*["']?(\\d{2,4})`, "i").exec(text);
-    return m ? Number(m[1]) : 0;
+    const value = new RegExp(`\\b${key}['"]?\\s*[:=]\\s*["']?(\\d{1,4})(?![\\d%])`, "i").exec(text);
+    return value ? Number(value[1]) : 0;
   };
   return { width: pick("width"), height: pick("height") };
 }
 
-// Admin panel mein dikhne wala short size label
-export function formatLabel(code) {
+export function adCodeDetails(code) {
   const text = String(code || "");
-  if (/atOptions/i.test(text)) {
-    const { width, height } = declaredAdSize(code);
-    return width && height ? `${width}×${height} banner` : "Banner (auto size)";
-  }
-  if (/container-|invoke\.js/i.test(text)) return "Native / script (auto height)";
+  const rawUrl = /<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/i.exec(text)?.[1] || "";
+  const scriptUrl = rawUrl.startsWith("//") ? `https:${rawUrl}` : rawUrl.replace(/^http:/i, "https:");
+  const key = /\bkey['"]?\s*:\s*['"]([\w-]+)['"]/i.exec(text)?.[1] || /id=["']container-([\w-]+)/i.exec(text)?.[1] || "";
+  return { key, scriptUrl };
+}
+
+export function formatLabel(code) {
+  const { width, height } = declaredAdSize(code);
+  if (width && height) return `${width}×${height} banner`;
+  if (/container-/i.test(String(code || ""))) return "Native banner (responsive height)";
   return "Custom code (auto size)";
 }
 
-// Key paste karna baaki hai?
 export function hasPlaceholderKey(code) {
-  return /YOUR_KEY|YOUR_ZONE_HOST/i.test(String(code || ""));
+  return /YOUR_KEY|YOUR_ZONE_HOST|YOUR_SCRIPT_URL/i.test(String(code || ""));
+}
+
+export function adCodeIssue(code) {
+  const text = String(code || "").trim();
+  if (!text) return "Paste the complete ad code from your provider.";
+  if (hasPlaceholderKey(text)) return "Replace the placeholder key and script URL with the values from your provider.";
+  if (/atOptions/i.test(text)) {
+    const { width, height } = declaredAdSize(text);
+    if (!width || !height) return "This banner needs both width and height from its original ad code.";
+    if (!adCodeDetails(text).scriptUrl) return "The banner is missing its provider script. Paste the complete original code.";
+  }
+  const source = adCodeDetails(text).scriptUrl;
+  if (source && !/^https:\/\/[^\s<>"']+$/i.test(source)) return "Use the provider's complete HTTPS script URL.";
+  return "";
 }

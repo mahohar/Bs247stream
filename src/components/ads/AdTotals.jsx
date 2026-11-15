@@ -4,13 +4,13 @@ import { ctrOf } from "@/lib/adTrack";
 const CARD = "rounded-2xl border border-slate-800 bg-slate-900/70 p-4";
 
 // Saare banners ka total — ads kitna chal raha hai, ek nazar me
-export default function AdTotals({ banners = [], loading }) {
-  const views = banners.reduce((sum, b) => sum + (Number(b.impressions) || 0), 0);
-  const clicks = banners.reduce((sum, b) => sum + (Number(b.clicks) || 0), 0);
-  const active = banners.filter((b) => b.enabled !== false).length;
+export default function AdTotals({ totals = {}, loading }) {
+  const views = totals.impressions || 0;
+  const clicks = totals.clicks || 0;
+  const active = totals.active || 0;
 
   const items = [
-    { label: "Active ads", value: `${active}/${banners.length}`, icon: Megaphone },
+    { label: "Active ads", value: `${active}/${totals.count || 0}`, icon: Megaphone },
     { label: "Impressions", value: views, icon: Eye },
     { label: "Clicks", value: clicks, icon: MousePointerClick },
     { label: "CTR", value: `${ctrOf(views, clicks)}%`, icon: Percent },
