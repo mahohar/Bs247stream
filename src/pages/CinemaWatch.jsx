@@ -4,6 +4,7 @@ import { Loader2, PlayCircle, Star } from "lucide-react";
 import { getDetails, getSeason, img } from "@/lib/tmdbClient";
 import { getProgress, saveProgress } from "@/lib/watchStore";
 import CinemaPlayer from "@/components/cinema/CinemaPlayer";
+import WatchGate from "@/components/watch/WatchGate";
 import { Image } from "@/components/ui/image";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
@@ -107,7 +108,9 @@ export default function CinemaWatch() {
 
         {!loading && details && (
           <>
-            <CinemaPlayer key={`${type}:${id}`} type={type} id={id} season={season} episode={episode} title={title} />
+            <WatchGate label={`Watch ${title}${type === "tv" ? ` S${season} E${episode}` : ""}`}>
+              <CinemaPlayer key={`${type}:${id}`} type={type} id={id} season={season} episode={episode} title={title} />
+            </WatchGate>
 
             <div className="mt-4 flex gap-4">
               {details.poster_path && (
