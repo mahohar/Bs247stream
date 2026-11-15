@@ -11,6 +11,7 @@ import { cleanDeviceId, ensureDevice, addCredits } from '../../shared/identity.t
 const MAX_STARTS_PER_DAY = 60;
 const ATTEMPT_TTL_MS = 3 * 60 * 60 * 1000;
 const DEFAULT_COOLDOWN_MINUTES = 60;
+const CLICK_MIN_SECONDS = 5;
 
 function dwellSeconds(offer: any) {
   return Math.max(5, Math.min(180, Number(offer.security_seconds ?? offer.seconds) || 30));
@@ -20,6 +21,12 @@ function cooldownMs(offer: any) {
   const raw = Number(offer.cooldown_minutes);
   const minutes = Number.isFinite(raw) ? raw : DEFAULT_COOLDOWN_MINUTES;
   return Math.max(0, Math.min(24 * 60, minutes)) * 60 * 1000;
+}
+
+// Attempt shuru hone ke baad kitna time bacha hai — client isi se countdown chalata hai.
+function remainingSeconds(conv: any, offer: any) {
+  const elapsed = (Date.now() - new Date(conv.created_date).getTime()) / 1000;
+  return Math.max(0, Math.ceil(dwellSeconds(offer) - elapsed));
 }
 
 function earnedAt(conv: any) {
@@ -129,10 +136,10 @@ export default async function (req: Request): Promise<Response> {
         ),
         base44.asServiceRole.entities.EarnConversion.count({ device_id: deviceId, created_date: { $gte: since } }),
       ]);
-      if (!offer || offer.enabled === false) return Response.json({ error: 'offer_unavailable' }, { status: 404 });
+      if (!offer || offer.enabled === false) return Response.json({ error: 'offer_unavailable' });
 
       const url = String(offer.url || '');
-      if (!/^https?:\/\//i.test(url)) return Response.json({ error: 'offer_unavailable' }, { status: 404 });
+      if (!/^https?:\/\//i.test(url)) return Response.json({ error: 'offer_unavailable' });
 
       const bump = async (patch: any) => {
         try {
@@ -146,7 +153,7 @@ export default async function (req: Request): Promise<Response> {
       const last = (earnedPage.items || [])[0];
       const waitMs = (last ? earnedAt(last) : 0) + cooldownMs(offer) - Date.now();
       if (last && waitMs > 0) {
-        return Response.json({ error: 'cooldown', wait: Math.ceil(waitMs / 1000) }, { status: 429 });
+        return Response.json({ error: 'cooldown', wait: Math.ceil(waitMs / 1000) });
       }
 
 
@@ -159,11 +166,13 @@ export default async function (req: Request): Promise<Response> {
           attempt_id: pending.id,
           credits: Math.max(1, Number(pending.credits) || 1),
           seconds: dwellSeconds(offer),
+          remaining: remainingSeconds(pending, offer),
+          clicked: !!pending.clicked_at,
         });
       }
 
 
-      if (starts >= MAX_STARTS_PER_DAY) return Response.json({ error: 'rate_limited' }, { status: 429 });
+      if (starts >= MAX_STARTS_PER_DAY) return Response.json({ error: 'rate_limited' });
 
       const credits = Math.max(1, Number(offer.credits) || 1);
       const attempt = await base44.asServiceRole.entities.EarnConversion.create({
@@ -183,6 +192,8 @@ export default async function (req: Request): Promise<Response> {
         attempt_id: attempt.id,
         credits,
         seconds: dwellSeconds(offer),
+        remaining: dwellSeconds(offer),
+        clicked: false,
       });
     }
 
@@ -190,15 +201,22 @@ export default async function (req: Request): Promise<Response> {
 
     if (action === 'click') {
       const attemptId = String(body.attempt_id || '').trim();
-      if (!attemptId) return Response.json({ error: 'nothing_to_click' }, { status: 400 });
+      if (!attemptId) return Response.json({ error: 'nothing_to_click' });
 
       const conv = await base44.asServiceRole.entities.EarnConversion
         .get(attemptId)
         .catch((e: any) => (e.status === 404 ? null : Promise.reject(e)));
       if (!conv || conv.device_id !== device.device_id) {
-        return Response.json({ error: 'nothing_to_click' }, { status: 404 });
+        return Response.json({ error: 'nothing_to_click' });
       }
-      if (conv.status !== 'pending') return Response.json({ error: 'already_claimed' }, { status: 409 });
+      if (conv.status !== 'pending') return Response.json({ error: 'already_claimed' });
+
+      // Sponsor page khulne ke turant baad click record nahi hota — thoda wait zaroori hai.
+      const minWait = CLICK_MIN_SECONDS * 1000;
+      const sinceOpen = Date.now() - new Date(conv.created_date).getTime();
+      if (sinceOpen < minWait) {
+        return Response.json({ error: 'too_early', wait: Math.ceil((minWait - sinceOpen) / 1000) });
+      }
 
       const clicks = (Number(conv.clicks) || 0) + 1;
       if (clicks <= 20) {
@@ -212,31 +230,30 @@ export default async function (req: Request): Promise<Response> {
 
     if (action === 'claim') {
       const attemptId = String(body.attempt_id || '').trim();
-      if (!attemptId) return Response.json({ error: 'nothing_to_claim' }, { status: 400 });
+      if (!attemptId) return Response.json({ error: 'nothing_to_claim' });
 
       const conv = await base44.asServiceRole.entities.EarnConversion
         .get(attemptId)
         .catch((e: any) => (e.status === 404 ? null : Promise.reject(e)));
       if (!conv || conv.device_id !== device.device_id) {
-        return Response.json({ error: 'nothing_to_claim' }, { status: 404 });
+        return Response.json({ error: 'nothing_to_claim' });
       }
-      if (conv.status === 'earned') return Response.json({ error: 'already_claimed' }, { status: 409 });
-      if (conv.status !== 'pending') return Response.json({ error: 'nothing_to_claim' }, { status: 409 });
+      if (conv.status === 'earned') return Response.json({ error: 'already_claimed' });
+      if (conv.status !== 'pending') return Response.json({ error: 'nothing_to_claim' });
 
       const offer = await base44.asServiceRole.entities.EarnOffer
         .get(conv.offer_id)
         .catch((e: any) => (e.status === 404 ? null : Promise.reject(e)));
-      if (!offer || offer.enabled === false) return Response.json({ error: 'offer_unavailable' }, { status: 404 });
+      if (!offer || offer.enabled === false) return Response.json({ error: 'offer_unavailable' });
 
       const need = dwellSeconds(offer) * 1000;
       const started = new Date(conv.created_date).getTime();
       const elapsed = Date.now() - started;
+      if (!conv.clicked_at) return Response.json({ error: 'click_required' });
       if (elapsed < need) {
-        return Response.json({ error: 'too_early', wait: Math.ceil((need - elapsed) / 1000) }, { status: 400 });
+        return Response.json({ error: 'too_early', wait: Math.ceil((need - elapsed) / 1000) });
       }
-      if (elapsed > ATTEMPT_TTL_MS) return Response.json({ error: 'expired' }, { status: 400 });
-
-      if (!conv.clicked_at) return Response.json({ error: 'click_required' }, { status: 400 });
+      if (elapsed > ATTEMPT_TTL_MS) return Response.json({ error: 'expired' });
 
       const earnedPage = await base44.asServiceRole.entities.EarnConversion.filter(
         { device_id: device.device_id, offer_id: conv.offer_id, status: 'earned' },
@@ -246,7 +263,7 @@ export default async function (req: Request): Promise<Response> {
       const waitMs = (last ? earnedAt(last) : 0) + cooldownMs(offer) - Date.now();
       if (last && waitMs > 0) {
         await base44.asServiceRole.entities.EarnConversion.update(attemptId, { status: 'rejected' });
-        return Response.json({ error: 'cooldown', wait: Math.ceil(waitMs / 1000) }, { status: 429 });
+        return Response.json({ error: 'cooldown', wait: Math.ceil(waitMs / 1000) });
       }
 
       const credits = Math.max(1, Number(conv.credits) || 1);

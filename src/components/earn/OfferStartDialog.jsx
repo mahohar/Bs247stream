@@ -8,10 +8,10 @@ import {
 } from "@/components/ui/dialog";
 
 const STEPS = [
-  "Press the button below, then tap Open offer in the in-app viewer.",
-  "On that page, click once on the ad or banner shown there. Without that click the offer is not counted.",
-  "Keep the sponsor page open for the required visit time. If it stays blank, use Open browser.",
-  "Return to this page and press Claim credit when verification finishes.",
+  "Press the button below — the sponsor page opens in a new tab.",
+  "On that page, click the ad or banner shown there. Without that click no credit is given.",
+  "Keep the sponsor page open for the required visit time, then come back to this tab.",
+  "Tap “I clicked the ad”, then press Claim credit.",
 ];
 
 export default function OfferStartDialog({ open, onOpenChange, offer, busy, onOpenLink }) {

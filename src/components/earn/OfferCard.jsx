@@ -1,52 +1,59 @@
 import { useEffect, useState } from "react";
-import { Coins, ArrowUpRight, Loader2, ShieldCheck, Check, Lock, RotateCw } from "lucide-react";
+import { Coins, ArrowUpRight, Loader2, ShieldCheck, Check, Lock, RotateCw, MousePointerClick } from "lucide-react";
 import OfferStartDialog from "@/components/earn/OfferStartDialog";
-import OfferTimeWarning from "@/components/earn/OfferTimeWarning";
-import OfferViewer from "@/components/earn/OfferViewer";
 import useOfferCountdown from "@/components/earn/useOfferCountdown";
 
 const minutesLeft = (seconds) => Math.max(1, Math.ceil(seconds / 60));
 
 export default function OfferCard({ offer, busy, onStart, onClaim, onConfirmClick }) {
   const [attemptId, setAttemptId] = useState(null);
-  const [clicks, setClicks] = useState(0);
+  const [attemptUrl, setAttemptUrl] = useState("");
+  const [clicked, setClicked] = useState(false);
+  const [clicking, setClicking] = useState(false);
   const [claiming, setClaiming] = useState(false);
   const [done, setDone] = useState(false);
+  const [note, setNote] = useState("");
   const [locked, setLocked] = useOfferCountdown(offer.cooldown_left);
   const [verifyLeft, setVerifyLeft] = useOfferCountdown();
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [viewerUrl, setViewerUrl] = useState("");
-  // Attempt ka link yaad rakhte hain — beech me band ho jaye to usi process par wapas ja sakte hain
-  const [attemptUrl, setAttemptUrl] = useState("");
 
   useEffect(() => {
     setLocked(Math.max(0, offer.cooldown_left || 0));
   }, [offer.cooldown_left]);
 
-
-
-  // Har click server par record hota hai — bina click claim nahi hota.
-  const confirmClick = async () => {
-    if (!attemptId) return false;
-    const ok = await onConfirmClick?.(offer, attemptId);
-    if (ok) setClicks((c) => c + 1);
-    return ok;
-  };
-
   const open = async () => {
     setDone(false);
-    setClicks(0);
-    const res = await onStart(offer, { inApp: true });
+    setClicked(false);
+    setNote("");
+    const res = await onStart(offer);
     if (res?.attempt_id) {
       setAttemptId(res.attempt_id);
-      setVerifyLeft(Math.max(5, Number(res.seconds) || Number(offer.seconds) || 30));
+      setAttemptUrl(res.url || "");
+      setClicked(res.clicked === true);
+      setVerifyLeft(Math.max(0, Number(res.remaining) || 0));
       setDialogOpen(false);
-      if (res.url) {
-        setAttemptUrl(res.url);
-        setViewerUrl(res.url);
-      }
     }
     return res;
+  };
+
+  const reopen = () => {
+    if (!attemptUrl) return;
+    window.open(attemptUrl, "_blank", "noopener,noreferrer");
+  };
+
+  const confirmClick = async () => {
+    if (!attemptId || clicking) return;
+    setClicking(true);
+    const res = await onConfirmClick?.(offer, attemptId);
+    setClicking(false);
+    if (res?.ok) {
+      setClicked(true);
+      setNote("");
+    } else if (res?.error === "too_early") {
+      setNote(`Give the sponsor page a moment first (${Number(res.wait) || 3}s), then tap again.`);
+    } else {
+      setNote("Your click was not saved. Reopen the sponsor page, tap the ad there, then tap again.");
+    }
   };
 
   const claim = async () => {
@@ -56,11 +63,16 @@ export default function OfferCard({ offer, busy, onStart, onClaim, onConfirmClic
     setClaiming(false);
     if (d?.ok) {
       setAttemptId(null);
+      setClicked(false);
       setDone(true);
       setLocked(Number(d.cooldown_seconds) || 0);
+    } else if (d?.error === "too_early") {
+      setVerifyLeft(Number(d.wait) || 0);
     } else if (d?.error === "cooldown") {
       setAttemptId(null);
       setLocked(Number(d.wait) || 0);
+    } else if (d?.error === "click_required") {
+      setNote("Tap “I clicked the ad” first, then claim.");
     }
   };
 
@@ -72,7 +84,7 @@ export default function OfferCard({ offer, busy, onStart, onClaim, onConfirmClic
         <div className="min-w-0">
           <h3 className="truncate text-sm font-semibold tracking-tight">{offer.title}</h3>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            {offer.note || "Open the sponsor page, stay there, then claim your credit."}
+            {offer.note || "Open the sponsor page, click the ad there, then claim your credit."}
           </p>
         </div>
         <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
@@ -88,13 +100,22 @@ export default function OfferCard({ offer, busy, onStart, onClaim, onConfirmClic
       </div>
 
       {attemptId && !isLocked && verifyLeft > 0 && (
-        <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
-          Offer opened. Click the ad inside that tab, keep it open, then claim here.
+        <p className="mt-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
+          Sponsor page opened in a new tab. Click the ad there and keep it open —{" "}
+          <span className="font-semibold text-foreground">{verifyLeft}s</span> left.
         </p>
       )}
 
-      {attemptId && !isLocked && verifyLeft > 0 && verifyLeft <= 30 && (
-        <OfferTimeWarning url={attemptUrl} secondsLeft={verifyLeft} onOpen={() => setViewerUrl(attemptUrl)} />
+      {attemptId && !isLocked && verifyLeft <= 0 && (
+        <p className="mt-3 rounded-xl border border-primary/25 bg-primary/[0.07] px-3 py-2 text-[11px] leading-relaxed text-foreground/80">
+          Tap the ad on the sponsor page, then confirm your click here to claim.
+        </p>
+      )}
+
+      {note && (
+        <p role="status" className="mt-2 text-[11px] leading-relaxed text-amber-300">
+          {note}
+        </p>
       )}
 
       {isLocked ? (
@@ -108,12 +129,30 @@ export default function OfferCard({ offer, busy, onStart, onClaim, onConfirmClic
       ) : attemptId && verifyLeft > 0 ? (
         <button
           type="button"
-          onClick={() => attemptUrl && setViewerUrl(attemptUrl)}
+          onClick={reopen}
           className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-primary/40 bg-primary/10 px-4 py-2.5 text-xs font-semibold text-primary transition-opacity hover:opacity-90"
         >
-          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          Verifying — open the offer again
+          <Loader2 className="h-3.5 w-3.5 animate-spin" /> Verifying — reopen sponsor page
         </button>
+      ) : attemptId && !clicked ? (
+        <>
+          <button
+            type="button"
+            onClick={confirmClick}
+            disabled={clicking}
+            className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+          >
+            {clicking ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <MousePointerClick className="h-3.5 w-3.5" />}
+            I clicked the ad
+          </button>
+          <button
+            type="button"
+            onClick={reopen}
+            className="mt-2 inline-flex w-full items-center justify-center gap-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-primary"
+          >
+            <RotateCw className="h-3 w-3" /> Open sponsor page again
+          </button>
+        </>
       ) : attemptId ? (
         <>
           <button
@@ -127,10 +166,10 @@ export default function OfferCard({ offer, busy, onStart, onClaim, onConfirmClic
           </button>
           <button
             type="button"
-            onClick={() => attemptUrl && setViewerUrl(attemptUrl)}
+            onClick={reopen}
             className="mt-2 inline-flex w-full items-center justify-center gap-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-primary"
           >
-            <RotateCw className="h-3 w-3" /> Reopen the offer
+            <RotateCw className="h-3 w-3" /> Open sponsor page again
           </button>
         </>
       ) : (
@@ -157,16 +196,6 @@ export default function OfferCard({ offer, busy, onStart, onClaim, onConfirmClic
         offer={offer}
         busy={busy}
         onOpenLink={open}
-      />
-
-      <OfferViewer
-        open={!!viewerUrl}
-        url={viewerUrl}
-        title={offer.title}
-        seconds={verifyLeft}
-        clicks={clicks}
-        onClickConfirmed={confirmClick}
-        onClose={() => setViewerUrl("")}
       />
     </div>
   );

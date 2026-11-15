@@ -35,15 +35,14 @@ export default function Earn() {
     load();
   }, []);
 
-  const start = async (offer, opts = {}) => {
+  const start = async (offer) => {
     setStarting(offer.id);
     setError("");
     setNotice("");
+    // Click ke turant baad blank tab kholte hain — warna browser ka popup blocker
+    // async response ke baad window.open ko block kar deta hai.
+    const tab = window.open("about:blank", "_blank");
     let out = null;
-    // In-app viewer me link site ke andar khulta hai, isliye tab nahi kholte.
-    // Baaki jagah click ke turant baad blank tab kholte hain — warna browser ka
-    // popup blocker async response ke baad window.open ko block kar deta hai.
-    const tab = opts.inApp ? null : window.open("about:blank", "_blank");
     try {
       const identity = await ensureIdentity();
       const res = await base44.functions.invoke("earn", {
@@ -55,11 +54,11 @@ export default function Earn() {
       if (d.url) {
         if (tab) {
           tab.opener = null;
-          tab.location.href = d.url;
-        } else if (!opts.inApp) {
-          window.open(d.url, "_blank", "noopener,noreferrer");
+          tab.location.replace(d.url);
+          out = d;
+        } else {
+          setError("Allow pop-ups for this site, then tap Open offer again.");
         }
-        out = d;
       } else {
         tab?.close();
         if (d.error === "cooldown") {
@@ -88,9 +87,11 @@ export default function Earn() {
         attempt_id: attemptId,
         device_id: identity.device_id,
       });
-      return res.data?.ok === true;
+      const d = res.data || {};
+      if (d.ok) return { ok: true };
+      return { ok: false, error: d.error || "click_failed", wait: d.wait };
     } catch (e) {
-      return false;
+      return { ok: false, error: "click_failed" };
     }
   };
 
@@ -113,10 +114,10 @@ export default function Earn() {
         return d;
       }
       if (d.error === "click_required") {
-        setError("Your click was not recorded. Inside the offer tap “Tap to open the offer”, then claim again.");
+        setError("Your ad click was not recorded. Open the sponsor page, tap the ad there, then confirm your click.");
       } else if (d.error === "too_early") {
         setError(
-          `This click was not counted yet. Stay on the offer page for at least ${offer.seconds || 30} seconds, tap inside it once, then claim again.`
+          `This visit is not counted yet. Keep the sponsor page open for at least ${offer.seconds || 30} seconds, then claim again.`
         );
       } else if (d.error === "already_claimed") {
         setNotice("This click was already claimed.");
@@ -195,9 +196,9 @@ export default function Earn() {
                   <ShieldCheck className="h-3 w-3" /> How it is confirmed
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                  Open the offer, click once on the ad inside that page and let it run in the background, then
-                  claim. The check runs on our server, so instant claims, refreshes or a page you never touched
-                  do not count. Each offer pays once per lock period.
+                  The sponsor page opens in a new tab — click the ad there, keep it open for the required time,
+                  then confirm your click and claim here. Our server checks the visit time, so instant claims or a
+                  page you never opened do not count. Each offer pays once per lock period.
                 </p>
               </div>
             </div>
