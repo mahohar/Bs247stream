@@ -6,6 +6,11 @@ import { buildServerUrl } from "@/lib/streamServers";
 // Availability, resolution, subtitles and ads depend on the provider and title.
 const SERVERS = [
   {
+    n: "Atlantic", tag: "HD · primary",
+    m: "https://atlantic.st/embed/movie/{ID}",
+    tv: "https://atlantic.st/embed/tv/{ID}/{S}/{E}",
+  },
+  {
     n: "Vidy", tag: "HD when available",
     m: "https://www.vidy.st/movie/{ID}?color=22D3EE&autoplay=true",
     tv: "https://www.vidy.st/tv/{ID}/{S}/{E}?color=22D3EE&autoplay=true",

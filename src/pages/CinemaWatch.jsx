@@ -186,7 +186,7 @@ export default function CinemaWatch() {
                 <PlayCircle className="h-3 w-3" /> How this player works
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                Vidy and the alternative providers play the selected movie or episode. Picture quality,
+                Atlantic is the main player; Vidy and the other sources are backups. Picture quality,
                 subtitles, audio tracks and availability depend on each provider. Reload a blank player,
                 select another source, or open the provider directly. Changing providers restarts playback.
               </p>

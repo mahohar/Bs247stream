@@ -16,7 +16,17 @@ async function call(payload) {
   return data;
 }
 
-export const getHome = () => call({ action: "home" });
+// Catalog 10 minute tak cache rehta hai — har page open par function call (aur credits) nahi lagte.
+const HOME_TTL = 10 * 60 * 1000;
+let homeCache = null;
+
+export const getHome = () => {
+  if (homeCache && homeCache.expires > Date.now()) return Promise.resolve(homeCache.data);
+  return call({ action: "home" }).then((data) => {
+    homeCache = { data, expires: Date.now() + HOME_TTL };
+    return data;
+  });
+};
 export const searchMedia = (query, page = 1) => call({ action: "search", query, page });
 export const getDetails = (type, id) => call({ action: "details", type, id });
 export const getSeason = (id, season) => call({ action: "season", id, season });

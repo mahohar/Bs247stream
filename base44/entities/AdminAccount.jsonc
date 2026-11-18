@@ -9,7 +9,7 @@
     },
     "password_hash": {
       "type": "string",
-      "title": "Password Hash (scrypt)"
+      "title": "Password Hash"
     },
     "password_salt": {
       "type": "string",
@@ -27,6 +27,14 @@
     "last_login": {
       "type": "string",
       "title": "Last Login"
+    },
+    "session_hash": {
+      "type": "string",
+      "title": "Session Token Hash"
+    },
+    "session_expires_at": {
+      "type": "string",
+      "title": "Session Expires At"
     }
   },
   "required": [
