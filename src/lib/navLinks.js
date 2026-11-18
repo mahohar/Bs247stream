@@ -18,6 +18,7 @@ import {
   Radio,
   Coins,
   Popcorn,
+  Sparkles,
 } from "lucide-react";
 
 export const NAV_GROUPS = [
@@ -27,6 +28,7 @@ export const NAV_GROUPS = [
       { to: "/", label: "Home", icon: House },
       { to: "/tv", label: "Live TV", icon: Radio },
       { to: "/plex", label: "Plex hub", icon: Clapperboard },
+      { to: "/cine", label: "Cine (search & play)", icon: Sparkles },
       { to: "/cinema", label: "Cinema HD", icon: Popcorn },
       { to: "/castle", label: "Castle", icon: Castle },
       { to: "/plex/movies", label: "Movies", icon: Film },
