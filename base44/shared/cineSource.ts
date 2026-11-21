@@ -2,29 +2,61 @@ import { load } from 'npm:cheerio@1.0.0';
 
 export const CINE_ORIGIN = 'https://dtka3v.movielinkbd.at';
 export const titlePath = /^\/(movie|series|drama|anime)\/[a-zA-Z0-9_-]{1,180}$/;
+
+// The source rotates its own subdomain (dtka3v…, 7x3xws…). Every movielinkbd.*
+// host serves the same catalog, so the family, not one host, is the allowed set.
+const CATALOG_HOST = /(^|\.)movielinkbd\.[a-z]{2,8}$/i;
+let activeOrigin = CINE_ORIGIN;
+
 const cache = new Map();
 const text = value => String(value || '').replace(/\s+/g, ' ').trim();
-export const absoluteUrl = (value, base = CINE_ORIGIN) => {
+
+export const absoluteUrl = (value, base = activeOrigin) => {
   try { const u = new URL(value, base); return u.protocol === 'https:' && !u.username && !u.password ? u.href : ''; } catch { return ''; }
 };
+
+export const isCatalogUrl = value => {
+  const url = absoluteUrl(value);
+  return !!url && CATALOG_HOST.test(new URL(url).hostname);
+};
+
+// Follows the source's own moves (subdomain rotation) and keeps the working
+// origin for later requests. A redirect anywhere else is refused.
+async function fetchPage(path) {
+  let unsupported = false;
+  let lastError;
+  for (const seed of [activeOrigin, CINE_ORIGIN]) {
+    try {
+      let url = new URL(path, seed).href;
+      let response;
+      for (let step = 0; step < 5; step++) {
+        response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(20000) });
+        if (![301, 302, 303, 307, 308].includes(response.status)) break;
+        const target = absoluteUrl(response.headers.get('location'), url);
+        if (!target || !CATALOG_HOST.test(new URL(target).hostname)) { unsupported = true; break; }
+        url = target;
+      }
+      if (unsupported) break;
+      if (!response.ok) throw new Error(`The original source returned HTTP ${response.status}.`);
+      activeOrigin = new URL(url).origin;
+      return { response, origin: activeOrigin };
+    } catch (error) {
+      lastError = error;
+      activeOrigin = CINE_ORIGIN;
+    }
+  }
+  if (unsupported) throw new Error('The original source redirected outside its own catalog.');
+  throw lastError || new Error('The original source is unreachable.');
+}
 
 export async function sourcePage(path) {
   const hit = cache.get(path);
   if (hit && hit.expires > Date.now()) return hit.value;
   if (!path.startsWith('/') || path.startsWith('//')) throw new Error('Invalid source path.');
-  let url = `${CINE_ORIGIN}${path}`;
-  let response;
-  for (let step = 0; step < 4; step++) {
-    response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(20000) });
-    if (![301, 302, 303, 307, 308].includes(response.status)) break;
-    const target = absoluteUrl(response.headers.get('location'), url);
-    if (!target || new URL(target).origin !== CINE_ORIGIN) throw new Error(`The original source redirected outside its catalog (${target ? new URL(target).hostname : 'missing destination'}).`);
-    url = target;
-  }
-  if (!response.ok) throw new Error(`The original source returned HTTP ${response.status}.`);
+  const { response, origin } = await fetchPage(path);
   const html = await response.text();
   if (html.length > 2000000) throw new Error('The source page is too large.');
-  const value = { html, $: load(html) };
+  const value = { html, $: load(html), base: origin };
   if (cache.size >= 40) cache.delete(cache.keys().next().value);
   cache.set(path, { value, expires: Date.now() + 120000 });
   return value;
@@ -56,23 +88,23 @@ export function downloadHref(anchor, html) {
 export async function catalog({ query = '', category = 'all', page = 1 }) {
   const filters = { all: '', movies: '/type/movies', series: '/type/series', anime: '/genre/animation', hindi: '/language/hindi', english: '/language/english', dual: '/language/dual-audio' };
   const route = query ? `/search?q=${encodeURIComponent(query)}${page > 1 ? `&page=${page}` : ''}` : `${filters[category]}${page > 1 ? `/page/${page}` : ''}` || '/';
-  const { $ } = await sourcePage(route);
+  const { $, base } = await sourcePage(route);
   const items = []; const seen = new Set();
   $('a[href]').each((_i, element) => {
-    const a = $(element); const href = absoluteUrl(a.attr('href')); const image = a.find('img').first();
+    const a = $(element); const href = absoluteUrl(a.attr('href'), base); const image = a.find('img').first();
     if (!href || !image.length) return;
-    const url = new URL(href); const path = url.pathname;
-    if (url.origin !== CINE_ORIGIN || !titlePath.test(path) || seen.has(path)) return;
+    const path = new URL(href).pathname;
+    if (!isCatalogUrl(href) || !titlePath.test(path) || seen.has(path)) return;
     const title = text(image.attr('alt') || image.attr('title') || a.text());
     if (!title) return;
     seen.add(path);
-    items.push({ path, title, poster_url: absoluteUrl(image.attr('data-src') || image.attr('src')), year: title.match(/\((\d{4})\)/)?.[1] || '', kind: path.split('/')[1] });
+    items.push({ path, title, poster_url: absoluteUrl(image.attr('data-src') || image.attr('src'), base), year: title.match(/\((\d{4})\)/)?.[1] || '', kind: path.split('/')[1] });
   });
   return { source: 'MovieLinkBD', items: items.slice(0, 60), page, has_more: $('a[aria-label="Next page"]').length > 0 || $('a[href]').toArray().some(a => { const href = $(a).attr('href') || ''; return href.includes(`/page/${page + 1}`) || new RegExp(`[?&]page=${page + 1}(?:&|$)`).test(href); }) };
 }
 
 export async function details(path) {
-  const { $, html } = await sourcePage(path);
+  const { $, html, base } = await sourcePage(path);
   const files = []; const seen = new Set();
   $('.mlbd-download-button-wrap a, #mlbdEpisodeDownloadGrid a[data-dl], #mlbdEpisodeDownloadGrid a.mlbd-episode-download-btn').each((_i, element) => {
     const a = $(element); const url = downloadHref(a, html);
@@ -88,11 +120,11 @@ export async function details(path) {
     group.files.push(file);
   }
   const poster = $('.image-container-view img, .movie-card-view img').first();
-  return { path, title: text($('h1').first().text()) || path.split('/').pop(), poster_url: absoluteUrl(poster.attr('data-src') || poster.attr('src')), overview: text($('.story-text').first().text()), metadata: $('.info-line').toArray().map(el => text($(el).text()).replace(/^[^a-zA-Z0-9]+/, '')).slice(0, 8), files, groups, source_url: `${CINE_ORIGIN}${path}` };
+  return { path, title: text($('h1').first().text()) || path.split('/').pop(), poster_url: absoluteUrl(poster.attr('data-src') || poster.attr('src'), base), overview: text($('.story-text').first().text()), metadata: $('.info-line').toArray().map(el => text($(el).text()).replace(/^[^a-zA-Z0-9]+/, '')).slice(0, 8), files, groups, source_url: `${base}${path}` };
 }
 
 export async function fileServers(file) {
-  if (new URL(file.url).origin !== CINE_ORIGIN) return [{ id: 'original', label: 'Original file host', url: file.url }];
+  if (!isCatalogUrl(file.url)) return [{ id: 'original', label: 'Original file host', url: file.url }];
   const path = new URL(file.url).pathname;
   if (!/^\/file\/[a-zA-Z0-9_.-]{1,12000}$/.test(path)) return [{ id: 'original', label: 'Original file host', url: file.url }];
   const { $, html } = await sourcePage(path); const servers = []; const seen = new Set();
@@ -107,7 +139,7 @@ export async function fileServers(file) {
 
 export async function resolveServer(server) {
   let url = server.url; const sourceUrl = server.source_url || url;
-  for (let step = 0; step < 3 && new URL(url).origin === CINE_ORIGIN; step++) {
+  for (let step = 0; step < 3 && isCatalogUrl(url); step++) {
     const path = new URL(url).pathname;
     // /go links need the visitor's source-site session. Do not invent that session.
     if (!path.startsWith('/file/')) return { kind: 'external', source_url: sourceUrl, message: 'This host requires its own source-site session. Open the original host to continue.' };
