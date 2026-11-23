@@ -7,7 +7,7 @@ import CineVideo from "@/components/cine/CineVideo";
 
 const formatOf = (link) => (/\.m3u8(\?|$)/i.test(link) ? "hls" : "native");
 
-export default function CineApiPlayback({ url, title, seasons = [] }) {
+export default function CineApiPlayback({ url, title, seasons = [], onUnavailable }) {
   const [seasonIdx, setSeasonIdx] = useState(0);
   const [episode, setEpisode] = useState("");
   const [playing, setPlaying] = useState(null);
@@ -30,6 +30,12 @@ export default function CineApiPlayback({ url, title, seasons = [] }) {
     const first = seasons[0]?.episodes?.[0];
     if (first) setEpisode(first.id || first.num);
   }, [seasons, episode]);
+
+  // Public API se kuch na mile to original source par automatic switch
+  const empty = !isLoading && !streams.length && !downloads.length;
+  useEffect(() => {
+    if (empty && onUnavailable) onUnavailable();
+  }, [empty, onUnavailable]);
 
   const chooseSeason = (index) => {
     const next = seasons[index];
@@ -137,14 +143,25 @@ export default function CineApiPlayback({ url, title, seasons = [] }) {
         </p>
       )}
 
-      <a
-        href={url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground hover:text-primary"
-      >
-        <ExternalLink className="h-3.5 w-3.5" /> Open on MovieLinkBD
-      </a>
+      <div className="flex flex-wrap items-center gap-3">
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground hover:text-primary"
+        >
+          <ExternalLink className="h-3.5 w-3.5" /> Open on MovieLinkBD
+        </a>
+        {onUnavailable && streams.length > 0 && (
+          <button
+            type="button"
+            onClick={onUnavailable}
+            className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground hover:text-primary"
+          >
+            <Download className="h-3.5 w-3.5" /> Use original hosts instead
+          </button>
+        )}
+      </div>
     </div>
   );
 }

@@ -1,11 +1,14 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2, Star, X } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { cineTitle } from "@/lib/cineApi";
 import CinePlayerPanel from "@/components/cine/CinePlayerPanel";
 import CineApiPlayback from "@/components/cine/CineApiPlayback";
+import CineSourceFallback from "@/components/cine/CineSourceFallback";
 
 export default function CineApiPanel({ url, name, onClose }) {
+  const [fallback, setFallback] = useState(false);
   const { data, isLoading, error } = useQuery({
     queryKey: ["cine-title", url, name],
     queryFn: () => cineTitle({ url, q: name }),
@@ -13,9 +16,10 @@ export default function CineApiPanel({ url, name, onClose }) {
     retry: false,
   });
 
-  if (data?.mode === "scraper") return <CinePlayerPanel path={data.path} onClose={onClose} />;
-
   const details = data?.details;
+
+  if (data?.mode === "scraper") return <CinePlayerPanel path={data.path} onClose={onClose} />;
+  if (fallback) return <CineSourceFallback query={details?.title || name} onClose={onClose} />;
   const meta = [
     details?.year,
     details?.quality,
@@ -75,7 +79,7 @@ export default function CineApiPanel({ url, name, onClose }) {
             </div>
           )}
           <div className="px-4 pb-4">
-            <CineApiPlayback url={data.url || url} title={details.title} seasons={data.seasons || []} />
+            <CineApiPlayback url={data.url || url} title={details.title} seasons={data.seasons || []} onUnavailable={() => setFallback(true)} />
           </div>
         </>
       )}

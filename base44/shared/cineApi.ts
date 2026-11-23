@@ -239,7 +239,14 @@ const titleFromUrl = (url: string) => {
 export async function cineTitle({ url = '', path = '', q = '' }) {
   if (path) return { mode: 'scraper', path };
   const target = sourceUrl(url);
-  if (!target) throw new Error('Select a title from the MovieLinkBD catalog.');
+  if (!target) {
+    const query = text(q);
+    if (!query) throw new Error('Select a title from the MovieLinkBD catalog.');
+    const found = await catalog({ query, category: 'all', page: 1 });
+    const match = found.items[0];
+    if (!match) throw new Error('This title is not available from the original source right now.');
+    return { mode: 'scraper', path: match.path, title: match.title };
+  }
   try {
     const details = await apiDetails(target);
     const serial = /series|drama|anime|tv/i.test(details.type);

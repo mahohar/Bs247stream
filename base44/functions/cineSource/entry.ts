@@ -25,8 +25,9 @@ export default async function (req) {
   if (input.action === 'title') {
     const url = typeof input.url === 'string' && isSourceUrl(input.url) ? input.url : '';
     const path = typeof input.path === 'string' && titlePath.test(input.path) ? input.path : '';
-    if (!url && !path) return fail('Select a title from the MovieLinkBD catalog.', 400);
-    try { return Response.json(await cineTitle({ url, path, q: typeof input.q === 'string' ? text(input.q) : '' })); }
+    const q = typeof input.q === 'string' ? text(input.q) : '';
+    if (!url && !path && !q) return fail('Select a title from the MovieLinkBD catalog.', 400);
+    try { return Response.json(await cineTitle({ url, path, q })); }
     catch (error) { return fail((error as any)?.message || 'This title is unavailable right now.'); }
   }
 
