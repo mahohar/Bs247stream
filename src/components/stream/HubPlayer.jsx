@@ -37,6 +37,7 @@ export default function HubPlayer({ file }) {
   const [muted, setMuted] = useState(false);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [stalled, setStalled] = useState(false);
   const [drag, setDrag] = useState(null);
 
   const audio = meta?.audio || [];
@@ -61,10 +62,13 @@ export default function HubPlayer({ file }) {
     if (!v) return;
     clearTimeout(stallTimer.current);
     setFailed(false);
+    setStalled(false);
     setLoading(true);
     setPos(at);
     pendingSeek.current = at;
-    v.src = `${stream}?a=${idx}`;
+    const next = new URL(stream);
+    next.searchParams.set("a", String(idx));
+    v.src = next.href;
     v.load();
     const p = v.play();
     if (p && p.catch) p.catch(() => {});
@@ -138,15 +142,17 @@ export default function HubPlayer({ file }) {
     seekTo(at);
   };
 
-  // Stream 12 second tak atki rahe to wahi jagah se dobara kholte hain
+  // Buffering par stream dobara load nahi karte — warna video shuru se restart ho jaati thi.
+  // Sirf ek hint dikhate hain aur reload user ke haath me rehta hai.
   const onWaiting = () => {
     setLoading(true);
     clearTimeout(stallTimer.current);
     stallTimer.current = setTimeout(() => {
       const v = videoRef.current;
       if (!v || v.paused || v.ended) return;
-      start(meta.stream, audioIdx, v.currentTime);
-    }, 12000);
+      setLoading(false);
+      setStalled(true);
+    }, 20000);
   };
 
   const toggleMute = () => {
@@ -185,13 +191,13 @@ export default function HubPlayer({ file }) {
               pendingSeek.current = 0;
             }
           }}
-          onCanPlay={() => setLoading(false)}
-          onPlaying={() => { clearTimeout(stallTimer.current); setLoading(false); setPlaying(true); }}
+          onCanPlay={() => { setStalled(false); setLoading(false); }}
+          onPlaying={() => { clearTimeout(stallTimer.current); setStalled(false); setLoading(false); setPlaying(true); }}
           onPlay={() => setPlaying(true)}
           onPause={() => { clearTimeout(stallTimer.current); setPlaying(false); }}
           onWaiting={onWaiting}
           onEnded={() => { clearTimeout(stallTimer.current); setPlaying(false); }}
-          onError={() => { clearTimeout(stallTimer.current); setLoading(false); setFailed(true); }}
+          onError={() => { clearTimeout(stallTimer.current); setStalled(false); setLoading(false); setFailed(true); }}
         />
 
         {loading && !failed && (
@@ -213,6 +219,19 @@ export default function HubPlayer({ file }) {
                 Try again
               </button>
             </div>
+          </div>
+        )}
+
+        {stalled && !failed && (
+          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-black/80 px-3 py-2">
+            <p className="text-[11px] text-slate-200">The stream is taking long to buffer.</p>
+            <button
+              type="button"
+              onClick={() => start(meta.stream, audioIdx, videoRef.current?.currentTime || pos)}
+              className="rounded-lg bg-sky-500 px-3 py-1.5 text-[11px] font-bold text-slate-950"
+            >
+              Reload stream
+            </button>
           </div>
         )}
 

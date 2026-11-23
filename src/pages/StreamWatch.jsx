@@ -235,7 +235,7 @@ export default function StreamWatch() {
           />
 
           <ServerPicker
-            active={active}
+            active={hub ? -1 : active}
             onActive={(i) => {
               setHub(null);
               setActive(i);
