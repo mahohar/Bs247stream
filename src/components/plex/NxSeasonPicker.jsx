@@ -41,6 +41,7 @@ export default function NxSeasonPicker({ detailId, seasons = [], season, episode
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5">
+        {!loading && episodes.some(e => e.episode_number === episode + 1) && <button type="button" className="rounded-lg bg-secondary px-3 py-2 text-xs text-primary" onClick={() => onSelect(season,episode+1)}>Next episode</button>}
         <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Episode</span>
         {loading ? (
           <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">

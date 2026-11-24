@@ -68,6 +68,7 @@ export default function NxPlayer({ type, id, season, episode, title }) {
             allowFullScreen
             referrerPolicy="origin"
             onLoad={handleLoad}
+            onError={() => { if(active + 1 < sources.length) pick(active + 1); else { setLoading(false); setSlow(true); } }}
           />
         </div>
         {loading && (
@@ -83,7 +84,7 @@ export default function NxPlayer({ type, id, season, episode, title }) {
         <div className="space-y-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-3">
           <p className="flex items-start gap-2 text-xs leading-relaxed text-amber-200">
             <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
-            This source is taking too long. Switch to the next video source — your place stays the same.
+            This source is taking too long. Try another server for the same title. Embedded players may not share your playback position.
           </p>
           <button
             type="button"

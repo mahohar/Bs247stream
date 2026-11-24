@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import LastPlayback from '@/components/video/LastPlayback';
 import { Link, useSearchParams } from "react-router-dom";
 import { Search, Loader2, Play, Info, Star, Compass } from "lucide-react";
 import { getHome, searchMedia, discoverMedia, getGenres, img } from "@/lib/tmdbClient";
@@ -224,6 +225,7 @@ export default function Stream() {
               </section>
             )}
 
+            <LastPlayback section="stream" />
             <ContinueWatching items={continueItems} />
             {listItems.length > 0 && <MediaRow title="My List" items={listItems} />}
 

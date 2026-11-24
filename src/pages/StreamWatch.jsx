@@ -199,7 +199,7 @@ export default function StreamWatch() {
         {/* Player — unlock ke baad hi chalta hai */}
         <WatchGate label={`Watch ${details?.title || "video"}${isTv ? ` S${season} E${episode}` : ""}`}>
           {hub ? (
-            <HubPlayer file={hub} />
+            <HubPlayer key={hub.id} file={hub} memoryKey={`${mediaType}:${id}:${season}:${episode}`} onFailure={switchToNext} />
           ) : (
             <StreamPlayer
               src={`${src}${reloadKey ? `${src.includes("?") ? "&" : "?"}r=${reloadKey}` : ""}`}
@@ -207,6 +207,7 @@ export default function StreamWatch() {
               loading={!details}
               onReload={() => setReloadKey((k) => k + 1)}
               onNextServer={switchToNext}
+              onFailure={nextIndex !== null && nextIndex !== active ? switchToNext : undefined}
               nextServerName={nextIndex !== null ? list[nextIndex]?.n : ""}
             />
           )}
@@ -242,6 +243,7 @@ export default function StreamWatch() {
             }}
           />
 
+          {isTv && !epsLoading && episodes.some(e => e.episode_number === episode+1) && <button type="button" className="text-sm font-semibold text-primary" onClick={()=>setEpisode(episode+1)}>Next episode</button>}
           {isTv && (
             <EpisodePicker
               seasons={details?.seasons}

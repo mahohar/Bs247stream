@@ -4,6 +4,7 @@ import { getHubTracks } from "@/lib/hubStream";
 import { useVideoFullscreen } from "@/hooks/useVideoFullscreen";
 import useTheaterMode from "@/hooks/useTheaterMode";
 import useWakeLock from "@/hooks/useWakeLock";
+import { recall, remember } from '@/lib/playbackMemory';
 import AudioLanguageBar from "@/components/stream/AudioLanguageBar";
 
 const fmt = (v) => {
@@ -17,7 +18,7 @@ const fmt = (v) => {
 const clampAt = (at, total) => Math.min(Math.max(at, 0), Math.max(total - 2, 0));
 
 // HubStream player — apne controls + audio language switch (Hindi/English/...)
-export default function HubPlayer({ file }) {
+export default function HubPlayer({ file, memoryKey = file?.id, onFailure }) {
   const videoRef = useRef(null);
   const wrapRef = useRef(null);
   const { full: isFull, landscape, toggle: toggleFull, rotate } = useVideoFullscreen(wrapRef);
@@ -78,7 +79,7 @@ export default function HubPlayer({ file }) {
     if (!meta) return;
     const first = meta.audio[0]?.index ?? 0;
     setAudioIdx(first);
-    start(meta.stream, first, 0);
+    start(meta.stream, first, Number(recall('time:'+memoryKey)) || 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [meta]);
 
@@ -179,7 +180,8 @@ export default function HubPlayer({ file }) {
           playsInline
           preload="metadata"
           onClick={toggle}
-          onTimeUpdate={(e) => setPos(e.target.currentTime || 0)}
+          onEnded={() => remember('time:'+memoryKey, 0)}
+          onTimeUpdate={(e) => { const t=e.currentTarget.currentTime || 0; setPos(t); if(t>=1 && !e.currentTarget.ended && Math.floor(t)!==Math.floor(pos)) remember('time:'+memoryKey, Math.floor(t)); }}
           onLoadedMetadata={(e) => {
             setDur(e.target.duration || 0);
             if (pendingSeek.current > 0.5) {
@@ -197,7 +199,7 @@ export default function HubPlayer({ file }) {
           onPause={() => { clearTimeout(stallTimer.current); setPlaying(false); }}
           onWaiting={onWaiting}
           onEnded={() => { clearTimeout(stallTimer.current); setPlaying(false); }}
-          onError={() => { clearTimeout(stallTimer.current); setStalled(false); setLoading(false); setFailed(true); }}
+          onError={() => { clearTimeout(stallTimer.current); setStalled(false); setLoading(false); setFailed(true); if(videoRef.current?.error?.code > 1) onFailure?.(); }}
         />
 
         {loading && !failed && (

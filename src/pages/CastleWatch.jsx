@@ -5,7 +5,7 @@ import { getDetails, getSeason, img } from "@/lib/tmdbClient";
 import { castleWatchPath, runtimeLabel } from "@/lib/castleClient";
 import CastleNav from "@/components/castle/CastleNav";
 import CastleQualityPanel from "@/components/castle/CastleQualityPanel";
-import NxPlayer from "@/components/plex/NxPlayer";
+import NxPlayer from "@/components/video/SourcePlayer";
 import WatchGate from "@/components/watch/WatchGate";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
@@ -96,7 +96,7 @@ export default function CastleWatch() {
             </div>
 
             <WatchGate label={`Watch ${data.title}${mediaType === "tv" ? ` S${season} E${episode}` : ""}`}>
-              <NxPlayer type={mediaType} id={data.id} season={season} episode={episode} title={data.title} />
+              <NxPlayer key={`${id}:${season}:${episode}`} type={mediaType} id={data.id} season={season} episode={episode} title={data.title} />
             </WatchGate>
 
             <div className="flex flex-wrap items-center gap-2 text-[11px]">

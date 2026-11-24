@@ -5,7 +5,7 @@ import { getDetails } from "@/lib/tmdbClient";
 import { downloadPath, titlePath } from "@/lib/nxClient";
 import PlexHeader from "@/components/plex/PlexHeader";
 import WatchGate from "@/components/watch/WatchGate";
-import NxPlayer from "@/components/plex/NxPlayer";
+import NxPlayer from "@/components/video/SourcePlayer";
 import NxSeasonPicker from "@/components/plex/NxSeasonPicker";
 import SiteFooter from "@/components/SiteFooter";
 import Seo from "@/components/Seo";
@@ -92,7 +92,7 @@ export default function PlexWatch() {
             <WatchGate
               label={`Watch ${data.title}${mediaType === "tv" ? ` S${season} E${episode}` : ""}`}
             >
-              <NxPlayer
+              <NxPlayer key={`${id}:${season}:${episode}`}
                 type={mediaType}
                 id={data.id}
                 season={season}

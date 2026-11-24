@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import {recall, remember} from '@/lib/playbackMemory';
+import { useEffect, useState, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Download, ExternalLink, Loader2, Play } from "lucide-react";
 import { cineStreams } from "@/lib/cineApi";
@@ -8,8 +9,11 @@ import CineVideo from "@/components/cine/CineVideo";
 const formatOf = (link) => (/\.m3u8(\?|$)/i.test(link) ? "hls" : "native");
 
 export default function CineApiPlayback({ url, title, seasons = [], onUnavailable }) {
-  const [seasonIdx, setSeasonIdx] = useState(0);
-  const [episode, setEpisode] = useState("");
+  const saved = recall('episode:'+url);
+  const [seasonIdx, setSeasonIdx] = useState(() => seasons[saved?.index] ? saved.index : 0);
+  const [episode, setEpisode] = useState(() => seasons[seasonIdx]?.episodes?.find(ep => (ep.id || ep.num) === saved?.ep)?.id || seasons[seasonIdx]?.episodes?.[0]?.id || seasons[seasonIdx]?.episodes?.[0]?.num || '');
+  const attempted = useRef(new Set());
+  useEffect(()=>{if(episode) remember('episode:'+url,{index:seasonIdx,ep:episode}); attempted.current.clear();},[url,seasonIdx,episode]);
   const [playing, setPlaying] = useState(null);
   const season = seasons[seasonIdx];
 
@@ -37,6 +41,9 @@ export default function CineApiPlayback({ url, title, seasons = [], onUnavailabl
     if (empty && onUnavailable) onUnavailable();
   }, [empty, onUnavailable]);
 
+  const epList=season?.episodes || [];
+  const nextEp=epList[epList.findIndex(ep=>(ep.id||ep.num)===episode)+1];
+  const failStream=()=>{ if(!playing || attempted.current.has(playing.link)) return; attempted.current.add(playing.link); const next=streams.find(s=>!attempted.current.has(s.link)); if(next) setPlaying(next); else if(!seasons.length) onUnavailable?.(); };
   const chooseSeason = (index) => {
     const next = seasons[index];
     const first = next?.episodes?.[0];
@@ -61,6 +68,7 @@ export default function CineApiPlayback({ url, title, seasons = [], onUnavailabl
             </select>
           )}
           <div className="flex flex-wrap gap-1.5">
+            {nextEp && <button type="button" className="text-xs font-semibold text-primary" onClick={()=>pickEpisode(nextEp.id||nextEp.num)}>Next episode</button>}
             {season?.episodes.map((ep) => {
               const id = ep.id || ep.num;
               const on = episode === id;
@@ -90,7 +98,7 @@ export default function CineApiPlayback({ url, title, seasons = [], onUnavailabl
 
       {playing && (
         <WatchGate label={`Watch ${title}`}>
-          <CineVideo key={playing.link} source={{ url: playing.link, format: formatOf(playing.link) }} title={title} />
+          <CineVideo memoryKey={`${url}:${seasonIdx}:${episode}`} onFailure={failStream} key={playing.link} source={{ url: playing.link, format: formatOf(playing.link) }} title={title} />
         </WatchGate>
       )}
 
@@ -102,7 +110,7 @@ export default function CineApiPlayback({ url, title, seasons = [], onUnavailabl
               <button
                 key={`${stream.link}-${index}`}
                 type="button"
-                onClick={() => setPlaying(stream)}
+                onClick={() => {attempted.current.clear(); setPlaying(stream);}}
                 className={`rounded-xl border px-3 py-2 text-left transition-colors ${
                   on ? "border-primary bg-primary/10" : "border-border hover:border-primary/50"
                 }`}

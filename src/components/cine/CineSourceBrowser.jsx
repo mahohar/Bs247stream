@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import LastPlayback from '@/components/video/LastPlayback';
 import CineSearchBar from "@/components/cine/CineSearchBar";
 import CineCatalog from "@/components/cine/CineCatalog";
 import CineHomeRows from "@/components/cine/CineHomeRows";
@@ -31,6 +32,7 @@ export default function CineSourceBrowser() {
   const browsing = !path && !link && !query && category !== "all";
   return (
     <>
+      {!path && !link && <LastPlayback section="cine" />}
       <CineSearchBar value={text} onChange={setText} busy={false} onSubmit={event => { event.preventDefault(); change({ q: text.trim().slice(0, 100), title: "", link: "", name: "", page: "" }); }} onClear={() => { setText(""); change({ q: "", title: "", link: "", name: "", page: "" }); }} />
       {!path && !link && (
         <label className="mt-4 block text-xs text-muted-foreground">Browse original catalog

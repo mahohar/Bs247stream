@@ -4,7 +4,7 @@ import FullscreenFrame from "@/components/video/FullscreenFrame";
 
 const SLOW_MS = 11000;
 
-export default function StreamPlayer({ src, title, loading, onReload, nextServerName, onNextServer }) {
+export default function StreamPlayer({ src, title, loading, onReload, nextServerName, onNextServer, onFailure }) {
   const [loaded, setLoaded] = useState(false);
   const [slow, setSlow] = useState(false);
   const timer = useRef(null);
@@ -42,6 +42,7 @@ export default function StreamPlayer({ src, title, loading, onReload, nextServer
             allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
             referrerPolicy="origin"
             onLoad={handleLoad}
+            onError={onFailure}
             className="w-full aspect-video"
           />
         )}
@@ -71,8 +72,7 @@ export default function StreamPlayer({ src, title, loading, onReload, nextServer
             <div>
               <p className="text-sm font-semibold text-amber-100">This player is taking too long</p>
               <p className="text-[11px] text-amber-200/70 mt-0.5 leading-relaxed">
-                Some servers stop responding or block the video. Reload once, or switch to another server —
-                your place stays the same.
+                Some servers stop responding or block the video. Reload once or switch servers. Embedded players may not share your playback position.
               </p>
             </div>
           </div>

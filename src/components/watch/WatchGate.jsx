@@ -18,6 +18,7 @@ function toPath(url) {
   }
 }
 
+import { savePlace } from '@/lib/playbackMemory';
 export default function WatchGate({ label, children }) {
   const { pathname } = useLocation();
   const [params] = useSearchParams();
@@ -90,6 +91,7 @@ export default function WatchGate({ label, children }) {
     setBusy(false);
   };
 
+  useEffect(() => { if(status === 'open' && /^\/(cine|stream)(\/|$)/.test(window.location.pathname)) savePlace(label.replace(/^Watch (or download )?/,'')); }, [status,label]);
   if (status === "open") return children;
 
   if (status === "checking") {

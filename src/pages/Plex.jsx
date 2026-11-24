@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { getHome, searchMedia } from "@/lib/tmdbClient";
+import LastPlayback from '@/components/video/LastPlayback';
 import { toCards } from "@/lib/nxClient";
 import PlexHeader from "@/components/plex/PlexHeader";
 import PlexHero from "@/components/plex/PlexHero";
@@ -62,6 +63,7 @@ export default function Plex() {
       <PullToRefresh onRefresh={loadHome}>
       <div className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6">
         <PlexHeader />
+        <LastPlayback section="plex" />
         <h1 className="sr-only">Bs247 — Watch Movies, Web Series and Anime Online</h1>
         <Seo
           title="Bs247 Movies & Series — Stream and Download"

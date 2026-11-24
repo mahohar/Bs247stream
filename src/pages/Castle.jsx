@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { getHome, searchMedia } from "@/lib/tmdbClient";
+import LastPlayback from '@/components/video/LastPlayback';
 import { toCards } from "@/lib/nxClient";
 import CastleNav from "@/components/castle/CastleNav";
 import CastleHero from "@/components/castle/CastleHero";
@@ -63,6 +64,7 @@ export default function Castle() {
       <PullToRefresh onRefresh={loadHome}>
         <div className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6">
           <CastleNav />
+          <LastPlayback section="castle" />
           <Seo
             title="Castle — Watch Movies, Series and Anime Online"
             description="Castle on Bs247 — browse trending movies, web series and anime, then stream or download in every available quality."

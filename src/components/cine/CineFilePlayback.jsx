@@ -14,7 +14,7 @@ export default function CineFilePlayback({ path, fileIndex, title }) {
       {data && <>
         <p className="text-[11px] text-muted-foreground">{data.file.quality}{data.file.size ? ` · ${data.file.size}` : ""}</p>
         <div className="flex flex-wrap gap-2">{data.servers.map(server => <button key={server.index} type="button" onClick={() => setServerIndex(server.index)} className={`rounded-full border px-3 py-2 text-xs font-medium ${server.index === serverIndex ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground"}`}>{server.label}</button>)}</div>
-        <CineResolvedPlayer key={serverIndex} path={path} fileIndex={fileIndex} serverIndex={serverIndex} title={title} />
+        <CineResolvedPlayer onFailure={()=>{ const next=data.servers[data.servers.findIndex(s=>s.index===serverIndex)+1]; if(next) setServerIndex(next.index); }} key={serverIndex} path={path} fileIndex={fileIndex} serverIndex={serverIndex} title={title} />
       </>}
     </div>
   );
