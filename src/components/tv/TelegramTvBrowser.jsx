@@ -15,6 +15,27 @@ function formatSize(bytes) {
   return `${Math.round(n / 1024)} KB`;
 }
 
+// Thumbnail (FrameGrabber): Telegram ke video thumbnail, bridge se signed URL par.
+function Thumb({ src }) {
+  const [broken, setBroken] = useState(false);
+  if (!src || broken) {
+    return (
+      <span className="grid h-full w-full place-items-center text-primary/60">
+        <Play className="h-6 w-6" />
+      </span>
+    );
+  }
+  return (
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      onError={() => setBroken(true)}
+      className="h-full w-full object-cover"
+    />
+  );
+}
+
 export default function TelegramTvBrowser({ query }) {
   const [params, setParams] = useSearchParams();
   const [items, setItems] = useState([]);
@@ -149,18 +170,33 @@ export default function TelegramTvBrowser({ query }) {
                   key={item.id}
                   type="button"
                   onClick={() => open(item)}
-                  className={`flex items-center gap-3 rounded-2xl border px-3.5 py-3 text-left transition-colors ${
+                  className={`overflow-hidden rounded-2xl border text-left transition-colors ${
                     on ? "border-primary/60 bg-primary/10" : "border-white/[0.07] bg-white/[0.02] hover:border-primary/35"
                   }`}
                 >
-                  <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${on ? "bg-primary text-primary-foreground" : "bg-secondary text-primary"}`}>
-                    <Play className="h-4 w-4" />
+                  <span className="relative block aspect-video w-full overflow-hidden bg-secondary">
+                    <Thumb src={item.thumb_url} />
+                    {item.quality && (
+                      <span className="absolute left-1.5 top-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-white">
+                        {item.quality}
+                      </span>
+                    )}
+                    {item.size ? (
+                      <span className="absolute bottom-1.5 right-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[9px] font-semibold text-white">
+                        {formatSize(item.size)}
+                      </span>
+                    ) : null}
+                    {on && (
+                      <span className="absolute inset-0 grid place-items-center bg-primary/20">
+                        <span className="grid h-9 w-9 place-items-center rounded-full bg-primary text-primary-foreground">
+                          <Play className="h-4 w-4" />
+                        </span>
+                      </span>
+                    )}
                   </span>
-                  <span className="min-w-0">
+                  <span className="block px-3 py-2">
                     <span className="block truncate text-xs font-semibold text-foreground/90">{item.file_name}</span>
-                    <span className="mt-0.5 block truncate text-[10px] text-muted-foreground">
-                      {item.channel}{item.size ? ` · ${formatSize(item.size)}` : ""}
-                    </span>
+                    <span className="mt-0.5 block truncate text-[10px] text-muted-foreground">{item.channel}</span>
                   </span>
                 </button>
               );

@@ -44,6 +44,24 @@ export async function bridgeHealth(cfg) {
   return data;
 }
 
+// Thumbnail (FrameGrabber ka web roop): bridge se Telegram ke video thumbnail ka
+// signed URL. Signature bridge_key se banti hai, isliye key browser tak nahi jati.
+async function hmacHex(key, text) {
+  const enc = new TextEncoder();
+  const cryptoKey = await crypto.subtle.importKey("raw", enc.encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", cryptoKey, enc.encode(text));
+  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+}
+
+export async function bridgeThumbUrl(cfg, ref) {
+  if (!bridgeReady(cfg)) return "";
+  const chat = String(ref.chat_id || "");
+  const message = Number(ref.message_id);
+  if (!chat || !message) return "";
+  const sig = await hmacHex(String(cfg.bridge_key || ""), `${chat}:${message}`);
+  return `${normalizeUrl(cfg.bridge_url)}/thumb?chat_id=${encodeURIComponent(chat)}&message_id=${message}&sig=${sig}`;
+}
+
 export async function bridgeStreamUrl(cfg, ref) {
   const res = await fetch(`${normalizeUrl(cfg.bridge_url)}/stream`, {
     method: "POST",

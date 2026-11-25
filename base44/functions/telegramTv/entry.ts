@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { getSettings } from '../../shared/telegram.ts';
 import { ensureStreamLink, streamUrls, appBaseUrl, isVideoFile } from '../../shared/tglinks.ts';
+import { getBridgeConfig, bridgeThumbUrl } from '../../shared/bridge.ts';
 
 // Telegram channel files ko browser me stream karne ke liye:
 // list → connected channels ke video files, play → chunked stream link (seek/resume support).
@@ -10,6 +11,15 @@ const TTL = 10 * 60 * 1000;
 const cache = { exp: 0, chats: [] };
 
 const channelTitle = (id) => `Channel ${String(id).replace(/^-100/, '').slice(-4)}`;
+
+// File name se quality (Video Information ka hissa)
+const QUALITY_RE = /(2160p|1440p|1080p|720p|480p|360p|4k|uhd|fullhd)/i;
+function qualityOf(name) {
+  const hit = QUALITY_RE.exec(String(name || ''));
+  if (!hit) return '';
+  const label = hit[1].toUpperCase();
+  return label === 'FULLHD' ? '1080P' : label;
+}
 
 async function connectedChats(base44, settings) {
   const named = new Map();
@@ -44,6 +54,7 @@ export default async function (req) {
     const body = await req.json().catch(() => ({}));
     const action = String(body.action || 'list');
     const settings = await getSettings(base44);
+    const cfg = await getBridgeConfig(base44);
     const chats = await connectedChats(base44, settings);
     const titles = new Map(chats.map((row) => [row.id, row.title]));
 
@@ -71,6 +82,8 @@ export default async function (req) {
         file_name: file.file_name,
         size: Number(file.file_size) || 0,
         channel: titles.get(String(file.chat_id)),
+        quality: qualityOf(file.file_name),
+        thumb_url: await bridgeThumbUrl(cfg, file).catch(() => ''),
         is_video: isVideoFile(file.file_name, file.media_type),
         ...streamUrls(appBaseUrl(req), link.token),
       });
@@ -100,11 +113,22 @@ export default async function (req) {
         file_name: file.file_name,
         size: Number(file.file_size) || 0,
         channel: titles.get(String(file.chat_id)) || 'Telegram channel',
+        quality: qualityOf(file.file_name),
+        chat_id: String(file.chat_id),
+        message_id: Number(file.message_id),
       }));
+
+    // Thumbnail (FrameGrabber ka web roop) — bridge se signed image URL
+    const withThumbs = await Promise.all(
+      items.map(async ({ chat_id, message_id, ...item }) => ({
+        ...item,
+        thumb_url: await bridgeThumbUrl(cfg, { chat_id, message_id }).catch(() => ''),
+      })),
+    );
 
     return Response.json({
       ok: true,
-      items,
+      items: withThumbs,
       channels: chats.map((row) => ({ id: row.id, title: row.title, count: row.count })),
       next_cursor: page.has_more ? page.next_cursor : null,
     });

@@ -19,6 +19,8 @@
 #   PORT                 -> host deta hai, default 8080
 
 import asyncio
+import hashlib
+import hmac
 import logging
 import math
 import os
@@ -266,6 +268,41 @@ async def serve_file(request):
     )
 
 
+def thumb_signature(chat_id, message_id):
+    return hmac.new(
+        BRIDGE_KEY.encode(),
+        f"{chat_id}:{message_id}".encode(),
+        hashlib.sha256,
+    ).hexdigest()[:32]
+
+
+async def serve_thumb(request):
+    chat_id = request.query.get("chat_id", "")
+    message_id = request.query.get("message_id", "")
+    sig = request.query.get("sig", "")
+    if not chat_id or not message_id or not sig:
+        raise web.HTTPBadRequest(text="chat_id, message_id and sig required")
+    if not hmac.compare_digest(sig, thumb_signature(chat_id, message_id)):
+        raise web.HTTPUnauthorized(text="bad signature")
+
+    message = await tg.get_messages(int(chat_id), int(message_id))
+    media = pick_media(message) if message else None
+    thumbs = getattr(media, "thumbs", None) if media else None
+    if not thumbs:
+        raise web.HTTPNotFound(text="no thumbnail in this message")
+
+    best = max(thumbs, key=lambda t: (getattr(t, "width", 0) or 0) * (getattr(t, "height", 0) or 0))
+    data = await tg.download_media(best.file_id, in_memory=True)
+    if not data:
+        raise web.HTTPNotFound(text="thumbnail unavailable")
+    payload = data.getvalue() if hasattr(data, "getvalue") else bytes(data)
+    return web.Response(
+        body=payload,
+        content_type="image/jpeg",
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
+
+
 async def on_startup(_app):
     await tg.start()
     me = await tg.get_me()
@@ -291,6 +328,7 @@ def main():
     server.router.add_post("/stream", create_stream)
     # aiohttp add_get already registers HEAD; adding it again crashes startup.
     server.router.add_get("/v/{token}", serve_file)
+    server.router.add_get("/thumb", serve_thumb)
     server.on_startup.append(on_startup)
     server.on_cleanup.append(on_cleanup)
 
