@@ -1,7 +1,9 @@
 // Poora rebuild prompt — sections me bata hua, copy karne ke liye ready.
 // Koi secret, token ya private API key yahan nahi hai: sirf placeholders.
 
-export const PROMPT_SECTIONS = [
+import { ENDPOINT_SECTIONS } from "@/lib/rebuildEndpoints";
+
+const BASE_SECTIONS = [
   {
     id: "role",
     title: "1. Tumhara role aur goal",
@@ -340,6 +342,8 @@ Bot / admin
 - deployCheck     : admin smoke test (har dependency ka status)
 - deleteAccount   : account delete (identity token se)
 
+Poora endpoint level detail (har function ka action, body, output aur error codes) section 20 se 26 me hai.
+
 Note: exact request/response shape is project ke source se verify karo. Neeche diye gaye naam aur purpose follow karo, par field names apne project ke hisaab se final karo.`
   },
   {
@@ -470,6 +474,8 @@ Ad monetisation: ad network ke direct links ShortlinkConfig me, banners AdBanner
 Agar inme se koi cheez missing ho, to mujhse poocho — chupchaap koi alternate ya workaround invent mat karo.`
   }
 ];
+
+export const PROMPT_SECTIONS = [...BASE_SECTIONS, ...ENDPOINT_SECTIONS];
 
 const HEADER = `# REUSABLE BUILD PROMPT — "Bs247" type streaming + file discovery platform
 # (Hindi) Is poore text ko copy karke kisi bhi AI app builder me paste karo.
