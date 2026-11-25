@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { AlertTriangle, ArrowLeft, Download, HardDrive, Loader2, Server } from "lucide-react";
 import { getDetails } from "@/lib/tmdbClient";
 import { getDownloadNodes, titlePath, watchPath } from "@/lib/nxClient";
+import { getCineDownloads } from "@/lib/downloadSources";
 import PlexHeader from "@/components/plex/PlexHeader";
 import NxSeasonPicker from "@/components/plex/NxSeasonPicker";
 import DownloadUnlockButton from "@/components/unlock/DownloadUnlockButton";
@@ -45,12 +46,25 @@ export default function PlexDownloads() {
     setNodes({ providers: [], items: [], counts: {} });
     getDownloadNodes({ type: mediaType, id, season, episode })
       .then((d) => alive && setNodes(d))
-      .catch((e) => alive && setError(e.message || "Could not load download links."))
       .finally(() => alive && setLoading(false));
     return () => {
       alive = false;
     };
   }, [mediaType, id, season, episode]);
+
+  // Nodes khali hon to backup index se links (title milne ke baad)
+  useEffect(() => {
+    if (loading || nodes.items.length || !data?.title) return;
+    let alive = true;
+    getCineDownloads({ title: data.title, season, episode, type: mediaType })
+      .then((d) => {
+        if (alive && d.items.length) setNodes(d);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [loading, nodes.items.length, data?.title, mediaType, season, episode]);
 
   const pick = (nextSeason, nextEpisode) =>
     setParams({ s: String(nextSeason), e: String(nextEpisode) });

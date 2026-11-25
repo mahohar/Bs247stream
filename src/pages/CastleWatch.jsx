@@ -122,7 +122,7 @@ export default function CastleWatch() {
 
             <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
               <div className="space-y-4">
-                <CastleQualityPanel type={mediaType} id={data.id} season={season} episode={episode} />
+                <CastleQualityPanel type={mediaType} id={data.id} season={season} episode={episode} title={data.title} />
 
                 {next && (
                   <button

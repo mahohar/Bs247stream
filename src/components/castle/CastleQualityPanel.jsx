@@ -1,28 +1,40 @@
 import { useEffect, useState } from "react";
 import { Download, Loader2, Server } from "lucide-react";
 import { getDownloadNodes } from "@/lib/nxClient";
+import { getCineDownloads } from "@/lib/downloadSources";
 import DownloadUnlockButton from "@/components/unlock/DownloadUnlockButton";
 import { QUALITY_STYLE } from "@/lib/castleClient";
 
 const ORDER = ["4K", "1080p", "720p", "480p"];
 
-export default function CastleQualityPanel({ type, id, season, episode }) {
+export default function CastleQualityPanel({ type, id, season, episode, title }) {
   const [nodes, setNodes] = useState({ providers: [], items: [], counts: {} });
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
   useEffect(() => {
     let alive = true;
     setLoading(true);
-    setError("");
     getDownloadNodes({ type, id, season, episode })
       .then((d) => alive && setNodes(d))
-      .catch((e) => alive && setError(e.message || "Could not load download links."))
       .finally(() => alive && setLoading(false));
     return () => {
       alive = false;
     };
   }, [type, id, season, episode]);
+
+  // Nodes khali hon to backup index se links
+  useEffect(() => {
+    if (loading || nodes.items.length || !title) return;
+    let alive = true;
+    getCineDownloads({ title, season, episode, type })
+      .then((d) => {
+        if (alive && d.items.length) setNodes(d);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [loading, nodes.items.length, title, type, season, episode]);
 
   const items = [...nodes.items].sort(
     (a, b) => (ORDER.indexOf(a.quality) + 1 || 9) - (ORDER.indexOf(b.quality) + 1 || 9)
@@ -43,8 +55,6 @@ export default function CastleQualityPanel({ type, id, season, episode }) {
         <p className="mt-3 inline-flex items-center gap-2 text-[11px] text-muted-foreground">
           <Loader2 className="h-3.5 w-3.5 animate-spin" /> Checking every source for this title…
         </p>
-      ) : error ? (
-        <p className="mt-3 text-[11px] text-destructive">{error}</p>
       ) : items.length === 0 ? (
         <p className="mt-3 text-[11px] text-muted-foreground">No download links published for this title yet.</p>
       ) : (

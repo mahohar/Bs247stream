@@ -110,14 +110,18 @@ export default async function (req) {
     const meta = media(body);
     if (!meta.id) return Response.json({ error: 'id required' }, { status: 400 });
 
-    const serverData = await nxApi('/api/servers', {
+    const serverQuery = {
       tmdbId: meta.id,
       imdb_id: meta.imdb_id,
       type: meta.type,
       season: meta.season,
       episode: meta.episode,
       method: 'dl',
-    });
+    };
+    // Node kabhi kabhi pehli call par hi fail hota hai — ek retry
+    const serverData = await nxApi('/api/servers', serverQuery).catch(() =>
+      nxApi('/api/servers', serverQuery)
+    );
 
     const providers = (Array.isArray(serverData.servers) ? serverData.servers : [])
       .filter((s) => s && s.isDisable !== true && s.enabled !== false && s.dl_support !== false)
@@ -167,6 +171,14 @@ export default async function (req) {
       },
     });
   } catch (error) {
-    return Response.json({ error: error.message || 'Nxsha lookup failed' }, { status: 500 });
+    // Node key rotate ho jaye ya node down ho to page par 500 na dikhe —
+    // khali list lautao, frontend backup source try karta hai.
+    return Response.json({
+      providers: [],
+      items: [],
+      counts: {},
+      degraded: true,
+      note: String((error as any)?.message || 'node unavailable').slice(0, 120),
+    });
   }
 }

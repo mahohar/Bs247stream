@@ -50,15 +50,22 @@ export function embedUrl({ type = "movie", id, season = 1, episode = 1 }) {
   return `${path}?${params.toString()}`;
 }
 
+const EMPTY = { providers: [], items: [], counts: {} };
+
 export async function getDownloadNodes({ type, id, season, episode }) {
-  const res = await base44.functions.invoke("nxApi", {
-    action: "downloads",
-    type: normalizeType(type),
-    id,
-    season,
-    episode,
-  });
-  const data = res.data || {};
-  if (data.error) throw new Error(data.error);
-  return { providers: data.providers || [], items: data.items || [], counts: data.counts || {} };
+  try {
+    const res = await base44.functions.invoke("nxApi", {
+      action: "downloads",
+      type: normalizeType(type),
+      id,
+      season,
+      episode,
+    });
+    const data = res.data || {};
+    if (data.error) return EMPTY;
+    return { providers: data.providers || [], items: data.items || [], counts: data.counts || {} };
+  } catch (e) {
+    // Node band ho to page par error ki jagah backup source chalta hai
+    return EMPTY;
+  }
 }
