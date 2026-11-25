@@ -55,6 +55,7 @@ import ResetPassword from '@/pages/ResetPassword';
 import Mfa from '@/pages/Mfa';
 import AdminSetup from '@/pages/AdminSetup';
 import AdminConsole from '@/pages/AdminConsole';
+import RebuildPrompt from '@/pages/RebuildPrompt';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -125,6 +126,7 @@ const AuthenticatedApp = () => {
       <Route path="/earn" element={<Earn />} />
       <Route path="/account" element={<Account />} />
       <Route path="/help" element={<Help />} />
+      <Route path="/rebuild-prompt" element={<RebuildPrompt />} />
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
         <Route path="/admin" element={<Admin />} />
         <Route path="/analytics" element={<Analytics />} />
