@@ -3,11 +3,12 @@ import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { cineHome } from "@/lib/cineApi";
 import CinePosterCard from "@/components/cine/CinePosterCard";
+import CineError from "@/components/cine/CineError";
 import { Image } from "@/components/ui/image";
 
 export default function CineHomeRows({ onSelect }) {
   const [ott, setOtt] = useState("");
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["cine-home", ott],
     queryFn: () => cineHome(ott),
     staleTime: 600000,
@@ -22,7 +23,7 @@ export default function CineHomeRows({ onSelect }) {
     );
   }
   if (error) {
-    return <p role="alert" className="mt-6 rounded-xl border border-destructive/30 p-4 text-sm text-destructive">{error.message}</p>;
+    return <CineError error={error} onRetry={refetch} className="mt-6" />;
   }
   if (!data?.sections?.length) {
     return <p className="mt-6 py-14 text-center text-sm text-muted-foreground">The original catalog is not responding right now. Try a search instead.</p>;

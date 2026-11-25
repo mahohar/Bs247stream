@@ -2,9 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { cineSearch } from "@/lib/cineApi";
 import CinePosterCard from "@/components/cine/CinePosterCard";
+import CineError from "@/components/cine/CineError";
 
 export default function CineSearchResults({ query, onSelect }) {
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["cine-search", query],
     queryFn: () => cineSearch(query),
     staleTime: 120000,
@@ -20,7 +21,7 @@ export default function CineSearchResults({ query, onSelect }) {
           <Loader2 className="h-5 w-5 animate-spin" /> Searching MovieLinkBD…
         </p>
       )}
-      {error && <p role="alert" className="rounded-xl border border-destructive/30 p-4 text-sm text-destructive">{error.message}</p>}
+      {error && <CineError error={error} onRetry={refetch} />}
       {data && !data.items.length && (
         <p className="py-12 text-center text-sm text-muted-foreground">No titles matched this search. Try another name.</p>
       )}

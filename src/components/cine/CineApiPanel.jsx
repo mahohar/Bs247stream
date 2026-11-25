@@ -6,10 +6,11 @@ import { cineTitle } from "@/lib/cineApi";
 import CinePlayerPanel from "@/components/cine/CinePlayerPanel";
 import CineApiPlayback from "@/components/cine/CineApiPlayback";
 import CineSourceFallback from "@/components/cine/CineSourceFallback";
+import CineError from "@/components/cine/CineError";
 
 export default function CineApiPanel({ url, name, onClose }) {
   const [fallback, setFallback] = useState(false);
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["cine-title", url, name],
     queryFn: () => cineTitle({ url, q: name }),
     staleTime: 300000,
@@ -57,7 +58,7 @@ export default function CineApiPanel({ url, name, onClose }) {
       {isLoading && (
         <p className="flex justify-center p-12"><Loader2 className="h-6 w-6 animate-spin text-primary" /></p>
       )}
-      {error && <p role="alert" className="p-4 text-sm text-destructive">{error.message}</p>}
+      {error && <CineError error={error} onRetry={refetch} className="m-4" />}
 
       {details && (
         <>

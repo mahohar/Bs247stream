@@ -5,6 +5,7 @@ import { Download, ExternalLink, Loader2, Play } from "lucide-react";
 import { cineStreams } from "@/lib/cineApi";
 import WatchGate from "@/components/watch/WatchGate";
 import CineVideo from "@/components/cine/CineVideo";
+import CineError from "@/components/cine/CineError";
 
 const formatOf = (link) => (/\.m3u8(\?|$)/i.test(link) ? "hls" : "native");
 
@@ -17,7 +18,7 @@ export default function CineApiPlayback({ url, title, seasons = [], onUnavailabl
   const [playing, setPlaying] = useState(null);
   const season = seasons[seasonIdx];
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["cine-streams", url, episode],
     queryFn: () => cineStreams({ url, ep: episode }),
     staleTime: 300000,
@@ -94,7 +95,7 @@ export default function CineApiPlayback({ url, title, seasons = [], onUnavailabl
           <Loader2 className="h-4 w-4 animate-spin" /> Extracting direct streams…
         </p>
       )}
-      {error && <p role="alert" className="text-xs text-destructive">{error.message}</p>}
+      {error && <CineError error={error} onRetry={refetch} />}
 
       {playing && (
         <WatchGate label={`Watch ${title}`}>

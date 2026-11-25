@@ -236,14 +236,35 @@ const titleFromUrl = (url: string) => {
   } catch { return ''; }
 };
 
+// "Janata Bar (2025) Full HD" jaise naam se catalog search fail ho jati hai,
+// isliye saaf naam se bhi try karte hain (year, quality tags hata kar).
+const cleanQueries = (value: string) => {
+  const base = text(value)
+    .replace(/\((?:19|20)\d{2}\)/g, ' ')
+    .replace(/\[[^\]]*\]/g, ' ')
+    .replace(/\b(?:full|hd|web-?dl|webrip|bluray|dual audio|hindi dubbed|hindi|english|complete)\b/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const short = base.split(' ').filter(Boolean).slice(0, 5).join(' ');
+  return [...new Set([text(value), base, short].filter(Boolean))];
+};
+
+async function findCatalogPath(query: string) {
+  for (const candidate of cleanQueries(query)) {
+    const found = await catalog({ query: candidate, category: 'all', page: 1 }).catch(() => null);
+    const match = found?.items?.[0];
+    if (match?.path) return match;
+  }
+  return null;
+}
+
 export async function cineTitle({ url = '', path = '', q = '' }) {
   if (path) return { mode: 'scraper', path };
   const target = sourceUrl(url);
   if (!target) {
     const query = text(q);
     if (!query) throw new Error('Select a title from the MovieLinkBD catalog.');
-    const found = await catalog({ query, category: 'all', page: 1 });
-    const match = found.items[0];
+    const match = await findCatalogPath(query);
     if (!match) throw new Error('This title is not available from the original source right now.');
     return { mode: 'scraper', path: match.path, title: match.title };
   }
@@ -255,8 +276,7 @@ export async function cineTitle({ url = '', path = '', q = '' }) {
   } catch (error) {
     const query = text(q) || titleFromUrl(target);
     if (!query) throw error;
-    const found = await catalog({ query, category: 'all', page: 1 });
-    const match = found.items[0];
+    const match = await findCatalogPath(query);
     if (!match) throw new Error('This title is not available from the original source right now.');
     return { mode: 'scraper', path: match.path, title: match.title, note: text((error as any)?.message) };
   }
