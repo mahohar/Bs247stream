@@ -6,6 +6,7 @@ import SiteFooter from "@/components/SiteFooter";
 import TvPlayer from "@/components/tv/TvPlayer";
 import ChannelCard from "@/components/tv/ChannelCard";
 import TvSourcePicker from "@/components/tv/TvSourcePicker";
+import TelegramTvBrowser from "@/components/tv/TelegramTvBrowser";
 import { withRetry } from "@/lib/withRetry";
 
 const PAGE_SIZE = 60;
@@ -31,6 +32,15 @@ export default function Tv() {
 
   useEffect(() => {
     let alive = true;
+    if (source === "telegram") {
+      setLoading(false);
+      setFailed(false);
+      setData(null);
+      setChannels([]);
+      return () => {
+        alive = false;
+      };
+    }
     setLoading(true);
     setFailed(false);
     setChannels([]);
@@ -107,14 +117,16 @@ export default function Tv() {
             India and world channels, <span className="neon-gradient-text">live</span>.
           </h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
-            {data?.sourceTotal
+            {source === "telegram"
+              ? "Play videos from your connected Telegram channels right here — chunked streaming with seeking, resume and download."
+              : data?.sourceTotal
               ? `${data.sourceTotal} channels from ${data.sourceLabel || "public sources"}. Choose a category and tap a channel to play.`
               : "News, movies, music, sports, kids and more — tap a channel to start watching."}
           </p>
         </header>
 
         <div ref={playerAnchor} className="mt-5 scroll-mt-24">
-          {selected && <TvPlayer key={selected.url} channel={selected} onClose={() => setSelected(null)} />}
+          {source !== "telegram" && selected && <TvPlayer key={selected.url} channel={selected} onClose={() => setSelected(null)} />}
         </div>
 
         <div className="mt-5 space-y-3">
@@ -130,7 +142,7 @@ export default function Tv() {
 
           <TvSourcePicker source={source} onChange={(key) => { setSource(key); setGroup(""); }} />
 
-          {!!data?.groups?.length && (
+          {source !== "telegram" && !!data?.groups?.length && (
             <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
               <button
                 type="button"
@@ -166,6 +178,7 @@ export default function Tv() {
           {!!data?.sourceWarnings?.length && !loading && <p role="status" className="text-xs text-muted-foreground">{data.sourceWarnings.join(" ")}</p>}
 
           <div className="flex flex-wrap items-center gap-2">
+            {source !== "telegram" && (
             <button
               type="button"
               onClick={copyPlaylist}
@@ -175,7 +188,8 @@ export default function Tv() {
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? "Playlist copied" : "Copy M3U for VLC"}
             </button>
-            {!!data?.total && (
+            )}
+            {source !== "telegram" && !!data?.total && (
               <span className="text-[11px] text-muted-foreground">
                 Showing {channels.length} of {data.total}
               </span>
@@ -183,7 +197,9 @@ export default function Tv() {
           </div>
         </div>
 
-        {loading ? (
+        {source === "telegram" ? (
+          <TelegramTvBrowser query={debounced} />
+        ) : loading ? (
           <div className="mt-10 flex justify-center py-12">
             <Loader2 className="h-5 w-5 animate-spin text-primary" />
           </div>

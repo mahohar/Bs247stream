@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { signStreamUrl, baseFromRequest } from '../../shared/tvproxy.ts';
-import { getTvCatalog, categories } from '../../shared/tvCatalog.ts';
+import { getTvCatalog, categories, CATEGORY_SOURCES } from '../../shared/tvCatalog.ts';
 
 const TTL = 20 * 60 * 1000;
 const STREAMS_CACHE = { data: null, exp: 0 };
@@ -41,7 +41,7 @@ export default async function (req) {
       : await req.json().catch(() => ({}));
 
     const source = String(body.source || 'recommended').toLowerCase();
-    if (!['recommended', 'free-tv', 'world'].includes(source) && !/^[a-z]{2}$/.test(source)) {
+    if (!['recommended', 'free-tv', 'world', ...CATEGORY_SOURCES].includes(source) && !/^[a-z]{2}$/.test(source)) {
       return Response.json({ error: 'invalid_source' }, { status: 400 });
     }
     const q = String(body.q || '').trim().toLowerCase().slice(0, 60);

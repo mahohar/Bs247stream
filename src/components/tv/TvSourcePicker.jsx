@@ -1,6 +1,10 @@
 const SOURCES = [
   { key: "recommended", label: "Checked picks" },
+  { key: "telegram", label: "Telegram channels" },
   { key: "free-tv", label: "Free-TV worldwide" },
+  { key: "education", label: "Education" },
+  { key: "science", label: "Science" },
+  { key: "culture", label: "Culture" },
   { key: "in", label: "India" },
   { key: "world", label: "Worldwide" },
   { key: "us", label: "USA" },

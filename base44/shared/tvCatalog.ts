@@ -4,6 +4,7 @@ import { isAllowedStreamUrl } from './tvproxy.ts';
 
 const FREE_TV = 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8';
 const INDEX = 'https://iptv-org.github.io/iptv/';
+export const CATEGORY_SOURCES = ['education', 'science', 'culture'];
 const cache = new Map();
 const TTL = 20 * 60 * 1000;
 const adult = /(?:^|[\s;,])(?:xxx|adult|porn|18\+|playboy|hustler)(?:$|[\s;,])/i;
@@ -87,8 +88,9 @@ async function checkedPicks() {
 
 export async function getTvCatalog(source) {
   if (source === 'recommended') return checkedPicks();
+  const category = CATEGORY_SOURCES.includes(source);
   const worldwide = source === 'world' || source === 'free-tv';
-  const iptvUrl = worldwide ? `${INDEX}index.m3u` : `${INDEX}countries/${source}.m3u`;
+  const iptvUrl = category ? `${INDEX}categories/${source}.m3u` : worldwide ? `${INDEX}index.m3u` : `${INDEX}countries/${source}.m3u`;
   const feeds = await Promise.allSettled([loadPlaylist(iptvUrl, 'iptv-org', worldwide ? '' : source), loadPlaylist(FREE_TV, 'Free-TV')]);
   const primary = feeds[0].status === 'fulfilled' ? feeds[0].value : [];
   const extra = feeds[1].status === 'fulfilled' ? feeds[1].value : [];
@@ -106,5 +108,6 @@ export async function getTvCatalog(source) {
   });
   const list = mergeChannels(source === 'free-tv' ? enriched : [...primary, ...enriched]);
   const sourceWarnings = feeds.flatMap((feed, index) => feed.status === 'rejected' ? [`${index === 0 ? 'iptv-org' : 'Free-TV'} is temporarily unavailable.`] : []);
-  return { list, groups: groupCounts(list), sourceLabel: source === 'free-tv' ? 'Free-TV worldwide' : 'iptv-org + Free-TV', sourceWarnings };
+  const sourceLabel = source === 'free-tv' ? 'Free-TV worldwide' : category ? `iptv-org ${source}` : 'iptv-org + Free-TV';
+  return { list, groups: groupCounts(list), sourceLabel, sourceWarnings };
 }
